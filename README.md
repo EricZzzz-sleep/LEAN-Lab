@@ -5,8 +5,14 @@ level), built on [Mathlib](https://github.com/leanprover-community/mathlib4).
 
 ## What's here
 
-[`MATH147/Basic.lean`](MATH147/Basic.lean) states the theorems from the notes, grouped by chapter
-and tagged with their numbers from the notes (e.g. "Theorem 2.3"):
+The theorems from the notes are stated chapter by chapter and tagged with their numbers from
+the notes (e.g. "Theorem 2.3"). They are split across two files so that the chapters being
+worked on recheck quickly:
+
+* [`MATH147/Basic.lean`](MATH147/Basic.lean): Chapters 1–2
+* [`MATH147/Rest.lean`](MATH147/Rest.lean): Chapters 3–7
+
+The chapters are:
 
 1. Logic, induction, and the axioms of ℝ
 2. Completeness: sup, inf, Archimedes, density
@@ -29,6 +35,8 @@ Proved so far (Chapter 1):
 | Theorem 1.3: Principle of Mathematical Induction (set form) | `pmi_set` |
 | Theorem 1.9: Triangle inequality | `triangle_ineq` |
 | Theorem 1.10(a): $\lvert a - b\rvert \le \lvert a - c\rvert + \lvert c - b\rvert$ | `abs_sub_le_insert` |
+| Theorem 1.10(c): Finite triangle inequality | `fin_sum_triangle_ineq` |
+| Section 1.5: Bernoulli's inequality | `bernoulli_ineq` |
 
 All other statements are still `sorry`.
 
