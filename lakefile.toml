@@ -1,7 +1,7 @@
-name = "A1-lean"
+name = "LEAN-Lab"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["A1.Lean"]
+defaultTargets = ["MATH147"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -15,4 +15,5 @@ scope = "leanprover-community"
 rev = "v4.34.0-rc2"
 
 [[lean_lib]]
-name = "A1.Lean"
+name = "MATH147"
+globs = ["MATH147.+"]
