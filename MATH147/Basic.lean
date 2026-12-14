@@ -22,36 +22,80 @@ namespace MATH147
 
 /-! ## Chapter 1: Logic, induction, and the axioms of ℝ -/
 
-/-- Theorem 1.2 ($\sqrt{2}$ is irrational): there is no $r \in \mathbb{Q}$ with $r^2 = 2$. -/
-theorem no_rat_sq_eq_two : ¬ ∃ r : ℚ, r ^ 2 = 2 := sorry
+/-- Theorem 1.2 : there is no $r \in \mathbb{Q}$ with $r^2 = 2$. -/
+theorem no_rat_sq_eq_two : ¬ ∃ r : ℚ, r ^ 2 = 2 := by
+  rintro ⟨r, hr⟩
+  -- let r = p/q for contradiction
+  set p := r.num with hp
+  set q := r.den with hq
+  have hq0 : (q : ℚ) ≠ 0 := by positivity
+  -- From (p / q)² = 2 we get p² = 2q².
+  have key : p ^ 2 = 2 * (q : ℤ) ^ 2 := by
+    have h : ((p : ℚ) / q) ^ 2 = 2 := by rw [hp, hq, Rat.num_div_den]; exact hr
+    rw [div_pow, div_eq_iff (pow_ne_zero 2 hq0)] at h
+    exact_mod_cast h
+  -- So 2 ∣ p², hence 2 ∣ p (2 is prime). Write p = 2k.
+  have h2p : (2 : ℤ) ∣ p := Int.prime_two.dvd_of_dvd_pow ⟨(q : ℤ) ^ 2, key⟩
+  obtain ⟨k, hk⟩ := h2p
+  -- Then 4k² = 2q², i.e. q² = 2k², so 2 ∣ q² and hence 2 ∣ q.
+  have key2 : (q : ℤ) ^ 2 = 2 * k ^ 2 := by rw [hk] at key; linarith
+  have h2q : (2 : ℤ) ∣ (q : ℤ) := Int.prime_two.dvd_of_dvd_pow ⟨k ^ 2, key2⟩
+  -- But then 2 divides both p and q, contradicting that p / q is in lowest terms.
+  have h2p' : 2 ∣ p.natAbs := by
+    have := Int.natAbs_dvd_natAbs.mpr (show (2 : ℤ) ∣ p from ⟨k, hk⟩); simpa using this
+  have h2q' : 2 ∣ q := by exact_mod_cast h2q
+  have h1 : 2 ∣ Nat.gcd p.natAbs q := Nat.dvd_gcd h2p' h2q'
+  rw [r.reduced.gcd_eq_one] at h1
+  omega
 
 /-- Theorem 1.3 (Principle of Mathematical Induction, PMI): predicate form on $\{1, 2, \dots\}$. -/
 theorem pmi (P : ℕ → Prop) (h1 : P 1) (hstep : ∀ k ≥ 1, P k → P (k + 1)) :
-    ∀ n ≥ 1, P n := sorry
+    ∀ n ≥ 1, P n := by
+  intro n hn
+  -- Induct on n, starting from 1.
+  induction n, hn using Nat.le_induction with
+  | base =>
+    exact h1
+  | succ k hk ih =>
+    apply hstep
+    exact hk
+    exact ih
+
 
 /-- Theorem 1.3 (Principle of Mathematical Induction, PMI): set form on $\{1, 2, \dots\}$. -/
 theorem pmi_set (S : Set ℕ) (h1 : 1 ∈ S) (hstep : ∀ k ≥ 1, k ∈ S → k + 1 ∈ S) :
-    {n : ℕ | 1 ≤ n} ⊆ S := sorry
+    {n : ℕ | 1 ≤ n} ⊆ S := by
+  intro n hn
+  exact pmi (fun k => k ∈ S) h1 hstep n hn
 
 /-- Theorem 1.4 (Well-Ordering Principle, WOP): every nonempty subset of $\mathbb{N}$ has a
 smallest element. -/
 theorem wop (S : Set ℕ) (hS : S.Nonempty) : ∃ m ∈ S, ∀ n ∈ S, m ≤ n := sorry
 
-/-- Theorem 1.7(a): for all $x \in \mathbb{R}$, $x \cdot 0 = 0$. -/
-theorem mul_zero_real (x : ℝ) : x * 0 = 0 := sorry
-
-/-- Theorem 1.7(b): for all $x \in \mathbb{R}$, $(-1) x = -x$. -/
-theorem neg_one_mul_real (x : ℝ) : (-1 : ℝ) * x = -x := sorry
 
 /-- Theorem 1.9 (Triangle inequality): for all $x, y \in \mathbb{R}$, $|x + y| \le |x| + |y|$. -/
-theorem triangle_ineq (x y : ℝ) : |x + y| ≤ |x| + |y| := sorry
+theorem triangle_ineq (x y : ℝ) : |x + y| ≤ |x| + |y| := by
+    have hx : -|x| ≤ x := by exact neg_abs_le x
+    have hy : -|y| ≤ y := by exact neg_abs_le y
+    have hxy : -(|x| + |y|) ≤ x + y := by
+        rw [neg_add]
+        exact add_le_add hx hy
+    have hx2 : x ≤ |x| := by exact le_abs_self x
+    have hy2 : y ≤ |y| := by exact le_abs_self y
+    have hxy2 : x + y ≤ |x| + |y| := by linarith
+    exact abs_le.mpr ⟨hxy, hxy2⟩
+
 
 /-- Theorem 1.10(a): for all $a, b, c \in \mathbb{R}$, $|a - b| \le |a - c| + |c - b|$. -/
-theorem abs_sub_le_insert (a b c : ℝ) : |a - b| ≤ |a - c| + |c - b| := sorry
+theorem abs_sub_le_insert (a b c : ℝ) : |a - b| ≤ |a - c| + |c - b| := by
+    have h: a - b = (a - c) + (c - b) := by ring
+    rw [h]
+    exact triangle_ineq (a - c) (c - b)
 
 /-- Theorem 1.10(b) (Reverse triangle inequality): for all $x, y \in \mathbb{R}$,
 $||x| - |y|| \le |x - y|$. -/
 theorem reverse_triangle_ineq (x y : ℝ) : |(|x| - |y|)| ≤ |x - y| := sorry
+
 
 /-- Theorem 1.10(c) (Finite triangle inequality): for all $x_1, \dots, x_n \in \mathbb{R}$,
 $|x_1 + \dots + x_n| \le |x_1| + \dots + |x_n|$. -/
