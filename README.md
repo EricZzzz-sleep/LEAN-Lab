@@ -1,5 +1,47 @@
 # LEAN-Lab
 
+Lean 4 formalizations of the results from the MATH 147 lecture notes (calculus 1, advanced
+level), built on [Mathlib](https://github.com/leanprover-community/mathlib4).
+
+## What's here
+
+[`MATH147/Basic.lean`](MATH147/Basic.lean) states the theorems from the notes, grouped by chapter
+and tagged with their numbers from the notes (e.g. "Theorem 2.3"):
+
+1. Logic, induction, and the axioms of ℝ
+2. Completeness: sup, inf, Archimedes, density
+3. Sequences
+4. Functions and limits of functions
+5. Continuity
+6. Differentiation
+7. Taylor's theorem and Newton's method
+
+Each statement starts as `sorry`, and the proofs are filled in one at a time.
+
+## Progress
+
+Proved so far (Chapter 1):
+
+| Result | Lean name |
+| --- | --- |
+| Theorem 1.2: $\sqrt{2}$ is irrational | `no_rat_sq_eq_two` |
+| Theorem 1.3: Principle of Mathematical Induction (predicate form) | `pmi` |
+| Theorem 1.3: Principle of Mathematical Induction (set form) | `pmi_set` |
+| Theorem 1.9: Triangle inequality | `triangle_ineq` |
+| Theorem 1.10(a): $\lvert a - b\rvert \le \lvert a - c\rvert + \lvert c - b\rvert$ | `abs_sub_le_insert` |
+
+All other statements are still `sorry`.
+
+## Building
+
+Requires [elan](https://github.com/leanprover/elan). The Lean version is pinned in
+`lean-toolchain`.
+
+```sh
+lake exe cache get   # download prebuilt Mathlib
+lake build
+```
+
 ## GitHub configuration
 
 To set up your new GitHub repository, follow these steps:
