@@ -58,8 +58,8 @@ theorem pmi (P : ℕ → Prop) (h1 : P 1) (hstep : ∀ k ≥ 1, P k → P (k + 1
     exact h1
   | succ k hk ih =>
     apply hstep
-    exact hk
-    exact ih
+    · exact hk
+    · exact ih
 
 
 /-- Theorem 1.3 (Principle of Mathematical Induction, PMI): set form on $\{1, 2, \dots\}$. -/
