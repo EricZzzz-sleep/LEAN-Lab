@@ -1,4 +1,4 @@
-# A1-lean
+# LEAN-Lab
 
 ## GitHub configuration
 
