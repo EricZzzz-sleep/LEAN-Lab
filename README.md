@@ -26,17 +26,20 @@ Each statement starts as `sorry`, and the proofs are filled in one at a time.
 
 ## Progress
 
-Proved so far (Chapter 1):
+Proved so far (all of Chapter 1, and the start of Chapter 2):
 
 | Result | Lean name |
 | --- | --- |
 | Theorem 1.2: $\sqrt{2}$ is irrational | `no_rat_sq_eq_two` |
 | Theorem 1.3: Principle of Mathematical Induction (predicate form) | `pmi` |
 | Theorem 1.3: Principle of Mathematical Induction (set form) | `pmi_set` |
+| Theorem 1.4: Well-Ordering Principle | `wop` |
 | Theorem 1.9: Triangle inequality | `triangle_ineq` |
 | Theorem 1.10(a): $\lvert a - b\rvert \le \lvert a - c\rvert + \lvert c - b\rvert$ | `abs_sub_le_insert` |
+| Theorem 1.10(b): Reverse triangle inequality | `reverse_triangle_ineq` |
 | Theorem 1.10(c): Finite triangle inequality | `fin_sum_triangle_ineq` |
 | Section 1.5: Bernoulli's inequality | `bernoulli_ineq` |
+| Theorem 2.3: Uniqueness of the supremum | `isLUB_unique` |
 
 All other statements are still `sorry`.
 
