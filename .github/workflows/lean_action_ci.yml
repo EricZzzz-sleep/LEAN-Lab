@@ -18,4 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
+      # Builds the API docs and deploys them to GitHub Pages. The deploy step fails when Pages
+      # is disabled, so skip it until Settings > Pages > Source is set to "GitHub Actions".
       - uses: leanprover-community/docgen-action@v1
+        if: github.event.repository.has_pages
