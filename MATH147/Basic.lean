@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# MATH 147 — Class notes
+# MATH 147
 
 Results from the MATH 147 lecture notes, stated as Lean theorems.
 Proofs are intentionally left as `sorry`; only the statements are recorded here.
@@ -25,22 +25,17 @@ namespace MATH147
 /-- Theorem 1.2 : there is no $r \in \mathbb{Q}$ with $r^2 = 2$. -/
 theorem no_rat_sq_eq_two : ¬ ∃ r : ℚ, r ^ 2 = 2 := by
   rintro ⟨r, hr⟩
-  -- let r = p/q for contradiction
   set p := r.num with hp
   set q := r.den with hq
   have hq0 : (q : ℚ) ≠ 0 := by positivity
-  -- From (p / q)² = 2 we get p² = 2q².
   have key : p ^ 2 = 2 * (q : ℤ) ^ 2 := by
     have h : ((p : ℚ) / q) ^ 2 = 2 := by rw [hp, hq, Rat.num_div_den]; exact hr
     rw [div_pow, div_eq_iff (pow_ne_zero 2 hq0)] at h
     exact_mod_cast h
-  -- So 2 ∣ p², hence 2 ∣ p (2 is prime). Write p = 2k.
   have h2p : (2 : ℤ) ∣ p := Int.prime_two.dvd_of_dvd_pow ⟨(q : ℤ) ^ 2, key⟩
   obtain ⟨k, hk⟩ := h2p
-  -- Then 4k² = 2q², i.e. q² = 2k², so 2 ∣ q² and hence 2 ∣ q.
   have key2 : (q : ℤ) ^ 2 = 2 * k ^ 2 := by rw [hk] at key; linarith
   have h2q : (2 : ℤ) ∣ (q : ℤ) := Int.prime_two.dvd_of_dvd_pow ⟨k ^ 2, key2⟩
-  -- But then 2 divides both p and q, contradicting that p / q is in lowest terms.
   have h2p' : 2 ∣ p.natAbs := by
     have := Int.natAbs_dvd_natAbs.mpr (show (2 : ℤ) ∣ p from ⟨k, hk⟩); simpa using this
   have h2q' : 2 ∣ q := by exact_mod_cast h2q
@@ -70,7 +65,21 @@ theorem pmi_set (S : Set ℕ) (h1 : 1 ∈ S) (hstep : ∀ k ≥ 1, k ∈ S → k
 
 /-- Theorem 1.4 (Well-Ordering Principle, WOP): every nonempty subset of $\mathbb{N}$ has a
 smallest element. -/
-theorem wop (S : Set ℕ) (hS : S.Nonempty) : ∃ m ∈ S, ∀ n ∈ S, m ≤ n := sorry
+theorem wop (S : Set ℕ) (hS : S.Nonempty) : ∃ m ∈ S, ∀ n ∈ S, m ≤ n := by
+  by_contra h
+  have key : ∀ n : ℕ, ∀ k ≤ n, k ∉ S := by
+    intro n
+    induction n with
+    | zero =>
+      intro k hk hkS
+      exact h ⟨k, hkS, fun m _ => by omega⟩
+    | succ n ih =>
+      intro k hk hkS
+      refine h ⟨k, hkS, fun m hm => ?_⟩
+      by_contra hlt
+      exact ih m (by omega) hm
+  obtain ⟨a, ha⟩ := hS
+  exact key a a le_rfl ha
 
 
 /-- Theorem 1.9 (Triangle inequality): for all $x, y \in \mathbb{R}$, $|x + y| \le |x| + |y|$. -/
@@ -94,8 +103,12 @@ theorem abs_sub_le_insert (a b c : ℝ) : |a - b| ≤ |a - c| + |c - b| := by
 
 /-- Theorem 1.10(b) (Reverse triangle inequality): for all $x, y \in \mathbb{R}$,
 $||x| - |y|| \le |x - y|$. -/
-theorem reverse_triangle_ineq (x y : ℝ) : |(|x| - |y|)| ≤ |x - y| := sorry
-
+theorem reverse_triangle_ineq (x y : ℝ) : |(|x| - |y|)| ≤ |x - y| := by
+    have h1 := triangle_ineq (x - y) y
+    rw [sub_add_cancel] at h1
+    have h2 := triangle_ineq (y - x) x
+    rw [sub_add_cancel, abs_sub_comm y x] at h2
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 /-- Theorem 1.10(c) (Finite triangle inequality): for all $x_1, \dots, x_n \in \mathbb{R}$,
 $|x_1 + \dots + x_n| \le |x_1| + \dots + |x_n|$. -/
@@ -133,13 +146,24 @@ theorem bernoulli_ineq {x : ℝ} (hx : -1 < x) (n : ℕ) :
 
 /-- Theorem 2.3 (Uniqueness of supremum): a set has at most one supremum. -/
 theorem isLUB_unique {S : Set ℝ} {α α' : ℝ} (h₁ : IsLUB S α) (h₂ : IsLUB S α') :
-    α = α' := sorry
+    α = α' := by
+    unfold IsLUB at h₁ h₂
+    rcases lt_trichotomy (α - α') 0 with h | h | h
+    · exfalso
+      have h3 : α' ≤ α := h₂.2 h₁.1
+      linarith
+    · exact sub_eq_zero.mp h
+    · exfalso
+      have h3 : α ≤ α' := h₁.2 h₂.1
+      linarith
+
 
 /-- Theorem 2.4 ($\varepsilon$-characterization of $\sup$): if $\alpha$ is an upper bound of
 $S \ne \emptyset$, then $\alpha = \sup S \iff \forall \varepsilon > 0, \exists y \in S,
 \alpha - \varepsilon < y$. -/
 theorem isLUB_iff_eps {S : Set ℝ} {α : ℝ} (hS : S.Nonempty) (hα : α ∈ upperBounds S) :
-    IsLUB S α ↔ ∀ ε > 0, ∃ y ∈ S, α - ε < y := sorry
+    IsLUB S α ↔ ∀ ε > 0, ∃ y ∈ S, α - ε < y := by sorry
+
 
 /-- Definition 2.5 (Least Upper Bound Principle / Completeness Axiom): every nonempty subset of
 $\mathbb{R}$ that is bounded above has a supremum in $\mathbb{R}$. -/
