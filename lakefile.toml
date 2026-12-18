@@ -1,12 +1,14 @@
 name = "LEAN-Lab"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["MATH147"]
+defaultTargets = ["LeanLab"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
+weak.linter.hashCommand = false # allow `#guard` checks against OEIS data
+weak.linter.style.header = false
 maxSynthPendingDepth = 3
 
 [[require]]
@@ -15,5 +17,5 @@ scope = "leanprover-community"
 rev = "v4.34.0-rc2"
 
 [[lean_lib]]
-name = "MATH147"
-globs = ["MATH147.+"]
+name = "LeanLab"
+globs = ["LeanLab.+"]
