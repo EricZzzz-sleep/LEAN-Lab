@@ -199,7 +199,40 @@ $$L(n_{i-1}) L(n_i) < \Big(\frac12 + \frac1{16}\Big) \cdot \frac{3}{2} < 0.85 .$
 
 **下一步的自然问题**是 $\omega \le 3$（从而 $|S| = 4$）。同样的配对思路需要更细的分类：$\omega = 3$ 的元素可以有两个指数为 1 的素数，$L > 1$ 的元素形状更多。
 
-## 8. 对外部分析的核验结论
+## 8. 阶段 2：从非平凡循环到约化循环（`ReducedCycle`）
+
+这一节对应 [ROADMAP.md](../ROADMAP.md) 第 2 部分的**阶段 2**，把那里的 (C1)–(C4) 逐条证明出来。证明只用到第 1–4 节和第 7 节，都是无条件的。
+
+**定理 8.1（主归约）** 设 `no_nontrivial_cycles` 不成立，即存在 $n$ 和 $k \ge 1$ 使 $n^{(k)} = n$ 但 $n' \ne n$。那么存在 $k_0 \ge 2$ 和序列 $n_0, \dots, n_{k_0 - 1}$（下标取模 $k_0$），满足 $n_{i+1} = n_i'$、各 $n_i$ 互不相同，并且下列 (C0)–(C4) 全部成立。记 $S = \bigcup_i \operatorname{supp}(n_i)$，$R_i = \operatorname{rad}(n_i)$，$u_i = n_i / R_i$，$B_i = T(n_i) = \sum_{p \mid n_i} v_p(n_i)\, R_i / p$（引理 1.2），$k = k_0$。
+
+- **(C0) 非退化**：每个 $n_i \ge 2$，没有 $n_i$ 是不动点，$L(n_i) > 0$。
+- **(C1) 赋值封顶与步降**：对所有 $i, p$，$v_p(n_i) \le \min(p, k) - 1$；$v_p(n_i) > 0 \Rightarrow v_p(n_{i+1}) = v_p(n_i) - 1$；$\gcd(n_0, \dots, n_{k-1}) = 1$。
+- **(C2) 根基-余部分解**：$n_{i+1} = u_i B_i$，$\gcd(B_i, n_i) = 1$，$B_i \ge 2$。
+- **(C3) 有限支撑与真子集**：$S$ 有限；$\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i) \subseteq S \setminus \operatorname{supp}(n_i)$；$\operatorname{supp}(n_i) \subsetneq S$；$\lvert S \rvert \ge 4$，且某个 $\omega(n_i) \ge 3$。
+- **(C4) 完全加性守恒**：对任意完全加性 $f : \mathbb{N}^+ \to \mathbb{R}$（即 $f(ab) = f(a) + f(b)$），$\sum_i f(B_i) = \sum_i f(R_i)$。特别地 $\prod_i L(n_i) = 1$，$\sum_i L(n_i) > k$，$\sum_i \Omega(B_i) = \sum_i \omega(n_i)$，$\sum_i v_p(B_i) = \#\{i : p \mid n_i\}$，并且 $\sum_{p \in S} \min(p-1, k-1)/p > 2$。
+
+*证明.*
+
+**取最小周期。** 令 $k_0$ 为满足 $n^{(j)} = n$ 的最小正整数 $j$（$k$ 满足条件，所以存在）。$k_0 = 1$ 就是 $n' = n$，与假设矛盾，所以 $k_0 \ge 2$。令 $n_i = n^{(i)}$。若 $n_i = n_j$（$0 \le i < j < k_0$），则 $n^{(k_0 - j + i)} = n^{(k_0)} = n$，而 $0 < k_0 - j + i < k_0$，与最小性矛盾，所以各 $n_i$ 互不相同。
+
+**(C0).** 若某个 $n_i$ 是不动点，则从它开始的轨道恒为 $n_i$，于是 $n = n_{k_0} = n_i$，$n$ 本身是不动点，矛盾。若某个 $n_i \le 1$，则 $n_{i+1} = 0$，而 $0$ 是不动点，矛盾。所以 $n_i \ge 2$，$L(n_i) = \sum v_p/p > 0$。
+
+**(C1).** 若 $p^p \mid n_i$：$n_i = p^p$ 是不动点，已排除；$n_i = p^p c$，$c \ge 2$ 时由定理 3.1 轨道严格递增，回不到 $n_i$，矛盾。所以 $v_p(n_i) < p$。其余部分就是定理 4.1 和推论 4.2(a)。
+
+**(C2).** 由 (C1)，$n_i$ 的每个指数满足 $1 \le e_p < p$，故 $p \nmid e_p$。引理 1.2 给出 $n_{i+1} = u_i B_i$ 与 $\gcd(B_i, R_i) = 1$，即 $\gcd(B_i, n_i) = 1$。若 $B_i = 1$，则只能是 $n_i$ 为素数（$\omega(n_i) \ge 2$ 时 $B_i$ 至少是两个正整数之和；$n_i = p^e$ 时 $B_i = e$，$e = 1$），于是 $n_{i+1} = 1$，与 (C0) 矛盾。所以 $B_i \ge 2$。
+
+**(C3).** $S$ 是有限个正整数的素因子之并，有限。由 $n_{i+1} = u_i B_i$ 且 $\gcd(B_i, R_i) = 1$，$\operatorname{supp}(B_i)$ 恰好是 $n_{i+1}$ 中不整除 $n_i$ 的素数，包含于 $S \setminus \operatorname{supp}(n_i)$。若 $\operatorname{supp}(n_i) = S$，则 $\operatorname{supp}(B_i) = \emptyset$，$B_i = 1$，与 (C2) 矛盾；所以 $\operatorname{supp}(n_i) \subsetneq S$。若 $\lvert S \rvert \le 3$，每个 $n_i$ 的支撑是 $S$ 的真子集，$\omega(n_i) \le 2$，与定理 7.2 矛盾；所以 $\lvert S \rvert \ge 4$，同理由定理 7.2 某个 $\omega(n_i) \ge 3$。
+
+**(C4).** $f$ 完全加性，所以 $f(n_{i+1}) - f(n_i) = f(u_i B_i) - f(u_i R_i) = f(B_i) - f(R_i)$。对 $i = 0, \dots, k-1$ 求和，左边因为 $n_k = n_0$ 而望远镜相消为 $0$。取 $f = \log$：$\sum_i \log(B_i / R_i) = 0$，而 $B_i / R_i = L(n_i)$，故 $\prod_i L(n_i) = 1$。由 (C0)，$L(n_i) = 1$ 意味着 $n_{i+1} = n_i$，不可能，所以 $L(n_i)$ 都是正数且不全为 $1$，严格 AM-GM 给出 $\sum_i L(n_i) > k$。取 $f = \Omega$：$\Omega(R_i) = \omega(n_i)$。取 $f = v_p$：$v_p(R_i) = [p \mid n_i]$。最后一条是定理 4.3(3)。∎
+
+**说明.**
+
+1. 反过来，任何满足 $n_{i+1} = n_i'$ 且 $k_0 \ge 2$ 的循环都给出 `no_nontrivial_cycles` 的反例，所以定理 8.1 是等价的归约：证明不存在满足 (C0)–(C4) 的序列，就证明了 Conjecture 3。
+2. (C4) 中 $f = L$（也是完全加性的）给出 $\sum_i L(B_i) = \sum_i L(R_i) = \sum_i \sum_{p \mid n_i} 1/p$。
+3. 计算结果（computations.md）还可以加上：$\min_i n_i > 10^9$，$\max S \ge 53$。这些不是证明的一部分，只用来排除小情形。
+4. 形式化时，(C0)–(C3) 只需要第 1–4 节的初等引理；(C3) 中 $\lvert S \rvert \ge 4$ 一条需要第 7 节，可以先只陈述 $\lvert S \rvert \ge 2$（只用 (C2)）。
+
+## 9. 对外部分析的核验结论
 
 | 论断 | 结论 |
 | --- | --- |
@@ -213,9 +246,9 @@ $$L(n_{i-1}) L(n_i) < \Big(\frac12 + \frac1{16}\Big) \cdot \frac{3}{2} < 0.85 .$
 | $k = 3$ 时 $\max n_i \gtrsim 10^{4.3}$，$k \ge 4$ 时 $\gtrsim 10^{2.8}$ | ⚠️ 未核验 |
 | 补充文献（Haukkanen–Merikoski–Tossavainen、Grau–Oller-Marcén 等） | ⚠️ 未逐篇核对，列在 literature.md 的"待核对"部分 |
 
-## 9. 还没解决的部分与下一步
+## 10. 还没解决的部分与下一步
 
 1. **2-循环（Conjecture 4）**：目前只有规模下界。最有希望的是按 $\omega(m)$ 分情况，用 Giuga 数研究中的方法（Borwein 等人的分支定界）处理命题 5.5 型的方程。
-2. **$\omega \le 3$ / $|S| = 4$**：把定理 7.2 的配对论证推广到每个元素至多三个素因子的循环。
+2. **$\omega \le 3$ / $|S| = 4$（桥 B 的下一级）**：定理 7.2 的“上升步配前驱”论证在这里失效。43-光滑盒中，$3 \cdot 7^6 \to 5^2 \cdot 7^5$ 两步的 $L$ 分别是 $1.190$ 和 $1.114$，乘积大于 1；若只要求每个元素 $\omega \le 3$，还有 $2 \cdot 5 \cdot 31^{29} \to 3 \cdot 13^2 \cdot 31^{28}$（乘积 $2.27$）。原因是高次幂 $x^c$ 可以在多步里一直把 $L$ 撑在 1 以上。需要按整段游程算账：$x^c$ 被创造时要求前驱的根基大于 $x^c/3$。
 3. **$k \ge 3$**：定理 4.3 的约束很弱，需要利用"跳跃"的同余条件（$p \nmid n_i$ 但 $p^e \mid T(n_i)$）。
 4. **Lean 形式化**：基础引理和不动点（ROADMAP 的 L0.1、L0.2）已在 Lean 中证明；其余先做纸笔证明，第 1–5 节都是初等的，对应 [ROADMAP.md](../ROADMAP.md) 的 Layer 0。

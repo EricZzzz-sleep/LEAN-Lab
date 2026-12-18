@@ -98,7 +98,7 @@ flowchart LR
 ### 阶段 1 — 基础微积分与不动点（✅ Lean 已证）
 在 [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 中已完整证明 `arithDeriv_zero`、`arithDeriv_one`、`arithDeriv_prime`、`arithDeriv_mul`、`arithDeriv_prime_pow`、`arithDeriv_prime_pow_self` 与 `arithDeriv_eq_self_iff`。
 
-### 阶段 2 — 主归约引擎（`ReducedCycle`）
+### 阶段 2 — 主归约引擎（`ReducedCycle`）（✅ 纸面已证，见 [`notes/proofs.md`](notes/proofs.md) 第 8 节定理 8.1；Lean 待做）
 仅由阶段 1 与 Layer 0（L0.3–L0.7、L0.11–L0.13）无条件证明：若 `no_nontrivial_cycles` 不成立，则必存在一条**约化循环** $(n_0, \dots, n_{k-1})$ （ $k \ge 2$ ），其有限素数支撑集 $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ 满足全部四条不变量：
 
 * **(C1) 赋值封顶与确定性步降**：对所有 $i, p$ ，有 $0 \le v_p(n_i) \le \min(p - 1, k - 1)$ ，当 $v_p(n_i) > 0$ 时 $v_p(n_{i+1}) = v_p(n_i) - 1$ ，且 $\gcd(n_0, \dots, n_{k-1}) = 1$ 。
@@ -344,3 +344,4 @@ LeanLab/A003415/
 * **2026-12-17（`06c134b`）**：新增 **L0.11**（完全加性守恒 $\sum f(B_i) = \sum f(\operatorname{rad}(n_i))$ ）及**第 2 节反推转正向蓝图**，通过 `ReducedCycle`（C1–C4）提炼出四座最小充分闭环桥（A/B/C/D）；并在 $S = \lbrace 2, 3, 5, 7, 11, 13 \rbrace$ 上数值证伪了“ $\max S \mid n$ 时必有 $B(n) < \operatorname{rad}(n)$ ”的朴素局部猜想（反例 $n = 2 \cdot 13^{11} \mapsto 5 \cdot 7 \cdot 13^{10}$ ），确认桥 B / 路线 1 必须依赖全局闭环约束。
 * **2026-12-17–18（PR #5 合并：`5be835f`、`5cd7f66`、`69a4e63`）**：并入 [`notes/`](notes/README.md) 与 [`scripts/`](scripts/) 中的重大理论与计算进展——纸面证明 **定理 7.2 与推论 7.3**（不交前驱配对排除全部 $\omega \le 2$ 循环与 $\lvert S \rvert \le 3$ 循环，前沿推进至 $\omega \le 3$ / $\lvert S \rvert = 4$ ）、加强 $k$-循环 AM-GM（L0.12）、补齐半素数 $q_1 = 2$ 下界 $n > 10^{4586}$ ；计算排除最小元 $\le 10^9$ 的一般循环（0 未决）及全部 47-光滑循环（CRT 枚举 $6.15 \times 10^{17}$ 状态，推得任意循环必含 $\ge 53$ 的素因子）。
 * **2026-12-18（中文化与公式校验）**：将全部 5 份路线图统一改为中文，并按 GitHub GFM / MathJax 实测规范修复所有中文标点邻接 `$` 空格、表格竖线（统一用 `\lvert \dots \rvert`）、集合花括号（统一用 `\lbrace \dots \rbrace`）及转义符（去除 `\#`、`\,`、`\;`），经 GitHub Markdown API 实测全部公式零泄漏且正确编译。
+* **2026-12-18（阶段 2 纸面证明）：** 在 [`notes/proofs.md`](notes/proofs.md) 第 8 节写出定理 8.1：从 `no_nontrivial_cycles` 的反例取最小周期，得到元素互不相同的约化循环，并逐条证明 (C0) 非退化、(C1)–(C4)，其中 (C2) 加上 $B_i \ge 2$，(C3) 写成 $\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i)$。同时记录了桥 B 下一级（$\lvert S \rvert = 4$）的数值观察：L0.13 的“上升步配前驱”论证在 $\lvert S \rvert = 4$ 时失效，43-光滑盒中有反例 $3 \cdot 7^6 \to 5^2 \cdot 7^5$（两步 $L$ 都大于 1），所以 $\lvert S \rvert = 4$ 需要新的论证；在同一个 4 元素集内的轨道最长只有 5 步。
