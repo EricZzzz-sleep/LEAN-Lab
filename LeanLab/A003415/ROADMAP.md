@@ -120,14 +120,14 @@ support $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ satisfying all four i
 From Stage 2 alone, deduce:
 1. **Bounded-$\omega$ & small-support base (`B1`):** No `ReducedCycle` has $\omega(n_i) \le 2$ for
    all $i$, and hence no `ReducedCycle` has $|S| \le 3$ (L0.13, proved via predecessor-pairing in
-   PR #5 `docs/A003415/proofs.md` §7).
+   PR #5 `notes/proofs.md` §7).
 2. **2-cycle characterization & lower bound:** $k = 2 \iff$ disjoint-prime Conjecture 4 (L0.8),
    forcing $|S| \ge 59$ and $\min(n, m) > 2.1601 \times 10^{56}$ (L0.9). For semiprime $m = 2 q_2$,
    $n > 10^{4586}$ ($\ge 1300$ odd primes up to $10{,}663$).
 3. **Squarefree $k$-cycle lower bound:** Any squarefree `ReducedCycle` satisfies
    $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (L0.10), forcing $|S| \ge 59$
    for all $k \ge 2$ and $|S| \ge 361{,}139$ for $k = 3$.
-4. **Verified computational exclusions (PR #5 `docs/A003415/computations.md`):**
+4. **Verified computational exclusions (PR #5 `notes/computations.md`):**
    - No nontrivial cycle has least element $\le 10^9$ (0 unresolved orbits; max 8 steps; $[10^9, 10^{11})$ in progress).
    - No nontrivial cycle consists of $47$-smooth numbers (CRT box enumeration of $6.15 \times 10^{17}$ states, $9.91 \times 10^6$ edges, max path 7), so every cycle uses a prime $\ge 53$.
 
@@ -313,7 +313,7 @@ Studying closely related rings isolates *which exact property of $\mathbb{Z}$* p
 
 ### Track 6 — Computational & Certified Hybrid Verification
 
-A disciplined computational track both extends verified boundaries dramatically and feeds empirical discoveries back into Tracks 1–4. Major milestones achieved in PR #5 (`docs/A003415/computations.md`, `scripts/A003415/`):
+A disciplined computational track both extends verified boundaries dramatically and feeds empirical discoveries back into Tracks 1–4. Major milestones achieved in PR #5 (`notes/computations.md`, `scripts/`):
 
 1. **General cycles with $p^p$-divergence pruning (`cyc.c`):**
    - **✅ Verified $[1, 10^9)$:** 0 nontrivial cycles, **0 unresolved orbits** ($39{,}735{,}336$ orbits iterated, $1{,}260{,}194$ hit $p^p$ and diverged; max orbit length before dropping below $n$ or diverging was just **8 steps**; peak $4.6 \times 10^9$; 135 s single-core).
@@ -402,5 +402,7 @@ LeanLab/A003415/
   - **Computations:** Ruled out all cycles with least element $\le 10^9$ (`cyc.c`, 0 unresolved,
     max 8 steps; $[10^9, 10^{11})$ running) and all $47$-smooth cycles (`smooth_box_crt.py` via CRT
     inversion, $6.15 \times 10^{17}$ box, $9.91 \times 10^6$ edges, max path 7 $\implies$ every
-    cycle has a prime factor $\ge 53$). *(Note: PR #5 is currently open with a merge conflict
-    against `main` due to diverging from `4092afb`.)*
+    cycle has a prime factor $\ge 53$).
+* **2026-12-18 (PR #5 merged layout):** The notes and scripts from PR #5 live in
+  [`notes/`](notes/README.md) and [`scripts/`](scripts/) inside this folder (not `docs/A003415/`
+  and `scripts/A003415/` as in the branch snapshot cited above).
