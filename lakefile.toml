@@ -7,6 +7,8 @@ defaultTargets = ["LeanLab"]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
+weak.linter.hashCommand = false # allow `#guard` checks against OEIS data
+weak.linter.style.header = false
 maxSynthPendingDepth = 3
 
 [[require]]

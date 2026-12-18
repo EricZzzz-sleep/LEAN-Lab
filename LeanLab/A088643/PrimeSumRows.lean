@@ -40,7 +40,7 @@ def row (n : ℕ) : List ℕ :=
   [1, 2, 1, 3, 2, 1, 4, 3, 2, 1, 5, 2, 3, 4, 1, 6, 5, 2, 3, 4, 1, 7, 6, 5, 2, 3, 4, 1,
     8, 5, 6, 7, 4, 3, 2, 1, 9, 8, 5, 6, 7, 4, 3, 2, 1]
 
-/-- The conjecture holds for `1 ≤ n ≤ 150`. -/
+-- The conjecture holds for `1 ≤ n ≤ 150`.
 #guard (List.range' 1 150).all fun n ↦
   (row n).length == n && (row n).all (fun m ↦ 1 ≤ m && m ≤ n) && decide (row n).Nodup
 

@@ -27,7 +27,8 @@ def arithDeriv (n : ℕ) : ℕ :=
 
 /-! ### Sanity checks against the OEIS data -/
 
-#guard (List.range 20).map arithDeriv == [0, 0, 1, 1, 4, 1, 5, 1, 12, 6, 7, 1, 16, 1, 9, 8, 32, 1, 21, 1]
+#guard (List.range 20).map arithDeriv ==
+  [0, 0, 1, 1, 4, 1, 5, 1, 12, 6, 7, 1, 16, 1, 9, 8, 32, 1, 21, 1]
 #guard arithDeriv 27 == 27
 #guard arithDeriv 3125 == 3125
 
