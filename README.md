@@ -30,9 +30,9 @@ the way to the conjecture.
 
 ### Current: A003415
 
-See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the proof roadmap
-(Layer 0 proved foundations, backward-derived forward proof blueprint with four closing bridges,
-six divergent attack tracks, and Lean 4 sprint plan).
+See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the proof roadmap (in Chinese:
+common trunk `ReducedCycle`, four unified end-to-end attack roads A–D, two cross-cutting support
+engines S1–S2, and Lean 4 sprint plan).
 Pen-and-paper proofs and computational evidence are in
 [`LeanLab/A003415/notes/`](LeanLab/A003415/notes/README.md) (in Chinese), with scripts in
 [`LeanLab/A003415/scripts/`](LeanLab/A003415/scripts/).
