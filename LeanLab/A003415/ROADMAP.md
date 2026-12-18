@@ -50,20 +50,20 @@ $$
 | --- | --- | --- | --- |
 | **L0.1** | 基础微积分法则 | `0' = 0`、`1' = 0`、`p' = 1`、`(mn)' = m'n + mn'`、`(p^k)' = k p^(k-1)`、`(p^p)' = p^p` | ✅ Lean 已证（[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)） |
 | **L0.2** | 不动点刻画（U–Å 定理 6） | $n' = n \iff n = 0 \lor \exists p \text{ prime}, \thinspace n = p^p$ | ✅ Lean 已证（[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)） |
-| **L0.3** | $p^p$ 倍数发散（U–Å 定理 4） | $p^p \mid n \land n > p^p \implies n^{(k)} \ge n + k \to \infty$ 。故任意非平凡循环中 $v_p(n_i) < p$ | ✅ 纸面已证；Lean 待做 |
-| **L0.4** | 赋值下降（U–Å 定理 5） | $0 < v_p(n) < p \implies v_p(n') = v_p(n) - 1$ 。推论： $v_p(n_i) \le \min(p - 1, k - 1)$ 且 $\gcd(n_0, \dots, n_{k-1}) = 1$ | ✅ 纸面已证；Lean 待做 |
-| **L0.5** | 根基-余部互素分解 | 若 $\forall p \mid n, \quad v_p(n) < p$ ，则 $n' = u \cdot B(n)$ 且 $\gcd(B(n), n) = 1$ | ✅ 纸面已证；Lean 待做 |
-| **L0.6** | 满支撑排除引理 | 对 $\lvert S \rvert \ge 2$ ，若 $\operatorname{supp}(n) = S$ 且 $\forall p \in S, \quad v_p(n) < p$ ，则 $B(n) \ge \lvert S \rvert \ge 2$ 与 $\prod_{p \in S} p$ 互素，故 $n'$ 必含 $S$ 外素因子 | ✅ 纸面已证；Lean 待做 |
-| **L0.7** | 乘积守恒与 AM-GM | 沿任意非平凡 $k$-循环， $\prod_{i=0}^{k-1} L(n_i) = 1$ 且不全为 $1$ ，故 $\sum_{i=0}^{k-1} L(n_i) > k$ | ✅ 纸面已证；Lean 待做 |
-| **L0.8** | 2-循环 $\iff$ Conjecture 4 | $(n, m)$ 是非平凡 2-循环 $\iff$ $n, m$ 无平方因子、 $\gcd(n, m) = 1$ 且 $\left(\sum_{p \mid n} \frac{1}{p}\right)\left(\sum_{q \mid m} \frac{1}{q}\right) = 1$ | ✅ 纸面已证；Lean 待做 |
-| **L0.9** | 2-循环初等规模下界 | 任意 2-循环 $(n, m)$ 满足 $\omega(nm) \ge 59$ ， $nm \ge \prod_{p \le 277} p \approx 8.7715 \times 10^{112}$ ， $\max > 2.96 \times 10^{56}$ ， $\min > 2.1601 \times 10^{56}$ | ✅ 纸面已证（[`two_cycle_bounds.py`](scripts/two_cycle_bounds.py) 验算）；Lean 待做 |
+| **L0.3** | $p^p$ 倍数发散（U–Å 定理 4） | $p^p \mid n \land n > p^p \implies n^{(k)} \ge n + k \to \infty$ 。故任意非平凡循环中 $v_p(n_i) < p$ | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.4** | 赋值下降（U–Å 定理 5） | $0 < v_p(n) < p \implies v_p(n') = v_p(n) - 1$ 。推论： $v_p(n_i) \le \min(p - 1, k - 1)$ 且 $\gcd(n_0, \dots, n_{k-1}) = 1$ | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.5** | 根基-余部互素分解 | 若 $\forall p \mid n, \quad v_p(n) < p$ ，则 $n' = u \cdot B(n)$ 且 $\gcd(B(n), n) = 1$ | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.6** | 满支撑排除引理 | 对 $\lvert S \rvert \ge 2$ ，若 $\operatorname{supp}(n) = S$ 且 $\forall p \in S, \quad v_p(n) < p$ ，则 $B(n) \ge \lvert S \rvert \ge 2$ 与 $\prod_{p \in S} p$ 互素，故 $n'$ 必含 $S$ 外素因子 | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.7** | 乘积守恒与 AM-GM | 沿任意非平凡 $k$-循环， $\prod_{i=0}^{k-1} L(n_i) = 1$ 且不全为 $1$ ，故 $\sum_{i=0}^{k-1} L(n_i) > k$ | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.8** | 2-循环 $\iff$ Conjecture 4 | $(n, m)$ 是非平凡 2-循环 $\iff$ $n, m$ 无平方因子、 $\gcd(n, m) = 1$ 且 $\left(\sum_{p \mid n} \frac{1}{p}\right)\left(\sum_{q \mid m} \frac{1}{q}\right) = 1$ | ✅ Lean 已证（[`TwoCycles.lean`](TwoCycles.lean)） |
+| **L0.9** | 2-循环初等规模下界 | 任意 2-循环 $(n, m)$ 满足 $\omega(nm) \ge 59$ ， $nm \ge \prod_{p \le 277} p \approx 8.7715 \times 10^{112}$ ， $\max > 2.96 \times 10^{56}$ ， $\min > 2.16 \times 10^{56}$ | ✅ Lean 已证（[`TwoCycles.lean`](TwoCycles.lean)） |
 | **L0.10** | 无平方因子 $k$-循环下界 | 任意无平方因子 $k$-循环（ $k \ge 2$ ）满足 $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ 。故 $\lvert S \rvert \ge 59$ ； $k = 3$ 需 $\ge 361{,}139$ 个素数， $\max n_i > 10^{750{,}000}$ | ✅ 纸面已证；Lean 待做 |
-| **L0.11** | 完全加性守恒 | 对任意完全加性函数 $f : \mathbb{N}^+ \to \mathbb{R}$ ，沿任意非平凡 $k$-循环有 $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ （特例 $f = \log, \Omega, L, v_p$ ） | ✅ 纸面已证；Lean 待做 |
-| **L0.12** | 加强版 $k$-循环 AM-GM（[`proofs.md`](notes/proofs.md) 定理 4.3(3)） | 记 $E_p = \min(p - 1, k - 1)$ ，则 $\sum_{p \in S} \frac{E_p}{p} > 2$ 。 $k = 3$ 时 $\frac{1}{2} I_{2 \in S} + \sum_{p \in S, \thinspace p \ge 3} \frac{2}{p} > 2$ ，推出 $S$ 至少含 4 个奇素数 | ✅ 纸面已证；Lean 待做 |
-| **L0.13** | 无 $\omega \le 2$ 循环与三素数排除（[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3） | 不存在所有元素满足 $\omega(n_i) \le 2$ 的非平凡循环（不交前驱配对 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ）。推论：任意三素数子导数 $D_{\lbrace p, q, r \rbrace}$ 无非平凡循环，故 $\max_i \omega(n_i) \ge 3$ | ✅ 纸面已证；Lean 待做 |
-| **L0.14** | 四素数子导数无循环（[`proofs.md`](notes/proofs.md) 定理 7.7） | **对任意四个素数 $S = \lbrace p_1, p_2, p_3, p_4 \rbrace$ ，子导数 $D_S$ 无非平凡循环**（纯笔算完证：耦合收紧 AM-GM $\sum c_i / p_i > 2$ 与精确创造不等式推出 $p_2 \le 11$ ，逐案排除后仅剩 $(3, 5, 7, p_4)$ 的 $B_3 = 7^4$ 方程 $(5 e_3 + 3 e_5) p_4 = 2 \cdot 1193$ 无解）。故任意非平凡循环必有 $\lvert S \rvert \ge 5$ | ✅ 纯笔算纸面已证（[`verify_S4_proof.py`](scripts/verify_S4_proof.py) 核验）；Lean 待做 |
+| **L0.11** | 完全加性守恒 | 对任意完全加性函数 $f : \mathbb{N}^+ \to \mathbb{R}$ ，沿任意非平凡 $k$-循环有 $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ （特例 $f = \log, \Omega, L, v_p$ ） | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.12** | 加强版 $k$-循环 AM-GM（[`proofs.md`](notes/proofs.md) 定理 4.3(3)） | 记 $c_{\max}(p) = \max_i v_p(n_i) \le \min(p - 1, k - 1)$ ，则 $\sum_{p \in S} \frac{c_{\max}(p)}{p} > 2$ 。 $k = 3$ 时 $\frac{1}{2} I_{2 \in S} + \sum_{p \in S, \thinspace p \ge 3} \frac{2}{p} > 2$ ，推出 $S$ 至少含 4 个奇素数 | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
+| **L0.13** | 无 $\omega \le 2$ 循环与三素数排除（[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3） | 不存在所有元素满足 $\omega(n_i) \le 2$ 的非平凡循环（不交前驱配对 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ）。推论：任意三素数子导数 $D_{\lbrace p, q, r \rbrace}$ 无非平凡循环，故 $\max_i \omega(n_i) \ge 3$ | ✅ Lean 已证（[`SmallSupport.lean`](SmallSupport.lean)） |
+| **L0.14** | 四素数子导数无循环（[`proofs.md`](notes/proofs.md) 定理 7.7） | **对任意四个素数 $S = \lbrace p_1, p_2, p_3, p_4 \rbrace$ ，子导数 $D_S$ 无非平凡循环**（纯笔算完证：耦合收紧 AM-GM $\sum c_i / p_i > 2$ 与精确创造不等式推出 $p_2 \le 11$ ，逐案排除后仅剩 $(3, 5, 7, p_4)$ 的 $B_3 = 7^4$ 方程 $(5 e_3 + 3 e_5) p_4 = 2 \cdot 1193$ 无解）。故任意非平凡循环必有 $\lvert S \rvert \ge 5$ | ✅ Lean 已证（[`SmallSupport.lean`](SmallSupport.lean)） |
 
-### 1.2 主归约定理：`ReducedCycle`（阶段 1 ✅ Lean 已证；阶段 2 ✅ 纸面已证）
+### 1.2 主归约定理：`ReducedCycle`（阶段 1 & 阶段 2 ✅ 全部 Lean 已证）
 
 若 `no_nontrivial_cycles` 不成立，取最小周期即得元素两两互异的**约化循环** $(n_0, \dots, n_{k-1})$ （ $k \ge 2$ ），记支撑集 $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ ，必同时满足以下五条（纸面证明见 [`notes/proofs.md`](notes/proofs.md) 第 8 节定理 8.1）：
 
@@ -82,7 +82,7 @@ $$
 ```mermaid
 flowchart LR
     T1["阶段 1: 基础法则与不动点 (Lean 已证)"]
-    T2["阶段 2: 主归约 ReducedCycle (C0-C4, 纸面已证)"]
+    T2["阶段 2: 主归约 ReducedCycle (C0-C4, Lean 已证)"]
 
     RA["主路线 A = 桥 A: 按周期拆解 (A1: k=2 + A2: k>=3 无平方因子 + A3: k>=3 含高次幂)"]
     RB["主路线 B = 桥 B: 按支撑或 omega 归纳 (B1: omega<=2 & |S|<=4 已证 -> B2: |S|>=5 归纳步)"]
@@ -172,8 +172,8 @@ flowchart LR
 | **$\omega \le 2$ 类内边** | ❌ 不可行（ $X = 37$ ，10 边） | ✅ **至 $X = 97$ 仍可行**（1,087 条边） | ✅ 至 $X = 43$ 可行 |
 | **$\omega \le 3$ 类内边（ $\lvert S \rvert = 4$ 前沿）** | ❌ 不可行（ $X = 23$ ，10 边） | ❌ 不可行（ $X = 23$ ，18 边） | ✅ **至 $X = 43$ 仍可行**（2,383 条边，权函数呈凸增长） |
 
-* **No-Go 定理 C.1（精确整数证明）**：存在 9 个属于 19-光滑盒 `indeg >= 1` 核心的整数 $n_1, \dots, n_9$ 与正整数重数 $m = (48, 44, 31, 25, 22, 10, 9, 6, 5)$ （总和 200），满足精确乘积恒等式 $\prod_{j=1}^9 D(n_j)^{m_j} = \prod_{j=1}^9 n_j^{m_j}$ 。故**不存在**任何完全加性单步势函数（即使限制在像集核心上）。
-* **No-Go 定理 C.3（精确整数证明）**：存在 23-光滑盒内 25 条边及正整数重数 $m_1, \dots, m_{25}$ （总和 $255{,}276$ ），使得对**每一个**素数幂 $(p, e)$ （ $1 \le e < p \le 23$ ），左端与右端的加权重数完全相等。故**不存在任何形式的逐素数可加单步势函数** $\Phi(n) = \sum_{p \mid n} w(p, v_p(n))$ 能在整个 $\mathcal{R} \cap D^{-1}(\mathcal{R})$ 上严格下降。
+* **No-Go 定理 C.1（✅ Lean 已证：[`NoGoPotentials.lean`](NoGoPotentials.lean)）**：存在 9 个属于 19-光滑盒 `indeg >= 1` 核心的整数 $n_1, \dots, n_9$ 与正整数重数 $m = (48, 44, 31, 25, 22, 10, 9, 6, 5)$ （总和 200），满足精确乘积恒等式 $\prod_{j=1}^9 D(n_j)^{m_j} = \prod_{j=1}^9 n_j^{m_j}$ 。故**不存在**任何完全加性单步势函数（ `no_completely_additive_lyapunov` ）。
+* **No-Go 定理 C.3（✅ Lean 已证：[`NoGoPotentials.lean`](NoGoPotentials.lean)）**：存在 23-光滑盒内 25 条边及正整数重数 $m_1, \dots, m_{25}$ （总和 $255{,}276$ ），使得对**每一个**素数幂 $(p, e)$ （ $1 \le e < p \le 23$ ），左端与右端的加权重数完全相等。故**不存在任何形式的逐素数可加单步势函数** $\Phi(n) = \sum_{p \mid n} w(p, v_p(n))$ 能在整个 $\mathcal{R} \cap D^{-1}(\mathcal{R})$ 上严格下降（ `no_prime_additive_lyapunov` ）。
 
 #### 基于相变图谱的两条存活子路径
 
@@ -227,30 +227,20 @@ flowchart LR
 LeanLab/A003415/
 ├── ROADMAP.md                # 本文件（合并版总路线图与进度批注）
 ├── ArithmeticDerivative.lean # 阶段 1：定义、#guard、基础法则、不动点与主猜想（✅ 基础已证）
+├── Valuations.lean           # 阶段 2（✅ 0 sorry）：U-A 定理 4 & 5、logAd : ℕ → ℚ、ReducedCycle (C0-C4)、L0.11 & L0.12
+├── NoGoPotentials.lean       # 主路线 C（✅ 0 sorry）：精确整数 Farkas No-Go 定理 C.1 & C.3
+├── TwoCycles.lean            # 主路线 A1（✅ 0 sorry）：2-循环 ⇔ Conjecture 4、ω(nm) ≥ 59、277# ≤ nm、min > 2.16e56
+├── SmallSupport.lean         # 主路线 B1（✅ 0 sorry）：定理 7.2（无 ω ≤ 2 循环）、推论 7.3（|S| ≥ 4）、定理 7.7（|S| ≥ 5）
 ├── notes/                    # 纸面证明、计算记录与文献笔记
 ├── scripts/                  # C / Python 穷举与验证脚本
-├── Valuations.lean           # 阶段 2：U-A 定理 4 & 5、logAd : ℕ → ℚ、ReducedCycle (C0-C4) 与桥 A-D 零-sorry 归约接口
-├── TwoCycles.lean            # 主路线 A1：2-循环 ⇔ Conjecture 4、奇偶性、ω(nm) ≥ 59、min(n,m) > 2.16e56
-├── SquarefreeCycles.lean     # 主路线 A2：无平方因子 k-循环下界（≥ 59 素数；k=3 > 10^750000）
-├── BoundedOmega.lean         # 主路线 B1 / C1a：定理 7.2（前驱配对排除 ω ≤ 2）与推论 7.3（排除 |S| ≤ 3）
-└── Subderivative.lean        # 主路线 B1 / S1：D_S 定义、Emmons-Xiao (|S|=1) 与 |S|=2 完整三分律
-```
-
-其中在 `Valuations.lean` 中可以先零 `sorry` 写出四座主路线的组装接口：
-
-```lean
-theorem no_nontrivial_cycles_of_roadA (hA1 : ...) (hA2 : ...) (hA3 : ...) :
-    ∀ n k, 0 < k → arithDeriv^[k] n = n → arithDeriv n = n
-theorem no_nontrivial_cycles_of_roadB (hB2 : ...) : ...
-theorem no_nontrivial_cycles_of_roadC (hC1 : ...) : ...
-theorem no_nontrivial_cycles_of_roadD (hD1 : ...) (hD2 : ...) : ...
+├── SquarefreeCycles.lean     # [待做] 主路线 A2：无平方因子 k-循环下界（≥ 59 素数；k=3 > 10^750000）
+└── Subderivative.lean        # [待做] 主路线 B1 / S1：D_S 定义、Emmons-Xiao (|S|=1) 与 |S|=2 完整三分律
 ```
 
 ### 近期迭代顺序
-1. **Sprint 1（✅ 已完成）**：[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 基础法则与不动点定理。
-2. **Sprint 2（公共主干 + 主路线 A1）**：形式化 `Valuations.lean`（阶段 2 `ReducedCycle` + 桥 A–D 接口）与 `TwoCycles.lean`（L0.8、L0.9、L0.12）。
-3. **Sprint 3（主路线 B1）**：形式化 `BoundedOmega.lean`（定理 7.2 与推论 7.3）与 `Subderivative.lean`（ $\lvert S \rvert = 1, 2$ ）。
-4. **Sprint 4（主路线 C + B2 联合攻关）**：用引擎 S2 在光滑盒与 $\omega \le 3$ 上数值筛选“高次幂势能银行 $\Phi(n) = \log n + \Psi(n)$ ”，尝试一举攻克 $\lvert S \rvert = 4$ 并检验能否向一般 $\lvert S \rvert$ 推广。
+1. **Sprint 1（✅ 已完成）**：[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 基础法则与不动点定理（L0.1–L0.2）。
+2. **Sprint 2（✅ 已完成，全部 0 `sorry`）**：[`Valuations.lean`](Valuations.lean)（L0.3–L0.7、L0.11–L0.12 与阶段 2 `ReducedCycle`）、[`NoGoPotentials.lean`](NoGoPotentials.lean)（路线 C 精确 No-Go 定理 C.1 & C.3）、[`TwoCycles.lean`](TwoCycles.lean)（L0.8–L0.9）、[`SmallSupport.lean`](SmallSupport.lean)（L0.13–L0.14：无 $\omega \le 2$ 循环与纯笔算 $\lvert S \rvert \ge 5$ ）。
+3. **Sprint 3（下一步：主路线 B2 + C 联合攻关）**：推进一般 $\omega \le 3$ 类的凸势能银行显式构造与 $\lvert S \rvert = 5$ 结构分析；视需要补齐 `SquarefreeCycles.lean`（L0.10）与 `Subderivative.lean`。
 
 ---
 
@@ -285,3 +275,8 @@ theorem no_nontrivial_cycles_of_roadD (hD1 : ...) (hD2 : ...) : ...
   - **严格证伪（精确整数证书）**：输出 9 边核心乘积恒等式 $\prod D(n_j)^{m_j} = \prod n_j^{m_j}$ （ $\sum m_j = 200$ ，排除所有完全加性单步势，No-Go 定理 C.1）与 25 边精确素数幂平衡证书（ $\sum m_j = 255{,}276$ ，排除全域上任意非线性逐素数可加单步势 $\sum w(p, v_p(n))$ ，No-Go 定理 C.3）；`affine` 在 `indeg >= 1` 核心亦于 $X = 37$ 不可行（24 边）。
   - **发现两大存活区（与引理 7.4 完美呼应）**：(i) `indeg >= 1` 核心区上的非线性 `bank` 至 $X = 41$ （418 边）仍可行（恰好印证引理 7.4：伊甸园 `indeg = 0` 状态是造成全域障碍的罪魁祸首）；(ii) **$\omega \le 3$ 类**上的 `bank` 至 $X = 43$ （2,383 边）仍可行且 LP 权函数呈明显凸性，**$\omega \le 2$ 类**上的 `affine` 至 $X = 97$ （1,087 边）仍可行。路线 C 现已精准收敛到“像集 / 有界 $\omega$ 凸势能银行”与“跨素数耦合势”。
 * **2026-12-18（重大突破：纯笔算完全证明 $\lvert S \rvert = 4$ 无非平凡循环！）**：在 [`notes/proofs.md`](notes/proofs.md) 新增**定理 7.7**（对应 **L0.14**）及精确核验脚本 [`scripts/verify_S4_proof.py`](scripts/verify_S4_proof.py) ——将收紧版 AM-GM（ $\sum_{i=1}^4 c_i / p_i > 2$ ）与精确创造不等式（命题 7.6(1) 的 (2')）耦合，无需任何计算机搜索即可严格推出 $p_2 \le 11$ 并完全排除所有四素数集合（最后一组 $(3, 5, 7, p_4)$ 归约为 $(5 e_3 + 3 e_5) p_4 = 7^4 - 15 = 2 \cdot 1193$ ，因 $1193$ 为素数无解）。至此 `ReducedCycle` 的 (C3) 推进为 **$\lvert S \rvert \ge 5$**，主路线 B 前沿正式推进至 **$\lvert S \rvert = 5$ 与无固定 $S$ 限制的 $\omega \le 3$ 类**。
+* **2026-12-18（Lean 4 Sprint 2 全面形式化完成，4 个新模块全部 0 `sorry` / 0 警告）**：
+  - [`Valuations.lean`](Valuations.lean)：形式化 **L0.3–L0.7、L0.11–L0.12** 与**阶段 2 `ReducedCycle`（C0–C4）**（含 `exists_reducedCycle_of_not_fixed`、`sum_completely_additive_Bfactor_eq_rad` 与收紧版 AM-GM `two_lt_sum_maxVal_div_prime` ）。
+  - [`NoGoPotentials.lean`](NoGoPotentials.lean)：以内核 `decide` 核验 9 边核心证书与 25 边素数幂平衡证书，零 `sorry` 证完 **No-Go 定理 C.1**（ `no_completely_additive_lyapunov` ）与 **No-Go 定理 C.3**（ `no_prime_additive_lyapunov` ）。
+  - [`TwoCycles.lean`](TwoCycles.lean)：形式化 **L0.8**（ `two_cycle_iff_conj4` ）与 **L0.9**（ `two_cycle_omega_ge_59` 、 `two_cycle_prod_ge_primorial_277` 、 `two_cycle_max_gt` 、 `two_cycle_min_gt` ，给出 $\min(n, m) > 2.16 \times 10^{56}$ ）。
+  - [`SmallSupport.lean`](SmallSupport.lean)：形式化 **L0.13**（定理 7.2 `exists_omega_ge_three` 与推论 7.3 `four_le_support_card` ）及 **L0.14**（定理 7.7 `five_le_support_card` ，纯笔算排除全部四素数循环，无任何穷举）。

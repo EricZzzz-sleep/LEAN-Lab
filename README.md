@@ -37,14 +37,15 @@ Pen-and-paper proofs and computational evidence are in
 [`LeanLab/A003415/notes/`](LeanLab/A003415/notes/README.md) (in Chinese), with scripts in
 [`LeanLab/A003415/scripts/`](LeanLab/A003415/scripts/).
 
-| Result | Lean name | Status |
-| --- | --- | --- |
-| `0' = 0`, `1' = 0` | `arithDeriv_zero`, `arithDeriv_one` | ✅ |
-| `p' = 1` for primes | `arithDeriv_prime` | ✅ |
-| Leibniz rule `(mn)' = m'n + mn'` | `arithDeriv_mul` | ✅ |
-| `(p^p)' = p^p` | `arithDeriv_prime_pow_self` | ✅ |
-| Fixed points are exactly `0` and `p^p` | `arithDeriv_eq_self_iff` | ✅ |
-| **No nontrivial cycles** (open) | `no_nontrivial_cycles` | ⬜ |
+| Result | Lean name | File | Status |
+| --- | --- | --- | --- |
+| `0' = 0`, `1' = 0`, `p' = 1`, `(mn)' = m'n + mn'`, `(p^p)' = p^p` | `arithDeriv_mul`, `arithDeriv_prime_pow_self` | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | ✅ |
+| Fixed points are `0` and `p^p` | `arithDeriv_eq_self_iff` | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | ✅ |
+| U–Å Thms 4–5, `rad`/`excess`/`Bfactor`, `logAd`, `ReducedCycle` (C0–C4), `∑ c_max(p)/p > 2` | `exists_reducedCycle_of_not_fixed`, `two_lt_sum_maxVal_div_prime` | [`Valuations.lean`](LeanLab/A003415/Valuations.lean) | ✅ |
+| Road C No-Go Thms C.1 & C.3 (no stepwise prime-additive Lyapunov potential on `ℛ ∩ D⁻¹(ℛ)`) | `no_prime_additive_lyapunov`, `no_completely_additive_lyapunov` | [`NoGoPotentials.lean`](LeanLab/A003415/NoGoPotentials.lean) | ✅ |
+| 2-cycles ⇔ Conjecture 4, `ω(nm) ≥ 59`, `277# ≤ nm`, `min(n,m) > 2.16×10^56` | `two_cycle_iff_conj4`, `two_cycle_omega_ge_59`, `two_cycle_min_gt` | [`TwoCycles.lean`](LeanLab/A003415/TwoCycles.lean) | ✅ |
+| Bridge B: no `ω ≤ 2` cycle (`max ω ≥ 3`) and no `|S| ≤ 4` cycle (`|S| ≥ 5`, pure pen-and-paper) | `exists_omega_ge_three`, `four_le_support_card`, `five_le_support_card` | [`SmallSupport.lean`](LeanLab/A003415/SmallSupport.lean) | ✅ |
+| **No nontrivial cycles** (open) | `no_nontrivial_cycles` | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | ⬜ |
 
 ## Roadmap workflow
 
@@ -79,9 +80,13 @@ LeanLab.lean                        imports every problem
 LeanLab/
 ├── A003415/
 │   ├── ArithmeticDerivative.lean
+│   ├── Valuations.lean         Layer 0 + Stage 2 ReducedCycle (C0–C4)
+│   ├── NoGoPotentials.lean     Road C exact Farkas No-Go Theorems C.1 & C.3
+│   ├── TwoCycles.lean          2-cycles ⇔ Conjecture 4 & 10^56 lower bounds
+│   ├── SmallSupport.lean       Bridge B: no ω ≤ 2 cycle & no |S| ≤ 4 cycle (|S| ≥ 5)
 │   ├── ROADMAP.md
 │   ├── notes/                  pen-and-paper proofs and computations
-│   └── scripts/                search scripts
+│   └── scripts/                search and verification scripts
 ├── A088643/
 │   ├── PrimeSumRows.lean
 │   └── ROADMAP.md
