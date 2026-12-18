@@ -258,3 +258,17 @@ LeanLab/A003415/
 * B. Emmons, X. Xiao, et al., *A generalization of arithmetic derivative to $p$-adic fields and number fields*, arXiv:2307.04912 (2023).
 * D. Borwein, J. M. Borwein, P. B. Borwein, and R. Girgensohn, *Giuga's conjecture on primality*, Amer. Math. Monthly 103 (1996), 40–50.
 * W. Butske, L. M. Jaje, and D. R. Mayernik, *On the equation $\sum_{p \mid N} 1/p + 1/N = 1$, pseudoperfect numbers, and perfectly weighted graphs*, Math. Comp. 69 (2000), 407–420.
+
+---
+
+## 5. Progress Log
+
+> Every update to A003415 should update the Layer 0 / sprint status above and append a dated
+> annotation below.
+
+* **2026-12-17 (`353800c`):** Proved `arithDeriv_prime`, `arithDeriv_mul`, `arithDeriv_prime_pow`,
+  `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff` in
+  [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) — completing **L0.1**, **L0.2**, and
+  **Sprint 1**.
+* **2026-12-17 (`d280223`, `32482ae`):** Added this multi-track proof roadmap (Layer 0 foundations,
+  Tracks 1–6, and Lean 4 modular architecture) and synced status tables with `353800c`.

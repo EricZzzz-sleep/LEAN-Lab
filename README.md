@@ -7,22 +7,24 @@
 Open conjectures from the [OEIS](https://oeis.org), stated in Lean 4 on top of
 [Mathlib](https://github.com/leanprover-community/mathlib4), and worked on one at a time.
 
-Each problem lives in its own folder. Its file defines the sequence, checks the definition
-against the OEIS data with `#guard`, and states the conjecture with `sorry`. Some files also
-include warm-up lemmas: known facts that are useful on the way to the conjecture.
+Each problem lives in its own folder with both its Lean file(s) and a `ROADMAP.md`. Its Lean file
+defines the sequence, checks the definition against the OEIS data with `#guard`, and states the
+conjecture with `sorry`. Some files also include warm-up lemmas: known facts that are useful on
+the way to the conjecture.
 
-**Contents:** [Problems](#problems) · [Getting started](#getting-started) ·
-[Project layout](#project-layout) · [Adding a problem](#adding-a-problem)
+**Contents:** [Problems](#problems) · [Roadmap workflow](#roadmap-workflow) ·
+[Getting started](#getting-started) · [Project layout](#project-layout) ·
+[Adding a problem](#adding-a-problem)
 
 ## Problems
 
-| | OEIS | Conjecture | Lean file | Status |
-| :---: | --- | --- | --- | --- |
-| ▶️ | [A003415](https://oeis.org/A003415) | The arithmetic derivative has no nontrivial cycles (Ufnarovski–Åhlander) | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | 🚧 In progress |
-| | [A088643](https://oeis.org/A088643) | Greedy prime-sum rows are permutations of `{1, …, n}` | [`PrimeSumRows.lean`](LeanLab/A088643/PrimeSumRows.lean) | Stated |
-| | [A268642](https://oeis.org/A268642) | Seelmann's sequence is a permutation of the positive integers | [`Seelmann.lean`](LeanLab/A268642/Seelmann.lean) | Stated |
-| | [A006093](https://oeis.org/A006093) | Sums of `1/(p - 1)` over runs of consecutive primes are distinct (Z.-W. Sun) | [`PrimeReciprocalSums.lean`](LeanLab/A006093/PrimeReciprocalSums.lean) | Stated |
-| | [A007504](https://oeis.org/A007504) | Every `n ≥ 5340` is `S(i) + S(j) + 2S(k)`, with `S(m)` the sum of the first `m` primes (Z.-W. Sun) | [`SumsOfPrimeSums.lean`](LeanLab/A007504/SumsOfPrimeSums.lean) | Stated |
+| | OEIS | Conjecture | Lean file | Roadmap | Status |
+| :---: | --- | --- | --- | --- | --- |
+| ▶️ | [A003415](https://oeis.org/A003415) | The arithmetic derivative has no nontrivial cycles (Ufnarovski–Åhlander) | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | [`ROADMAP.md`](LeanLab/A003415/ROADMAP.md) | 🚧 In progress |
+| | [A088643](https://oeis.org/A088643) | Greedy prime-sum rows are permutations of `{1, …, n}` | [`PrimeSumRows.lean`](LeanLab/A088643/PrimeSumRows.lean) | [`ROADMAP.md`](LeanLab/A088643/ROADMAP.md) *(placeholder)* | Stated |
+| | [A268642](https://oeis.org/A268642) | Seelmann's sequence is a permutation of the positive integers | [`Seelmann.lean`](LeanLab/A268642/Seelmann.lean) | [`ROADMAP.md`](LeanLab/A268642/ROADMAP.md) *(placeholder)* | Stated |
+| | [A006093](https://oeis.org/A006093) | Sums of `1/(p - 1)` over runs of consecutive primes are distinct (Z.-W. Sun) | [`PrimeReciprocalSums.lean`](LeanLab/A006093/PrimeReciprocalSums.lean) | [`ROADMAP.md`](LeanLab/A006093/ROADMAP.md) *(placeholder)* | Stated |
+| | [A007504](https://oeis.org/A007504) | Every `n ≥ 5340` is `S(i) + S(j) + 2S(k)`, with `S(m)` the sum of the first `m` primes (Z.-W. Sun) | [`SumsOfPrimeSums.lean`](LeanLab/A007504/SumsOfPrimeSums.lean) | [`ROADMAP.md`](LeanLab/A007504/ROADMAP.md) *(placeholder)* | Stated |
 
 ▶️ marks the problem currently being worked on. All five conjectures are open.
 
@@ -39,6 +41,17 @@ See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the multi-tra
 | `(p^p)' = p^p` | `arithDeriv_prime_pow_self` | ✅ |
 | Fixed points are exactly `0` and `p^p` | `arithDeriv_eq_self_iff` | ✅ |
 | **No nontrivial cycles** (open) | `no_nontrivial_cycles` | ⬜ |
+
+## Roadmap workflow
+
+Every problem folder (`LeanLab/Axxxxxx/`) maintains its own `ROADMAP.md`:
+
+- **Unstarted problems** keep a placeholder `ROADMAP.md` recording the target statement and a
+  `Progress Log` section until active work begins.
+- **Annotate on every update:** every commit or PR that adds proofs, lemmas, counterexample
+  checks, or strategy changes to a problem **must** also update its `ROADMAP.md`—updating the
+  milestone status and appending a dated note under `Progress Log` (what was proved, what
+  failed/blocked, or how a track changed).
 
 ## Getting started
 
@@ -63,10 +76,18 @@ LeanLab/
 ├── A003415/
 │   ├── ArithmeticDerivative.lean
 │   └── ROADMAP.md
-├── A088643/PrimeSumRows.lean
-├── A268642/Seelmann.lean
-├── A006093/PrimeReciprocalSums.lean
-└── A007504/SumsOfPrimeSums.lean
+├── A088643/
+│   ├── PrimeSumRows.lean
+│   └── ROADMAP.md
+├── A268642/
+│   ├── Seelmann.lean
+│   └── ROADMAP.md
+├── A006093/
+│   ├── PrimeReciprocalSums.lean
+│   └── ROADMAP.md
+└── A007504/
+    ├── SumsOfPrimeSums.lean
+    └── ROADMAP.md
 ```
 
 Each file has its own namespace, such as `LeanLab.A003415`, so helper lemmas for one problem
@@ -79,7 +100,10 @@ never clash with another's. Longer proofs can be split into more files inside th
 2. Define the sequence. Prefer a computable definition, so `#guard` can check it against the
    OEIS data.
 3. State the conjecture with `sorry`, and add warm-up lemmas if they help.
-4. Import the file in [`LeanLab.lean`](LeanLab.lean) and add a row to the table above.
+4. Create `LeanLab/Axxxxxx/ROADMAP.md` (a placeholder with a `Progress Log` section is fine until
+   work begins).
+5. Import the file in [`LeanLab.lean`](LeanLab.lean) and add a row (with both Lean file and
+   `ROADMAP.md` links) to the table above.
 
 The earlier MATH 147 lecture-note formalizations were removed from this repository; they are
 still in the git history at commit
