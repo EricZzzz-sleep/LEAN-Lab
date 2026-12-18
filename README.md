@@ -34,10 +34,10 @@ See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the multi-tra
 | Result | Lean name | Status |
 | --- | --- | --- |
 | `0' = 0`, `1' = 0` | `arithDeriv_zero`, `arithDeriv_one` | ✅ |
-| `p' = 1` for primes | `arithDeriv_prime` | ⬜ |
-| Leibniz rule `(mn)' = m'n + mn'` | `arithDeriv_mul` | ⬜ |
-| `(p^p)' = p^p` | `arithDeriv_prime_pow_self` | ⬜ |
-| Fixed points are exactly `0` and `p^p` | `arithDeriv_eq_self_iff` | ⬜ |
+| `p' = 1` for primes | `arithDeriv_prime` | ✅ |
+| Leibniz rule `(mn)' = m'n + mn'` | `arithDeriv_mul` | ✅ |
+| `(p^p)' = p^p` | `arithDeriv_prime_pow_self` | ✅ |
+| Fixed points are exactly `0` and `p^p` | `arithDeriv_eq_self_iff` | ✅ |
 | **No nontrivial cycles** (open) | `no_nontrivial_cycles` | ⬜ |
 
 ## Getting started

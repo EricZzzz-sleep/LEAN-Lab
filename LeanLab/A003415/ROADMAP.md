@@ -41,8 +41,8 @@ Everything in Layer 0 has a complete elementary proof and directly underpins all
 
 | ID | Result | Mathematical Statement | Lean Status |
 | --- | --- | --- | --- |
-| **L0.1** | Basic calculus | `0' = 0`, `1' = 0`, `p' = 1`, `(mn)' = m'n + mn'`, `(p^p)' = p^p`, closed form $n' = n \sum v_p(n)/p$ | Stated in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) |
-| **L0.2** | Fixed points (U–Å Thm 6) | $n' = n \iff n = 0 \lor \exists p \text{ prime},\, n = p^p$ | Stated |
+| **L0.1** | Basic calculus | `0' = 0`, `1' = 0`, `p' = 1`, `(mn)' = m'n + mn'`, `(p^k)' = k p^(k-1)`, `(p^p)' = p^p` | ✅ Proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) |
+| **L0.2** | Fixed points (U–Å Thm 6) | $n' = n \iff n = 0 \lor \exists p \text{ prime},\, n = p^p$ | ✅ Proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) |
 | **L0.3** | $p^p$-divergence (U–Å Thm 4) | $p^p \mid n \land n > p^p \implies n^{(k)} \ge n + k \to \infty$. Hence any cycle of period $\ge 2$ satisfies $v_p(n_i) < p$ for all $p, i$. | Planned |
 | **L0.4** | Valuation descent (U–Å Thm 5) | $0 < v_p(n) < p \implies v_p(n') = v_p(n) - 1$. Corollary: in a $k$-cycle, $v_p(n_i) \le \min(p - 1, k - 1)$ and $\gcd(n_0, \dots, n_{k-1}) = 1$. | Planned |
 | **L0.5** | Radical–excess coprimality | If $\forall p \mid n,\; v_p(n) < p$, then $n' = u \cdot B(n)$ with $\gcd(B(n), n) = 1$. | Planned |
@@ -239,7 +239,7 @@ LeanLab/A003415/
 
 ### Immediate Concrete Sprint Order
 
-1. **Sprint 1 (Zero-`sorry` foundation):** Prove `arithDeriv_prime`, `arithDeriv_mul`, `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff` in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean).
+1. **Sprint 1 (Zero-`sorry` foundation — ✅ Done):** `arithDeriv_prime`, `arithDeriv_mul`, `arithDeriv_prime_pow`, `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff` are proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean).
 2. **Sprint 2 (Layer 0 + `TwoCycles.lean`):** Prove U–Å Theorems 4 & 5, define `logAd : ℕ → ℚ`, prove L0.8 (2-cycle $\iff$ Conjecture 4) and L0.9 ($\omega(nm) \ge 59$, $\min(n, m) > 2.16 \times 10^{56}$).
 3. **Sprint 3 (Track 1 — `Subderivative.lean`):** Formalize $D_S$, prove L0.6 (Full-Support Exclusion Lemma), complete $|S| = 1$ and $|S| = 2$ (full trichotomy, no nontrivial cycles), and launch the mathematical + computational investigation of $|S| = 3$.
 4. **Sprint 4 (Track 3 — `SquarefreeCycles.lean` + 3-cycle analysis):** Formalize L0.10 (squarefree $k$-cycles) and analyze the exact $S_1 \sqcup S_2$ factorization identities for general 3-cycles.
