@@ -44,7 +44,7 @@ $$
 
 所有四条主路线都建立在同一套**无条件已证**的公共主干上。
 
-### 1.1 第 0 层基础定理（L0.1–L0.13）
+### 1.1 第 0 层基础定理（L0.1–L0.14，✅ 全部 Lean 4 零 `sorry` 证完）
 
 | 编号 | 结论 | 数学陈述 | 当前状态 |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ $$
 | **L0.7** | 乘积守恒与 AM-GM | 沿任意非平凡 $k$-循环， $\prod_{i=0}^{k-1} L(n_i) = 1$ 且不全为 $1$ ，故 $\sum_{i=0}^{k-1} L(n_i) > k$ | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
 | **L0.8** | 2-循环 $\iff$ Conjecture 4 | $(n, m)$ 是非平凡 2-循环 $\iff$ $n, m$ 无平方因子、 $\gcd(n, m) = 1$ 且 $\left(\sum_{p \mid n} \frac{1}{p}\right)\left(\sum_{q \mid m} \frac{1}{q}\right) = 1$ | ✅ Lean 已证（[`TwoCycles.lean`](TwoCycles.lean)） |
 | **L0.9** | 2-循环初等规模下界 | 任意 2-循环 $(n, m)$ 满足 $\omega(nm) \ge 59$ ， $nm \ge \prod_{p \le 277} p \approx 8.7715 \times 10^{112}$ ， $\max > 2.96 \times 10^{56}$ ， $\min > 2.16 \times 10^{56}$ | ✅ Lean 已证（[`TwoCycles.lean`](TwoCycles.lean)） |
-| **L0.10** | 无平方因子 $k$-循环下界 | 任意无平方因子 $k$-循环（ $k \ge 2$ ）满足 $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ 。故 $\lvert S \rvert \ge 59$ ； $k = 3$ 需 $\ge 361{,}139$ 个素数， $\max n_i > 10^{750{,}000}$ | ✅ 纸面已证；Lean 待做 |
+| **L0.10** | 无平方因子 $k$-循环下界 | 任意无平方因子 $k$-循环（ $k \ge 2$ ）满足 $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ 。故 $\lvert S \rvert \ge 59$ 且 $\prod_{p \in S} p \ge \prod_{p \le 277} p$ ； $k = 3$ 满足 $\sum_{p \in S} \frac{1}{p} > 3$ （Lean 初等证得 $\lvert S \rvert \ge 336$ ，数值界为 $361{,}139$ 素数、 $\max n_i > 10^{750{,}000}$ ） | ✅ Lean 已证（[`SquarefreeCycles.lean`](SquarefreeCycles.lean)） |
 | **L0.11** | 完全加性守恒 | 对任意完全加性函数 $f : \mathbb{N}^+ \to \mathbb{R}$ ，沿任意非平凡 $k$-循环有 $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ （特例 $f = \log, \Omega, L, v_p$ ） | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
 | **L0.12** | 加强版 $k$-循环 AM-GM（[`proofs.md`](notes/proofs.md) 定理 4.3(3)） | 记 $c_{\max}(p) = \max_i v_p(n_i) \le \min(p - 1, k - 1)$ ，则 $\sum_{p \in S} \frac{c_{\max}(p)}{p} > 2$ 。 $k = 3$ 时 $\frac{1}{2} I_{2 \in S} + \sum_{p \in S, \thinspace p \ge 3} \frac{2}{p} > 2$ ，推出 $S$ 至少含 4 个奇素数 | ✅ Lean 已证（[`Valuations.lean`](Valuations.lean)） |
 | **L0.13** | 无 $\omega \le 2$ 循环与三素数排除（[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3） | 不存在所有元素满足 $\omega(n_i) \le 2$ 的非平凡循环（不交前驱配对 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ）。推论：任意三素数子导数 $D_{\lbrace p, q, r \rbrace}$ 无非平凡循环，故 $\max_i \omega(n_i) \ge 3$ | ✅ Lean 已证（[`SmallSupport.lean`](SmallSupport.lean)） |
@@ -230,17 +230,18 @@ LeanLab/A003415/
 ├── Valuations.lean           # 阶段 2（✅ 0 sorry）：U-A 定理 4 & 5、logAd : ℕ → ℚ、ReducedCycle (C0-C4)、L0.11 & L0.12
 ├── NoGoPotentials.lean       # 主路线 C（✅ 0 sorry）：精确整数 Farkas No-Go 定理 C.1 & C.3
 ├── TwoCycles.lean            # 主路线 A1（✅ 0 sorry）：2-循环 ⇔ Conjecture 4、ω(nm) ≥ 59、277# ≤ nm、min > 2.16e56
+├── SquarefreeCycles.lean     # 主路线 A1/A2（✅ 0 sorry）：L0.10 无平方因子 k-循环下界、2-循环奇偶性与半素数归约
+├── Subderivative.lean        # 主路线 B1/S1（✅ 0 sorry）：D_S、Emmons-Xiao (|S|=1) 与 |S|=2 完整三分律及无循环
 ├── SmallSupport.lean         # 主路线 B1（✅ 0 sorry）：定理 7.2（无 ω ≤ 2 循环）、推论 7.3（|S| ≥ 4）、定理 7.7（|S| ≥ 5）
 ├── notes/                    # 纸面证明、计算记录与文献笔记
-├── scripts/                  # C / Python 穷举与验证脚本
-├── SquarefreeCycles.lean     # [待做] 主路线 A2：无平方因子 k-循环下界（≥ 59 素数；k=3 > 10^750000）
-└── Subderivative.lean        # [待做] 主路线 B1 / S1：D_S 定义、Emmons-Xiao (|S|=1) 与 |S|=2 完整三分律
+└── scripts/                  # C / Python 穷举与验证脚本
 ```
 
 ### 近期迭代顺序
 1. **Sprint 1（✅ 已完成）**：[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 基础法则与不动点定理（L0.1–L0.2）。
 2. **Sprint 2（✅ 已完成，全部 0 `sorry`）**：[`Valuations.lean`](Valuations.lean)（L0.3–L0.7、L0.11–L0.12 与阶段 2 `ReducedCycle`）、[`NoGoPotentials.lean`](NoGoPotentials.lean)（路线 C 精确 No-Go 定理 C.1 & C.3）、[`TwoCycles.lean`](TwoCycles.lean)（L0.8–L0.9）、[`SmallSupport.lean`](SmallSupport.lean)（L0.13–L0.14：无 $\omega \le 2$ 循环与纯笔算 $\lvert S \rvert \ge 5$ ）。
-3. **Sprint 3（下一步：主路线 B2 + C 联合攻关）**：推进一般 $\omega \le 3$ 类的凸势能银行显式构造与 $\lvert S \rvert = 5$ 结构分析；视需要补齐 `SquarefreeCycles.lean`（L0.10）与 `Subderivative.lean`。
+3. **Sprint 3（✅ 已完成，全部 0 `sorry`）**：[`SquarefreeCycles.lean`](SquarefreeCycles.lean)（L0.10 无平方因子 $k$-循环下界 + 2-循环奇偶约束与半素数归约）与 [`Subderivative.lean`](Subderivative.lean)（算术子导数 $D_S$ 及 $\lvert S \rvert = 1, 2$ 完整三分律）。至此 **Layer 0（L0.1–L0.14）与阶段 2 全部完成 Lean 4 形式化**！
+4. **Sprint 4（下一步：主路线 B2 + C 联合攻关）**：推进一般 $\omega \le 3$ 类的凸势能银行显式构造与 $\lvert S \rvert = 5$ 结构分析。
 
 ---
 
@@ -280,3 +281,6 @@ LeanLab/A003415/
   - [`NoGoPotentials.lean`](NoGoPotentials.lean)：以内核 `decide` 核验 9 边核心证书与 25 边素数幂平衡证书，零 `sorry` 证完 **No-Go 定理 C.1**（ `no_completely_additive_lyapunov` ）与 **No-Go 定理 C.3**（ `no_prime_additive_lyapunov` ）。
   - [`TwoCycles.lean`](TwoCycles.lean)：形式化 **L0.8**（ `two_cycle_iff_conj4` ）与 **L0.9**（ `two_cycle_omega_ge_59` 、 `two_cycle_prod_ge_primorial_277` 、 `two_cycle_max_gt` 、 `two_cycle_min_gt` ，给出 $\min(n, m) > 2.16 \times 10^{56}$ ）。
   - [`SmallSupport.lean`](SmallSupport.lean)：形式化 **L0.13**（定理 7.2 `exists_omega_ge_three` 与推论 7.3 `four_le_support_card` ）及 **L0.14**（定理 7.7 `five_le_support_card` ，纯笔算排除全部四素数循环，无任何穷举）。
+* **2026-12-18（Lean 4 Sprint 3 完成：Layer 0 L0.1–L0.14 全部零 `sorry` 收官）**：
+  - [`SquarefreeCycles.lean`](SquarefreeCycles.lean)：形式化 **L0.10**（无平方因子 $k$-循环满足 $\sum_{p \in S} 1/p > k / \lfloor k/2 \rfloor \ge 2$ 、 $\lvert S \rvert \ge 59$ 、 $\prod_{p \in S} p \ge \prod_{p \le 277} p$ ； $k = 3$ 时 $\sum 1/p > 3$ 且 $\lvert S \rvert \ge 336$ ）以及 2-循环奇偶约束（命题 5.4 `two_cycle_parity_bounds` ）与半素数归约（命题 5.5 `two_cycle_semiprime_iff` ）。
+  - [`Subderivative.lean`](Subderivative.lean)：定义算术子导数 `subDeriv S` ，证明 Leibniz 法则与互素分解（引理 6.1），并零 `sorry` 证完 **Emmons–Xiao（2022） $\lvert S \rvert = 1$ 完整三分律**与 **$\lvert S \rvert = 2$ 完整三分律**（`subDeriv_singleton_trichotomy` 、 `subDeriv_pair_trichotomy` 、精确不动点刻画及无非平凡循环定理）。

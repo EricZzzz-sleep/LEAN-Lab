@@ -20,7 +20,7 @@ namespace LeanLab.A003415
 
 /-! ### L0.8: Squarefree–Coprime Equivalence (U–Å Conjecture 4) -/
 
-private theorem squarefree_iff_factorization_le_one {n : ℕ} (hn : n ≠ 0) :
+theorem squarefree_iff_factorization_le_one {n : ℕ} (hn : n ≠ 0) :
     Squarefree n ↔ ∀ p, p.Prime → n.factorization p ≤ 1 := by
   rw [Nat.squarefree_iff_prime_squarefree]
   constructor
@@ -37,7 +37,7 @@ private theorem squarefree_iff_factorization_le_one {n : ℕ} (hn : n ≠ 0) :
     have := h p hp
     omega
 
-private theorem logAd_of_squarefree {n : ℕ} (hn : n ≠ 0) (hsq : Squarefree n) :
+theorem logAd_of_squarefree {n : ℕ} (hn : n ≠ 0) (hsq : Squarefree n) :
     logAd n = ∑ p ∈ n.primeFactors, (1 : ℚ) / (p : ℚ) := by
   rw [logAd_eq_sum hn]
   refine Finset.sum_congr rfl fun p hp ↦ ?_
@@ -47,7 +47,7 @@ private theorem logAd_of_squarefree {n : ℕ} (hn : n ≠ 0) (hsq : Squarefree n
   have h1 : n.factorization p = 1 := by omega
   simp [h1]
 
-private theorem rad_eq_self_of_squarefree {n : ℕ} (hn : n ≠ 0) (hsq : Squarefree n) :
+theorem rad_eq_self_of_squarefree {n : ℕ} (hn : n ≠ 0) (hsq : Squarefree n) :
     rad n = n := by
   unfold rad
   have hprod : ∏ p ∈ n.primeFactors, p ^ n.factorization p = n := by
@@ -250,7 +250,7 @@ private theorem isPrime277_iff {n : ℕ} (hn : n ≤ 277) : isPrime277 n = true 
 private theorem primesUpTo_nodup (M : ℕ) : (primesUpTo M).Nodup :=
   List.Nodup.filter _ List.nodup_range
 
-private theorem mem_primesUpTo_iff {M : ℕ} (hM : M ≤ 277) (p : ℕ) :
+theorem mem_primesUpTo_iff {M : ℕ} (hM : M ≤ 277) (p : ℕ) :
     p ∈ primesUpTo M ↔ p ≤ M ∧ p.Prime := by
   simp only [primesUpTo, List.mem_filter, List.mem_range]
   constructor
@@ -260,21 +260,21 @@ private theorem mem_primesUpTo_iff {M : ℕ} (hM : M ≤ 277) (p : ℕ) :
   · rintro ⟨hle, hpr⟩
     exact ⟨by omega, (isPrime277_iff (by omega)).mpr hpr⟩
 
-private theorem primesUpTo_card (M : ℕ) :
+theorem primesUpTo_card (M : ℕ) :
     (primesUpTo M).toFinset.card = (primesUpTo M).length :=
   List.toFinset_card_of_nodup (primesUpTo_nodup M)
 
-private theorem finset_inter_union_sdiff (A B : Finset ℕ) : (A ∩ B) ∪ (A \ B) = A := by
+theorem finset_inter_union_sdiff (A B : Finset ℕ) : (A ∩ B) ∪ (A \ B) = A := by
   ext x; simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]; tauto
 
-private theorem finset_disjoint_inter_sdiff (A B : Finset ℕ) : Disjoint (A ∩ B) (A \ B) := by
+theorem finset_disjoint_inter_sdiff (A B : Finset ℕ) : Disjoint (A ∩ B) (A \ B) := by
   rw [Finset.disjoint_left]
   intro x hx1 hx2
   exact (Finset.mem_sdiff.mp hx2).2 (Finset.mem_inter.mp hx1).2
 
 /-- For any finite set `S` of primes with `S.card ≤ #(primes ≤ M)` (`1 ≤ M ≤ 277`),
 `∑ p ∈ S, 1 / p ≤ ∑_{p ≤ M} 1 / p`. -/
-private theorem sum_recip_le_primesUpTo {S : Finset ℕ} {M : ℕ} (hM1 : 1 ≤ M) (hM2 : M ≤ 277)
+theorem sum_recip_le_primesUpTo {S : Finset ℕ} {M : ℕ} (hM1 : 1 ≤ M) (hM2 : M ≤ 277)
     (hprime : ∀ p ∈ S, p.Prime)
     (hcard : S.card ≤ (primesUpTo M).length) :
     ∑ p ∈ S, (1 : ℚ) / (p : ℚ) ≤ ∑ p ∈ (primesUpTo M).toFinset, (1 : ℚ) / (p : ℚ) := by
@@ -335,7 +335,7 @@ private theorem sum_recip_le_primesUpTo {S : Finset ℕ} {M : ℕ} (hM1 : 1 ≤ 
           rw [← Finset.sum_union hdisj_P, ← hP_split]
 
 /-- Upper bound `∑_{p ≤ M} 1 / p ≤ scaledRecipUpper M / 100000`. -/
-private theorem sum_recip_primesUpTo_le_scaled {M : ℕ} (hM : M ≤ 277) :
+theorem sum_recip_primesUpTo_le_scaled {M : ℕ} (hM : M ≤ 277) :
     ∑ p ∈ (primesUpTo M).toFinset, (1 : ℚ) / (p : ℚ) ≤
       (scaledRecipUpper M : ℚ) / 100000 := by
   have hsum : ∑ p ∈ (primesUpTo M).toFinset, (1 : ℚ) / (p : ℚ) ≤
@@ -363,7 +363,7 @@ private theorem sum_recip_primesUpTo_le_scaled {M : ℕ} (hM : M ≤ 277) :
 
 /-- For any finite set `S` of primes with `#(primes ≤ M) ≤ S.card` (`1 ≤ M ≤ 277`),
 `(primesUpTo M).prod ≤ ∏ p ∈ S, p`. -/
-private theorem primorial_le_prod {S : Finset ℕ} {M : ℕ} (hM1 : 1 ≤ M) (hM2 : M ≤ 277)
+theorem primorial_le_prod {S : Finset ℕ} {M : ℕ} (hM1 : 1 ≤ M) (hM2 : M ≤ 277)
     (hprime : ∀ p ∈ S, p.Prime)
     (hcard : (primesUpTo M).length ≤ S.card) :
     (primesUpTo M).prod ≤ ∏ p ∈ S, p := by
@@ -411,9 +411,9 @@ private theorem primorial_le_prod {S : Finset ℕ} {M : ℕ} (hM1 : 1 ≤ M) (hM
     _ = ∏ p ∈ S, p := by
           rw [← Finset.prod_union hdisj_S, ← hS_split]
 
-private theorem primes271_len : (primesUpTo 271).length = 58 := by decide
-private theorem primes271_recip : scaledRecipUpper 271 < 200000 := by decide
-private theorem primes277_len : (primesUpTo 277).length = 59 := by decide
+theorem primes271_len : (primesUpTo 271).length = 58 := by decide
+theorem primes271_recip : scaledRecipUpper 271 < 200000 := by decide
+theorem primes277_len : (primesUpTo 277).length = 59 := by decide
 private theorem primes139_len : (primesUpTo 139).length = 34 := by decide
 private theorem primes139_recip : scaledRecipUpper 139 < 188000 := by decide
 private theorem primes149_len : (primesUpTo 149).length = 35 := by decide

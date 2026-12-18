@@ -2,6 +2,8 @@ import LeanLab.A003415.ArithmeticDerivative
 import LeanLab.A003415.Valuations
 import LeanLab.A003415.NoGoPotentials
 import LeanLab.A003415.TwoCycles
+import LeanLab.A003415.SquarefreeCycles
+import LeanLab.A003415.Subderivative
 import LeanLab.A003415.SmallSupport
 import LeanLab.A088643.PrimeSumRows
 import LeanLab.A268642.Seelmann
