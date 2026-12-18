@@ -30,8 +30,9 @@ the way to the conjecture.
 
 ### Current: A003415
 
-See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the multi-track proof roadmap
-(Layer 0 proved foundations, six divergent attack tracks, and Lean 4 sprint plan).
+See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the proof roadmap
+(Layer 0 proved foundations, backward-derived forward proof blueprint with four closing bridges,
+six divergent attack tracks, and Lean 4 sprint plan).
 
 | Result | Lean name | Status |
 | --- | --- | --- |

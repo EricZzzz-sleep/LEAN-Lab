@@ -51,12 +51,101 @@ Everything in Layer 0 has a complete elementary proof and directly underpins all
 | **L0.8** | 2-cycle $\iff$ Conjecture 4 | $(n, m)$ is a nontrivial 2-cycle $\iff$ $n, m$ are squarefree, $\gcd(n, m) = 1$, and $\bigl(\sum_{p\mid n}\frac{1}{p}\bigr)\bigl(\sum_{q\mid m}\frac{1}{q}\bigr) = 1$. (Converse holds because $\gcd(n, n') = \gcd(m, m') = 1$ forces $n \mid m'$ and $m \mid n'$.) | Planned |
 | **L0.9** | Elementary 2-cycle lower bound | Any 2-cycle $(n, m)$ satisfies $\omega(nm) \ge 59$, $nm \ge 277\# \approx 8.77 \times 10^{112}$, $\max(n, m) > 2.96 \times 10^{56}$, and $\min(n, m) > 2.16 \times 10^{56}$. | Planned |
 | **L0.10** | Squarefree $k$-cycle lower bound | Any squarefree $k$-cycle ($k \ge 2$) satisfies $\sum_{p \mid \prod n_i} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (since adjacent elements are coprime, each prime divides at most $\lfloor k/2 \rfloor$ terms). Hence $\omega(\prod n_i) \ge 59$ for all $k \ge 2$, and for $k = 3$: $\sum \frac{1}{p} > 3$, forcing $\ge 361{,}139$ distinct primes (up to $5{,}195{,}977$) and $\max n_i > 10^{750{,}000}$. | Planned |
+| **L0.11** | Complete-additivity balance | For **every** completely additive $f : \mathbb{N}_{>0} \to \mathbb{R}$, any nontrivial $k$-cycle satisfies $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ (since $f(n_{i+1}) - f(n_i) = f(B(n_i)) - f(\operatorname{rad}(n_i))$ telescopes to $0$). Special cases: $f = \log$ gives $\prod L(n_i) = 1$; $f = \Omega$ gives $\sum \Omega(B(n_i)) = \sum \omega(n_i)$; $f = L$ gives $\sum L(B(n_i)) = \sum L(\operatorname{rad}(n_i))$; $f = v_p$ gives $\sum v_p(B(n_i)) = \#\{i : p \mid n_i\}$. | Planned |
 
 *Proof sketch of L0.9:* By L0.7 and L0.8, $\sum_{p \mid nm} \frac{1}{p} = L(n) + L(m) > 2$. Since $\sum_{i=1}^{58} \frac{1}{p_i} \approx 1.99874 < 2 < 2.00235 \approx \sum_{i=1}^{59} \frac{1}{p_i}$ ($p_{59} = 277$), we get $\omega(nm) \ge 59$ and $nm \ge 277\# \approx 8.771 \times 10^{112}$, so $\max(n, m) > \sqrt{277\#} \approx 2.962 \times 10^{56}$. For $n = \min(n, m)$, if $n < 149\# \approx 1.492 \times 10^{57}$, then $\omega(n) \le 34$, so $L(n) \le \sum_{i=1}^{34} \frac{1}{p_i} < 1.88$, giving $1.88\,n^2 > nm \ge 277\# \implies n > \sqrt{277\#/1.88} \approx 2.160 \times 10^{56}$.
 
 ---
 
-## 2. Six Divergent Proof Tracks
+## 2. Forward Proof Blueprint (Derived Backwards from `no_nontrivial_cycles`)
+
+Working backwards from the target theorem `no_nontrivial_cycles`, we first strip off everything
+provable unconditionally (Layer 0) to isolate the exact **reduced cycle invariants (C1)–(C4)**,
+and then identify **four minimal sufficient "Closing Bridges" (A, B, C, D)**—each of which, if
+assumed, deductively implies `no_nontrivial_cycles` with zero logical gaps. Reversing that
+backward derivation yields the forward proof blueprint below.
+
+```mermaid
+flowchart LR
+    S1["Stage 1: Core Calculus & Fixed Points (L0.1-L0.2, Done)"]
+    S2["Stage 2: Master Cycle Reduction (L0.3-L0.7, L0.11 -> C1-C4)"]
+    S3["Stage 3: Partial Eliminations (|S|<=2, 2-cycle>10^56, sqfree k-cycles)"]
+    BA["Bridge A: Cycle-Length Split (A1 + A2 + A3)"]
+    BB["Bridge B: Support Induction (B1 Done + B2)"]
+    BC["Bridge C: Separating Potential / Invariant (C1)"]
+    BD["Bridge D: Lower/Upper Sandwich (D1 + D2)"]
+    END["Stage 5: theorem no_nontrivial_cycles"]
+
+    S1 --> S2
+    S2 --> S3
+    S2 --> BA --> END
+    S2 --> BB --> END
+    S2 --> BC --> END
+    S2 --> BD --> END
+    S3 -.->|"feeds base cases & lower bounds"| BA
+    S3 -.->|"B1 (|S|<=2) proved"| BB
+    S3 -.->|"D1 (k=2 & sqfree) proved"| BD
+```
+
+### Stage 1 — Core Calculus & Fixed Points (✅ Proved)
+Establish `arithDeriv_zero`, `arithDeriv_one`, `arithDeriv_prime`, `arithDeriv_mul`,
+`arithDeriv_prime_pow`, `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff`
+(all proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)).
+
+### Stage 2 — Master Cycle Reduction (`ReducedCycle`)
+Prove unconditionally from Stage 1 (using L0.3–L0.7 and L0.11) that if `no_nontrivial_cycles`
+fails, then there exists a **reduced cycle** $(n_0, \dots, n_{k-1})$ ($k \ge 2$) with finite prime
+support $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ satisfying all four invariants:
+
+* **(C1) Valuation cap & deterministic descent:** For all $i, p$, $0 \le v_p(n_i) \le \min(p - 1, k - 1)$,
+  $v_p(n_i) > 0 \implies v_p(n_{i+1}) = v_p(n_i) - 1$, and $\gcd(n_0, \dots, n_{k-1}) = 1$.
+* **(C2) Radical–excess coprime factorization:** Writing $n_i = u_i \operatorname{rad}(n_i)$,
+  $n_{i+1} = u_i B_i$ with $B_i = \operatorname{rad}(n_i) L(n_i) \in \mathbb{N}$ and
+  $\gcd(B_i, n_i) = 1$.
+* **(C3) Finite-support closure & strict support:** $|S| \ge 3$, $\operatorname{supp}(n_i) \subsetneq S$
+  for every $i$, and $\operatorname{supp}(B_i) \subseteq S \setminus \operatorname{supp}(n_i)$
+  (each step is an $S$-unit transition inside $\mathcal{B}_S$).
+* **(C4) Complete-additivity balance:** For every completely additive $f : \mathbb{N}_{>0} \to \mathbb{R}$,
+  $\sum_{i=0}^{k-1} f(B_i) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$
+  (giving $\prod L(n_i) = 1$, $\sum L(n_i) > k$, $\sum \Omega(B_i) = \sum \omega(n_i)$, and
+  $\sum v_p(B_i) = \#\{i : p \mid n_i\}$).
+
+### Stage 3 — Unconditional Partial Eliminations (Proved / Ready for Lean)
+From Stage 2 alone, deduce:
+1. **Small-support base (`B1`):** No `ReducedCycle` has $|S| \le 2$ (already built into (C3) via L0.6).
+2. **2-cycle characterization & lower bound:** $k = 2 \iff$ disjoint-prime Conjecture 4 (L0.8),
+   forcing $|S| \ge 59$ and $\min(n, m) > 2.16 \times 10^{56}$ (L0.9).
+3. **Squarefree $k$-cycle lower bound:** Any squarefree `ReducedCycle` satisfies
+   $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (L0.10), forcing $|S| \ge 59$
+   for all $k \ge 2$ and $|S| \ge 361{,}139$ for $k = 3$.
+
+### Stage 4 — Four Minimal Sufficient Closing Bridges (Assume Any One $\implies$ Full Proof)
+
+Each bridge below is a **logically complete closing condition**: proving all lemmas inside **any
+one** bridge immediately closes `no_nontrivial_cycles` via Stage 2.
+
+| Bridge | Sufficient Pivot Lemmas (Assuming These $\implies$ `no_nontrivial_cycles`) | Proof Closure Mechanism | Primary Track |
+| --- | --- | --- | --- |
+| **A: Cycle-Length Split** | **A1** (Conjecture 4): No disjoint prime sets $P, Q$ have $(\sum_P \frac{1}{p})(\sum_Q \frac{1}{q}) = 1$.<br>**A2** (Squarefree $k \ge 3$): No `ReducedCycle` with $k \ge 3$ has all $n_i$ squarefree.<br>**A3** (Non-squarefree $k \ge 3$): No `ReducedCycle` with $k \ge 3$ has $\max_{i,p} v_p(n_i) \ge 2$. | Case split on $k = 2$ (killed by L0.8 + A1) vs. $k \ge 3$, then squarefree (A2) vs. non-squarefree (A3). | Tracks 2 & 3 |
+| **B: Support Induction** | **B1** (✅ Base): No `ReducedCycle` has $|S| \le 2$.<br>**B2** (Support-shrinking / $\mathcal{B}_S$ acyclicity): Either every `ReducedCycle` with $|S| \ge 3$ induces one on a strictly smaller $S'$ ($|S'| < |S|$), or directly no cyclic family of $S$-unit transitions (C3) satisfies (C1)–(C4). | Strong induction on $|S|$ (using finite support $S$ from (C3)); B1 gives base, B2 closes step. | Track 1 |
+| **C: Separating Potential / Invariant** | **C1** (Cycle-separating invariant): There exists $\Phi : \mathcal{R} \to G$ (an ordered or abelian group, e.g., $\mathbb{R}$, $\mathbb{Z}/m\mathbb{Z}$, or a weighted prime function $\Phi(n) = \sum_p w(p, v_p(n))$) such that for every `ReducedCycle`, $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) \ne 0$ (in particular, any stepwise strict potential $\Phi(D(n)) < \Phi(n)$ on $\mathcal{R} \cap D^{-1}(\mathcal{R})$, or any completely additive weight violating (C4)). | Telescoping sum $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) = 0$ on a cycle directly contradicts C1. | Tracks 4 & 5 |
+| **D: Quantitative Sandwich** | **D1** (Lower bound): Every `ReducedCycle` satisfies $\max_i n_i > F(k)$ or $|S| > G(k)$ (already proved for $k=2$ and squarefree $k$).<br>**D2** (Matching upper bound): Every `ReducedCycle` satisfies $\max_i n_i \le H(k) < F(k)$ or $|S| \le M(k) < G(k)$ (or a uniform cap $|S| \le M_0$ reducing to finite verification). | Direct numerical contradiction $F(k) < \max_i n_i \le H(k) < F(k)$ (or $G(k) < |S| \le M(k) < G(k)$). | Tracks 2, 3 & 6 |
+
+### Stage 5 — Final Assembly in Lean 4
+In Lean 4, each bridge can be formalized *before* its pivot lemmas are proved as a clean,
+zero-`sorry` reduction theorem:
+```lean
+theorem no_nontrivial_cycles_of_bridgeA (hA1 : ...) (hA2 : ...) (hA3 : ...) :
+    ∀ n k, 0 < k → arithDeriv^[k] n = n → arithDeriv n = n
+theorem no_nontrivial_cycles_of_bridgeB (hB2 : ...) : ...
+theorem no_nontrivial_cycles_of_bridgeC (hC1 : ...) : ...
+```
+This keeps every logical reduction machine-checked while isolating the open mathematical core into
+explicit, sharply stated targets.
+
+---
+
+## 3. Six Divergent Proof Tracks
 
 The tracks below attack `no_nontrivial_cycles` from six independent mathematical directions. They are ordered roughly from **highest near-term tractability** to **deepest structural/speculative leverage**.
 
@@ -223,7 +312,7 @@ A disciplined computational track both extends verified boundaries far beyond $1
 
 ---
 
-## 3. Recommended Lean 4 Modular Architecture
+## 4. Recommended Lean 4 Modular Architecture
 
 Following the repo convention (*"Longer proofs can be split into more files inside the same folder"*), we can grow `LeanLab/A003415/` cleanly without touching `no_nontrivial_cycles`'s statement:
 
@@ -246,7 +335,7 @@ LeanLab/A003415/
 
 ---
 
-## 4. Key References
+## 5. Key References
 
 * E. J. Barbeau, *Remarks on an arithmetic derivative*, Canad. Math. Bull. 4 (1961), 117–122.
 * V. Ufnarovski and B. Åhlander, *How to differentiate a number*, J. Integer Seq. 6 (2003), Article 03.3.4.
@@ -261,7 +350,7 @@ LeanLab/A003415/
 
 ---
 
-## 5. Progress Log
+## 6. Progress Log
 
 > Every update to A003415 should update the Layer 0 / sprint status above and append a dated
 > annotation below.
@@ -272,3 +361,11 @@ LeanLab/A003415/
   **Sprint 1**.
 * **2026-12-17 (`d280223`, `32482ae`):** Added this multi-track proof roadmap (Layer 0 foundations,
   Tracks 1–6, and Lean 4 modular architecture) and synced status tables with `353800c`.
+* **2026-12-17 (backward-to-forward blueprint):** Added **L0.11** (complete-additivity balance
+  $\sum f(B_i) = \sum f(\operatorname{rad}(n_i))$) and **Section 2** — a backward-derived forward
+  proof blueprint factoring `no_nontrivial_cycles` through `ReducedCycle` invariants **(C1)–(C4)**
+  into four minimal sufficient closing bridges (**A**: cycle-length split, **B**: support
+  induction, **C**: separating potential/invariant, **D**: lower/upper quantitative sandwich).
+  Also verified numerically on $S = \{2,3,5,7,11,13\}$ that naive pointwise descent $B(n) < \operatorname{rad}(n)$
+  when $\max S \mid n$ is *false* (e.g., $n = 2 \cdot 13^{11} \mapsto 5 \cdot 7 \cdot 13^{10}$),
+  confirming that Bridge B / Track 1 must rely on global cycle-level constraints.
