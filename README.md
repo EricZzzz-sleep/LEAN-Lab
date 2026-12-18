@@ -4,54 +4,38 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.34.0--rc2-blue)](lean-toolchain)
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.34.0--rc2-blueviolet)](https://github.com/leanprover-community/mathlib4)
 
-Lean 4 formalizations of the results from the **MATH 147** lecture notes (Calculus 1, advanced
-level), built on [Mathlib](https://github.com/leanprover-community/mathlib4).
+Open conjectures from the [OEIS](https://oeis.org), stated in Lean 4 on top of
+[Mathlib](https://github.com/leanprover-community/mathlib4), and worked on one at a time.
 
-Every theorem is stated in Lean and tagged with its number from the notes (e.g. "Theorem 2.3").
-Each one starts as `sorry`, and the proofs are filled in one at a time.
+Each problem lives in its own folder. Its file defines the sequence, checks the definition
+against the OEIS data with `#guard`, and states the conjecture with `sorry`. Some files also
+include warm-up lemmas: known facts that are useful on the way to the conjecture.
 
-**Contents:** [Progress](#progress) · [Proved results](#proved-results) ·
-[Getting started](#getting-started) · [Project layout](#project-layout) ·
-[Maintenance](#maintenance)
+**Contents:** [Problems](#problems) · [Getting started](#getting-started) ·
+[Project layout](#project-layout) · [Adding a problem](#adding-a-problem)
 
-## Progress
+## Problems
 
-| Chapter | Topic | Proved | Status |
-| :---: | --- | :---: | --- |
-| 1 | Logic, induction, and the axioms of ℝ | 9 / 9 | ✅ Complete |
-| 2 | Completeness: sup, inf, Archimedes, density | 1 / 13 | 🚧 In progress |
-| 3 | Sequences | 0 / 25 | Stated |
-| 4 | Functions and limits of functions | 0 / 14 | Stated |
-| 5 | Continuity | 0 / 16 | Stated |
-| 6 | Differentiation | 0 / 34 | Stated |
-| 7 | Taylor's theorem and Newton's method | 0 / 10 | Stated |
-| | **Total** | **10 / 121** | |
+| | OEIS | Conjecture | Lean file | Status |
+| :---: | --- | --- | --- | --- |
+| ▶️ | [A003415](https://oeis.org/A003415) | The arithmetic derivative has no nontrivial cycles (Ufnarovski–Åhlander) | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | 🚧 In progress |
+| | [A088643](https://oeis.org/A088643) | Greedy prime-sum rows are permutations of `{1, …, n}` | [`PrimeSumRows.lean`](LeanLab/A088643/PrimeSumRows.lean) | Stated |
+| | [A268642](https://oeis.org/A268642) | Seelmann's sequence is a permutation of the positive integers | [`Seelmann.lean`](LeanLab/A268642/Seelmann.lean) | Stated |
+| | [A006093](https://oeis.org/A006093) | Sums of `1/(p - 1)` over runs of consecutive primes are distinct (Z.-W. Sun) | [`PrimeReciprocalSums.lean`](LeanLab/A006093/PrimeReciprocalSums.lean) | Stated |
+| | [A007504](https://oeis.org/A007504) | Every `n ≥ 5340` is `S(i) + S(j) + 2S(k)`, with `S(m)` the sum of the first `m` primes (Z.-W. Sun) | [`SumsOfPrimeSums.lean`](LeanLab/A007504/SumsOfPrimeSums.lean) | Stated |
 
-Counts are Lean theorems; a result with several parts in the notes may be several theorems.
+▶️ marks the problem currently being worked on. All five conjectures are open.
 
-## Proved results
+### Current: A003415
 
-### Chapter 1: Logic, induction, and the axioms of ℝ
-
-| Notes | Result | Lean name |
+| Result | Lean name | Status |
 | --- | --- | --- |
-| Theorem 1.2 | $\sqrt{2}$ is irrational | `no_rat_sq_eq_two` |
-| Theorem 1.3 | Principle of Mathematical Induction (predicate form) | `pmi` |
-| Theorem 1.3 | Principle of Mathematical Induction (set form) | `pmi_set` |
-| Theorem 1.4 | Well-Ordering Principle | `wop` |
-| Theorem 1.9 | Triangle inequality | `triangle_ineq` |
-| Theorem 1.10(a) | $\lvert a - b\rvert \le \lvert a - c\rvert + \lvert c - b\rvert$ | `abs_sub_le_insert` |
-| Theorem 1.10(b) | Reverse triangle inequality | `reverse_triangle_ineq` |
-| Theorem 1.10(c) | Finite triangle inequality | `fin_sum_triangle_ineq` |
-| Section 1.5 | Bernoulli's inequality | `bernoulli_ineq` |
-
-### Chapter 2: Completeness
-
-| Notes | Result | Lean name |
-| --- | --- | --- |
-| Theorem 2.3 | Uniqueness of the supremum | `isLUB_unique` |
-
-All names live in the `MATH147` namespace.
+| `0' = 0`, `1' = 0` | `arithDeriv_zero`, `arithDeriv_one` | ✅ |
+| `p' = 1` for primes | `arithDeriv_prime` | ⬜ |
+| Leibniz rule `(mn)' = m'n + mn'` | `arithDeriv_mul` | ⬜ |
+| `(p^p)' = p^p` | `arithDeriv_prime_pow_self` | ⬜ |
+| Fixed points are exactly `0` and `p^p` | `arithDeriv_eq_self_iff` | ⬜ |
+| **No nontrivial cycles** (open) | `no_nontrivial_cycles` | ⬜ |
 
 ## Getting started
 
@@ -65,23 +49,33 @@ lake exe cache get   # download prebuilt Mathlib
 lake build
 ```
 
-The build prints a ``declaration uses `sorry` `` warning for each theorem that is not proved yet.
+The build prints a ``declaration uses `sorry` `` warning for each statement that is not proved
+yet. A failing `#guard` means a definition no longer matches the OEIS data.
 
 ## Project layout
 
-| Path | Contents |
-| --- | --- |
-| [`MATH147/Basic.lean`](MATH147/Basic.lean) | Chapters 1–2 |
-| [`MATH147/Rest.lean`](MATH147/Rest.lean) | Chapters 3–7 |
-| [`lakefile.toml`](lakefile.toml) | Build configuration and Mathlib version |
-| [`.github/workflows`](.github/workflows) | CI, releases and dependency updates |
+```text
+LeanLab.lean                        imports every problem
+LeanLab/
+├── A003415/ArithmeticDerivative.lean
+├── A088643/PrimeSumRows.lean
+├── A268642/Seelmann.lean
+├── A006093/PrimeReciprocalSums.lean
+└── A007504/SumsOfPrimeSums.lean
+```
 
-The chapters are split across two files so that the ones being worked on recheck quickly.
+Each file has its own namespace, such as `LeanLab.A003415`, so helper lemmas for one problem
+never clash with another's. Longer proofs can be split into more files inside the same folder.
 
-## Maintenance
+## Adding a problem
 
-* **API docs:** CI builds and publishes them to GitHub Pages once **Settings → Pages → Source** is
-  set to "GitHub Actions". Until then, that step is skipped.
-* **Dependency updates:** run the **Update Dependencies** workflow from the Actions tab. To let it
-  open pull requests, turn on **Settings → Actions → General → Allow GitHub Actions to create and
-  approve pull requests**.
+1. Create `LeanLab/Axxxxxx/Name.lean` with a module docstring that states the conjecture and
+   links the OEIS entry.
+2. Define the sequence. Prefer a computable definition, so `#guard` can check it against the
+   OEIS data.
+3. State the conjecture with `sorry`, and add warm-up lemmas if they help.
+4. Import the file in [`LeanLab.lean`](LeanLab.lean) and add a row to the table above.
+
+The earlier MATH 147 lecture-note formalizations were removed from this repository; they are
+still in the git history at commit
+[`17b969d`](https://github.com/EricZzzz-sleep/LEAN-Lab/tree/17b969d).
