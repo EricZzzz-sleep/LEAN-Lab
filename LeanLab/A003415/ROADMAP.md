@@ -149,6 +149,7 @@ flowchart LR
    - **$\omega(n_i) \le 2$ 与 $\lvert S \rvert = 3$（✅ 纸面已证，[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3）**：每个上升步 $n_i = x^\alpha y$ 的前驱 $n_{i-1}$ 只能是 $y^2 w$ 或 $zw$ ，两种情形均有 $L(n_{i-1}) < 1$ 且 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ，与 $\prod L(n_i) = 1$ 矛盾；由 L0.6 立刻推得任意 $\lvert S \rvert \le 3$ 无循环。
 2. **当前前沿与归纳步 B2（从 $\lvert S \rvert = 4$ / $\omega \le 3$ 起步）**：
    - **已发现的精确分水岭**（PR #6 `e371046` 数值观察）：在 43-光滑盒中存在连续两步上升的转移 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ （ $L(3 \cdot 7^6) = \frac{25}{21} > 1$ ， $L(5^2 \cdot 7^5) = \frac{39}{35} > 1$ ，下一步 $3 \cdot 5 \cdot 7^4 \cdot 13$ 恰好落入 4 素数集 $\lbrace 3, 5, 7, 13 \rbrace$ ），**直接击穿了定理 7.2 的“2 步前驱配对”**；同时在同一 4 素数集内，实际最长轨道只有 5 步。
+   - **$\lvert S \rvert = 4$ 的部分结果（[`proofs.md`](notes/proofs.md) 第 7.4 节，纸面已证）**：引理 7.4（创造不等式：素数 $x$ 以指数 $c$ 新出现时 $x^c \mid B_j < \omega(n_j) \prod_{p \in S \setminus \lbrace x \rbrace} p$ ）、引理 7.5（ $\omega \le r$ 的循环必有一段重游程 $\frac{c+1}{2x} > \frac1r$ ）、命题 7.6（ $v_M \le 3$ 对 $M = \max S$ ，重游程不在 $M$ 上）。由引理 7.4，上面的 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ **不可能出现在 $\lbrace 3,5,7,13 \rbrace$ 的循环里**（ $7^6 = 117649 > 3 \cdot 3 \cdot 5 \cdot 13$ ）；数值上所有配对失效的例子都属于这一类。数值：素数 $\le 500$ 的全部 3,183,545 个 4 元集合无循环，集合内轨道最长 5 步（[`computations.md`](notes/computations.md) B.4）。待证：把创造高次幂的那一步与整段游程配对，证明其 $L$ 乘积 $< 1$ 。
    - **如何打通 $\lvert S \rvert = 4$ 与一般 B2**：
      - 短期：把主路线 C 的**多步块下降 / 摊还势函数**先在 $\lvert S \rvert = 4$ （或 $\omega \le 3$ ）上打通；
      - 长期：寻找“支撑缩减引理”（证明大 $S$ 上的闭环必投影或收缩到更小 $S'$ ），或直接利用 $S$-unit 方程组 $\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle$ 证明对任意有限 $S$ 有限图 $G_S$ 无环。
@@ -265,3 +266,4 @@ theorem no_nontrivial_cycles_of_roadD (hD1 : ...) (hD2 : ...) : ...
 * **2026-12-18（PR #6 合并 `e371046` + 整合闭环桥与攻关路线）**：
   - 合并 PR #6（`26c5e6f`）：阶段 2 `ReducedCycle`（C0–C4，含 $B_i \ge 2$ 与 $\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i)$ ）已在 [`notes/proofs.md`](notes/proofs.md) 第 8 节定理 8.1 完成纸面证明；并记录关键反例 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ （连续两步 $L > 1$ ，击穿 2 步前驱配对），明确主路线 C 需升级为**多步块 / 高次幂势能银行 $\Psi(n)$** 才能突破 $\lvert S \rvert = 4$ 。
   - 将原“四座闭环桥”与“六条发散路线”彻底合并为**四条直通终点的主攻路线 A / B / C / D**（每条自身即完备闭环桥）加上**两条横向支撑引擎 S1 / S2**，明确标注了每条路的终点归约逻辑与相互供血关系。
+* **2026-12-18（桥 B， $\lvert S \rvert = 4$ 进行中）**：[`proofs.md`](notes/proofs.md) 新增第 7.4 节（引理 7.4 创造不等式、引理 7.5 重游程、命题 7.6 $\lvert S \rvert = 4$ 结构），说明 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ 型配对失效在循环中不可实现；新增 [`scripts/four_prime_sets.py`](scripts/four_prime_sets.py)，素数 $\le 500$ 的全部 4 元集合无循环。 $\lvert S \rvert = 4$ 的完整证明尚未完成。
