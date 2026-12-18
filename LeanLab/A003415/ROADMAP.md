@@ -60,7 +60,8 @@ $$
 | **L0.10** | 无平方因子 $k$-循环下界 | 任意无平方因子 $k$-循环（ $k \ge 2$ ）满足 $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ 。故 $\lvert S \rvert \ge 59$ ； $k = 3$ 需 $\ge 361{,}139$ 个素数， $\max n_i > 10^{750{,}000}$ | ✅ 纸面已证；Lean 待做 |
 | **L0.11** | 完全加性守恒 | 对任意完全加性函数 $f : \mathbb{N}^+ \to \mathbb{R}$ ，沿任意非平凡 $k$-循环有 $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ （特例 $f = \log, \Omega, L, v_p$ ） | ✅ 纸面已证；Lean 待做 |
 | **L0.12** | 加强版 $k$-循环 AM-GM（[`proofs.md`](notes/proofs.md) 定理 4.3(3)） | 记 $E_p = \min(p - 1, k - 1)$ ，则 $\sum_{p \in S} \frac{E_p}{p} > 2$ 。 $k = 3$ 时 $\frac{1}{2} I_{2 \in S} + \sum_{p \in S, \thinspace p \ge 3} \frac{2}{p} > 2$ ，推出 $S$ 至少含 4 个奇素数 | ✅ 纸面已证；Lean 待做 |
-| **L0.13** | 无 $\omega \le 2$ 循环与三素数排除（[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3） | 不存在所有元素满足 $\omega(n_i) \le 2$ 的非平凡循环（不交前驱配对 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ）。推论：任意三素数子导数 $D_{\lbrace p, q, r \rbrace}$ 无非平凡循环，故 $\lvert S \rvert \ge 4$ 且 $\max_i \omega(n_i) \ge 3$ | ✅ 纸面已证；Lean 待做 |
+| **L0.13** | 无 $\omega \le 2$ 循环与三素数排除（[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3） | 不存在所有元素满足 $\omega(n_i) \le 2$ 的非平凡循环（不交前驱配对 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ）。推论：任意三素数子导数 $D_{\lbrace p, q, r \rbrace}$ 无非平凡循环，故 $\max_i \omega(n_i) \ge 3$ | ✅ 纸面已证；Lean 待做 |
+| **L0.14** | 四素数子导数无循环（[`proofs.md`](notes/proofs.md) 定理 7.7） | **对任意四个素数 $S = \lbrace p_1, p_2, p_3, p_4 \rbrace$ ，子导数 $D_S$ 无非平凡循环**（纯笔算完证：耦合收紧 AM-GM $\sum c_i / p_i > 2$ 与精确创造不等式推出 $p_2 \le 11$ ，逐案排除后仅剩 $(3, 5, 7, p_4)$ 的 $B_3 = 7^4$ 方程 $(5 e_3 + 3 e_5) p_4 = 2 \cdot 1193$ 无解）。故任意非平凡循环必有 $\lvert S \rvert \ge 5$ | ✅ 纯笔算纸面已证（[`verify_S4_proof.py`](scripts/verify_S4_proof.py) 核验）；Lean 待做 |
 
 ### 1.2 主归约定理：`ReducedCycle`（阶段 1 ✅ Lean 已证；阶段 2 ✅ 纸面已证）
 
@@ -69,7 +70,7 @@ $$
 * **(C0) 非退化**： $k \ge 2$ ， $n_0, \dots, n_{k-1}$ 两两互异，且每个 $n_i$ 均为合数（不含 $0, 1$ 及素数）。
 * **(C1) 赋值封顶与步降**：对所有 $i, p$ 有 $0 \le v_p(n_i) \le \min(p - 1, k - 1)$ ； $v_p(n_i) > 0 \implies v_p(n_{i+1}) = v_p(n_i) - 1$ ； $\gcd(n_0, \dots, n_{k-1}) = 1$ 。
 * **(C2) 根基-余部互素分解**： $n_i = u_i \operatorname{rad}(n_i)$ ， $n_{i+1} = u_i B_i$ ，其中 $B_i = \operatorname{rad}(n_i) L(n_i) \ge 2$ 且 $\gcd(B_i, n_i) = 1$ 。
-* **(C3) 有限支撑闭环**： $\lvert S \rvert \ge 4$ 且 $\max_i \omega(n_i) \ge 3$ ；对每个 $i$ 有 $\operatorname{supp}(n_i) \subsetneq S$ 且 $\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i) \subseteq S \setminus \operatorname{supp}(n_i)$ 。
+* **(C3) 有限支撑闭环**： $\lvert S \rvert \ge 5$ （定理 7.7）且 $\max_i \omega(n_i) \ge 3$ （定理 7.2）；对每个 $i$ 有 $\operatorname{supp}(n_i) \subsetneq S$ 且 $\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i) \subseteq S \setminus \operatorname{supp}(n_i)$ 。
 * **(C4) 全局守恒**：对任意完全加性 $f : \mathbb{N}^+ \to \mathbb{R}$ 有 $\sum f(B_i) = \sum f(\operatorname{rad}(n_i))$ （包含 $\prod L(n_i) = 1$ 、 $\sum L(n_i) > k$ 、 $\sum \Omega(B_i) = \sum \omega(n_i)$ 、 $\sum v_p(B_i) = \lvert \lbrace i : p \mid n_i \rbrace \rvert$ ），且 $\sum_{p \in S} \frac{\min(p - 1, k - 1)}{p} > 2$ 。
 
 ---
@@ -84,7 +85,7 @@ flowchart LR
     T2["阶段 2: 主归约 ReducedCycle (C0-C4, 纸面已证)"]
 
     RA["主路线 A = 桥 A: 按周期拆解 (A1: k=2 + A2: k>=3 无平方因子 + A3: k>=3 含高次幂)"]
-    RB["主路线 B = 桥 B: 按支撑或 omega 归纳 (B1: omega<=2 & |S|<=3 已证 -> B2: |S|>=4 归纳步)"]
+    RB["主路线 B = 桥 B: 按支撑或 omega 归纳 (B1: omega<=2 & |S|<=4 已证 -> B2: |S|>=5 归纳步)"]
     RC["主路线 C = 桥 C: 全局不变量 / 广义块下降 (C1a: 多步块摊还 或 C1b: 势函数/群不变量)"]
     RD["主路线 D = 桥 D: 上下界数量夹逼 (D1: 下界已有 -> D2: 匹配上界待破)"]
 
@@ -114,7 +115,7 @@ flowchart LR
 | 主路线（= 闭环桥） | 完证所需全部条件（逻辑闭环） | 已经走到哪 | 当前卡点 / 下一具体目标 | 完整证明可行性 |
 | --- | --- | --- | --- | --- |
 | **主路线 A：按周期拆解** | **A1**（ $k = 2$ ，即 Conjecture 4） $\land$ **A2**（ $k \ge 3$ 无平方因子） $\land$ **A3**（ $k \ge 3$ 含 $v_p \ge 2$ ） | **A1**： $\lvert S \rvert \ge 59$ 、 $\min > 2.16 \times 10^{56}$ 、奇偶约束、 $m = 2 q_2 \Rightarrow n > 10^{4586}$ 。<br>**A2**： $\lvert S \rvert \ge 59$ （ $k = 3$ 需 $361{,}139$ 素数）。<br>**A3**：游程自动机、L0.12、3-循环精确商关系。 | **A1** 难度同级 Giuga 猜想（纯不等式封不了顶）；**A3** 缺对无界 $k$ 的高阶进位 $p^e \mid B_i$ 障碍。近期可推进：固定 $\omega(m) = s$ 的 Giuga 式分支定界、3-循环的 $S_1 \sqcup S_2$ 分析。 | **低**（但子结论最扎实，适合做强下界） |
-| **主路线 B：按 $\lvert S \rvert$ 或 $\omega$ 归纳** | **B1**（基底） $\land$ **B2**（归纳步： $\lvert S \rvert \ge 4$ 可缩减或所有 $\mathcal{B}(S)$ 无环） | **B1 已推到 $\omega \le 2$ 与 $\lvert S \rvert \le 3$**（定理 7.2 & 推论 7.3 纸面已证，推进了整整两级！）。 | **刚发现关键阻碍**：2 步前驱配对在 $\lvert S \rvert = 4$ 失效（反例 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ 两步均 $L > 1$ ）。下一目标：攻破 **$\lvert S \rvert = 4$ / $\omega \le 3$**（单 4-素数集内轨道最长仅 5 步）。 | **近期中高**（冲 $\lvert S \rvert = 4$ ）；**长期中偏低** |
+| **主路线 B：按 $\lvert S \rvert$ 或 $\omega$ 归纳** | **B1**（基底） $\land$ **B2**（归纳步： $\lvert S \rvert \ge 5$ 可缩减或所有 $\mathcal{B}(S)$ 无环） | **B1 已推到 $\omega \le 2$ 与全部 $\lvert S \rvert \le 4$**（定理 7.2、7.3 及**新定理 7.7 纯笔算完证**！）。 | **新前沿转向 $\lvert S \rvert = 5$ 与无固定 $S$ 的 $\omega \le 3$ 类**： $\lvert S \rvert = 5$ 时前三素数即可使 $\sum_{i=1}^3 c_i / p_i > 2$ ，收紧 AM-GM 不再独自锁死 $p_4, p_5$ ，必须结合主路线 C 的凸势能银行或新不变量。 | **近期中**（冲 $\omega \le 3$ ）；**长期中偏低** |
 | **主路线 C：全局不变量 / 块下降** | **C1a**（广义局部块/摊还下降覆盖所有上升步） $\lor$ **C1b**（势函数 $\Phi$ 或群不变量打破伸缩和 / 守恒式 C4） | **重大边界已查明**（[`potential_lp.py`](scripts/potential_lp.py)）：用精确整数 Farkas 证书严格证伪“全域单步可加势函数 $\sum w(p, v_p)$ ”（25 条边， $X = 23$ ）；同时发现**两个存活区**：`indeg >= 1` 核心区（`bank` 至 $X = 41$ 仍可行）与 **$\omega \le 3$ 类**（`bank` 至 $X = 43$ 的 2,383 条边仍可行且权函数呈凸增长）。 | 排除无条件全域单步可加势后，路线 C 精准聚焦到两条活路：(1) 仅在**像集** $D(\mathcal{R})$ 或 **$\omega \le 3$ 类**上构造凸势能银行；(2) 引入**跨素数耦合势**或多步块下降。 | **中（针对 $\omega \le 3$ ）；低（针对全猜想）** |
 | **主路线 D：上下界夹逼** | **D1**（规模或 $\lvert S \rvert$ 下界） $\land$ **D2**（匹配上界，或统一上界 $\lvert S \rvert \le M_0$ 化为有限验证） | **D1 很强**： $k = 2$ 下界 $10^{56}$ 、无平方因子 $k = 3$ 达 $10^{750{,}000}$ 、一般循环 $\min > 10^9$ 且 $\max S \ge 53$ 。 | **D2 目前为零**：没有任何无条件上界。唯一可能入口是 $S$-unit 方程 / 量化子空间定理对周期 $k(\lvert S \rvert)$ 或 $\max n_i$ 的界。 | **极低**（除非在 D2 上有理论突破） |
 
@@ -143,16 +144,16 @@ flowchart LR
 
 **逻辑闭环**：每个 `ReducedCycle` 的支撑集 $S$ 有限且落在有限盒 $\mathcal{B}(S) = \lbrace s : s \mid \prod_{p \in S} p^{p-1} \rbrace$ 内，等价于子导数 $D_S(n) = n \sum_{p \in S} \frac{v_p(n)}{p}$ 的循环。故对 $\lvert S \rvert$（或 $\max_i \omega(n_i)$ ）做强归纳，**`B1 (基底) ∧ B2 (归纳步 / 所有 B(S) 无环) ⇒ no_nontrivial_cycles`**。
 
-1. **基底 B1（✅ 已推至 $\omega \le 2$ 与 $\lvert S \rvert \le 3$ ）**：
+1. **基底 B1（✅ 已推至全部 $\omega \le 2$ 与全部 $\lvert S \rvert \le 4$ ）**：
    - $\lvert S \rvert = 1$ ：Emmons & Xiao（2022）证完完整三分律。
-   - $\lvert S \rvert = 2$ ：由满支撑排除引理（L0.6）5 行证完无循环（循环中每项必为纯素数幂 $r^e$ ，严格递减），字典序 $(v_p, v_q)$ 证完三分律。
-   - **$\omega(n_i) \le 2$ 与 $\lvert S \rvert = 3$（✅ 纸面已证，[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3）**：每个上升步 $n_i = x^\alpha y$ 的前驱 $n_{i-1}$ 只能是 $y^2 w$ 或 $zw$ ，两种情形均有 $L(n_{i-1}) < 1$ 且 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ，与 $\prod L(n_i) = 1$ 矛盾；由 L0.6 立刻推得任意 $\lvert S \rvert \le 3$ 无循环。
-2. **当前前沿与归纳步 B2（从 $\lvert S \rvert = 4$ / $\omega \le 3$ 起步）**：
-   - **已发现的精确分水岭**（PR #6 `e371046` 数值观察）：在 43-光滑盒中存在连续两步上升的转移 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ （ $L(3 \cdot 7^6) = \frac{25}{21} > 1$ ， $L(5^2 \cdot 7^5) = \frac{39}{35} > 1$ ，下一步 $3 \cdot 5 \cdot 7^4 \cdot 13$ 恰好落入 4 素数集 $\lbrace 3, 5, 7, 13 \rbrace$ ），**直接击穿了定理 7.2 的“2 步前驱配对”**；同时在同一 4 素数集内，实际最长轨道只有 5 步。
-   - **$\lvert S \rvert = 4$ 的部分结果（[`proofs.md`](notes/proofs.md) 第 7.4 节，纸面已证）**：引理 7.4（创造不等式：素数 $x$ 以指数 $c$ 新出现时 $x^c \mid B_j < \omega(n_j) \prod_{p \in S \setminus \lbrace x \rbrace} p$ ）、引理 7.5（ $\omega \le r$ 的循环必有一段重游程 $\frac{c+1}{2x} > \frac1r$ ）、命题 7.6（ $v_M \le 3$ 对 $M = \max S$ ，重游程不在 $M$ 上）。由引理 7.4，上面的 $3 \cdot 7^6 \to 5^2 \cdot 7^5$ **不可能出现在 $\lbrace 3,5,7,13 \rbrace$ 的循环里**（ $7^6 = 117649 > 3 \cdot 3 \cdot 5 \cdot 13$ ）；数值上所有配对失效的例子都属于这一类。数值：素数 $\le 500$ 的全部 3,183,545 个 4 元集合无循环，集合内轨道最长 5 步（[`computations.md`](notes/computations.md) B.4）。待证：把创造高次幂的那一步与整段游程配对，证明其 $L$ 乘积 $< 1$ 。
-   - **如何打通 $\lvert S \rvert = 4$ 与一般 B2**：
-     - 短期：把主路线 C 的**多步块下降 / 摊还势函数**先在 $\lvert S \rvert = 4$ （或 $\omega \le 3$ ）上打通；
-     - 长期：寻找“支撑缩减引理”（证明大 $S$ 上的闭环必投影或收缩到更小 $S'$ ），或直接利用 $S$-unit 方程组 $\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle$ 证明对任意有限 $S$ 有限图 $G_S$ 无环。
+   - $\lvert S \rvert = 2$ ：由满支撑排除引理（L0.6）5 行证完无循环，字典序 $(v_p, v_q)$ 证完三分律。
+   - **$\omega(n_i) \le 2$ 与 $\lvert S \rvert = 3$（✅ 纸面已证，[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3）**：不交前驱配对 $L(n_{i-1}) L(n_i) < 0.9 < 1$ 导出矛盾。
+   - **$\lvert S \rvert = 4$（✅ 纯笔算完全证明，[`proofs.md`](notes/proofs.md) 定理 7.7）**：将收紧版 AM-GM $\sum_{i=1}^4 c_i / p_i > 2$ 与命题 7.6(1) 的精确创造不等式 (2') 耦合，纯初等推出 $p_2 \le 11$ 并逐案排除全部情形（最后一组 $(3, 5, 7, p_4)$ 归约为 $(5 e_3 + 3 e_5) p_4 = 7^4 - 15 = 2 \cdot 1193$ 无解， $1193$ 为素数），零计算机穷举！
+2. **当前前沿与归纳步 B2（从 $\lvert S \rvert = 5$ 与一般 $\omega \le 3$ 类起步）**：
+   - **为何 $\lvert S \rvert = 4$ 的方法不能直接照搬到 $\lvert S \rvert = 5$**：当 $\lvert S \rvert = 4$ 时，前两个素数贡献 $(1 - 1/p_1) + (1 - 1/p_2) < 2$ ，迫使 $\frac{c_3}{p_3} + \frac{c_4}{p_4} > \frac{1}{p_1} + \frac{1}{p_2}$ ，从而把 $p_3$ 锁死在 $4 p_2$ 内；到了 $\lvert S \rvert = 5$ ，前三个素数之和即可 $> 2$ ，因此 $\lvert S \rvert = 5$ 与无固定 $S$ 限制的 $\omega \le 3$ 类必须引入路线 C 的**凸势能银行**或新的全局障碍。
+   - **如何打通 $\lvert S \rvert = 5$ / $\omega \le 3$ 与一般 B2**：
+     - 短期：把主路线 C 在 $\omega \le 3$ 上至 $X = 43$ 依然存活的**凸势能银行 $\sum_p w(p, v_p)$** 拟合出显式闭式公式，先尝试拿下一般 $\omega \le 3$ 无循环；
+     - 长期：寻找“支撑缩减引理”，或直接利用 $S$-unit 方程组 $\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle$ 证明对任意有限 $S$ 有限图 $G_S$ 无环。
 
 ---
 
@@ -283,3 +284,4 @@ theorem no_nontrivial_cycles_of_roadD (hD1 : ...) (hD2 : ...) : ...
 * **2026-12-18（主路线 C 势函数 LP 与精确 No-Go 定理）**：新增 [`scripts/potential_lp.py`](scripts/potential_lp.py) ，用凸包最小范数对偶（Farkas 引理）与精确有理数 RREF 全面测试了 $X \le 43$ 上的 `linear` / `affine` / `bank` 三族单步势函数：
   - **严格证伪（精确整数证书）**：输出 9 边核心乘积恒等式 $\prod D(n_j)^{m_j} = \prod n_j^{m_j}$ （ $\sum m_j = 200$ ，排除所有完全加性单步势，No-Go 定理 C.1）与 25 边精确素数幂平衡证书（ $\sum m_j = 255{,}276$ ，排除全域上任意非线性逐素数可加单步势 $\sum w(p, v_p(n))$ ，No-Go 定理 C.3）；`affine` 在 `indeg >= 1` 核心亦于 $X = 37$ 不可行（24 边）。
   - **发现两大存活区（与引理 7.4 完美呼应）**：(i) `indeg >= 1` 核心区上的非线性 `bank` 至 $X = 41$ （418 边）仍可行（恰好印证引理 7.4：伊甸园 `indeg = 0` 状态是造成全域障碍的罪魁祸首）；(ii) **$\omega \le 3$ 类**上的 `bank` 至 $X = 43$ （2,383 边）仍可行且 LP 权函数呈明显凸性，**$\omega \le 2$ 类**上的 `affine` 至 $X = 97$ （1,087 边）仍可行。路线 C 现已精准收敛到“像集 / 有界 $\omega$ 凸势能银行”与“跨素数耦合势”。
+* **2026-12-18（重大突破：纯笔算完全证明 $\lvert S \rvert = 4$ 无非平凡循环！）**：在 [`notes/proofs.md`](notes/proofs.md) 新增**定理 7.7**（对应 **L0.14**）及精确核验脚本 [`scripts/verify_S4_proof.py`](scripts/verify_S4_proof.py) ——将收紧版 AM-GM（ $\sum_{i=1}^4 c_i / p_i > 2$ ）与精确创造不等式（命题 7.6(1) 的 (2')）耦合，无需任何计算机搜索即可严格推出 $p_2 \le 11$ 并完全排除所有四素数集合（最后一组 $(3, 5, 7, p_4)$ 归约为 $(5 e_3 + 3 e_5) p_4 = 7^4 - 15 = 2 \cdot 1193$ ，因 $1193$ 为素数无解）。至此 `ReducedCycle` 的 (C3) 推进为 **$\lvert S \rvert \ge 5$**，主路线 B 前沿正式推进至 **$\lvert S \rvert = 5$ 与无固定 $S$ 限制的 $\omega \le 3$ 类**。

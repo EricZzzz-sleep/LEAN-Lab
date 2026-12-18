@@ -197,9 +197,9 @@ $$L(n_{i-1}) L(n_i) < \Big(\frac12 + \frac1{16}\Big) \cdot \frac{3}{2} < 0.85 .$
 
 这推广了 $|S| \le 2$ 的情形（定理 6.5）。对 $\omega \le 2$ 的循环，我们还对所有素数 $\le 3000$ 做了穷举作为独立核对（见 computations.md），没有循环，与定理一致。
 
-### 7.4 桥 B 的下一级：$|S| = 4$（进行中）
+### 7.4 桥 B 的下一级：$\lvert S \rvert = 4$（✅ 已完全证明）
 
-这一小节记录 $|S| = 4$（循环恰好用到 4 个素数，从而每个元素 $\omega \le 3$）目前能严格证明的部分。完整的证明还没有找到。
+这一小节先给出引理 7.4–7.6，再把加强版 AM-GM 与创造不等式耦合起来，给出**纯笔算、无需任何计算机穷举**的完整证明：**任何四个素数的子导数 $D_S$ 都没有非平凡循环**（定理 7.7）。
 
 **引理 7.4（创造不等式）[新]** 在任意非平凡循环中，若素数 $x$ 在第 $j$ 步不出现（$x \nmid n_j$）而在第 $j+1$ 步以指数 $c$ 出现，则
 $$x^c \mid B_j, \qquad x^c \le B_j = R_j\, L(n_j) < \omega(n_j)\, R_j \le \omega(n_j) \prod_{p \in S \setminus \{x\}} p .$$
@@ -219,11 +219,58 @@ $$\frac{c + 1}{2x} > \frac{1}{r}.$$
 
 *证明.* 1 见上。2：由引理 7.4，$M$ 被创造时 $M^c \le B_j < \omega(n_j) R_j$，而 $n_j$ 的素因子都 $< M$。$\omega(n_j) = 1$ 时 $B_j = e < $ 那个素数 $< M$，不可能被 $M$ 整除；$\omega(n_j) = 2$ 时 $M^c < 2M^2$，$c \le 2$；$\omega(n_j) = 3$ 时 $M^c < 3M^3$，$c \le 3$（$M \ge 7$）。$c = 3$ 时 $\operatorname{supp}(n_j) = S \setminus \{M\}$，$B_j$ 只能是 $M$ 的幂，即 $B_j = M^3$。3：$c \le 3$ 且 $c > 2M/3 - 1$ 推出 $M < 6$，而 4 个素数中最大的至少是 7。∎
 
-**为什么定理 7.2 的配对不能直接搬过来.** 在 43-光滑盒里，$3 \cdot 7^6 \to 5^2 \cdot 7^5$ 两步的 $L$ 都大于 1（$1.190$ 和 $1.114$）。但这个例子**不可能出现在 $S = \{3, 5, 7, 13\}$ 的循环里**：由引理 7.4，$7^6 = 117649$ 必须整除某个 $B_j < 3 \cdot 3 \cdot 5 \cdot 13 = 585$。数值上看到的所有"配对失效"的例子都是这样：$L > 1$ 的状态里有一个高次幂 $x^c$，而在同一个 4 元集合内没有任何前驱链能创造出它。所以正确的配对对象很可能不是前驱，而是**创造高次幂的那一步**。
+**定理 7.7（四素数子导数无非平凡循环）[新]** 对任意四个素数 $S = \lbrace p_1 < p_2 < p_3 < p_4 \rbrace$ ，算术子导数 $D_S$ 没有非平凡循环。等价地，算术导数的任意非平凡循环至少使用 5 个不同的素数（ $\lvert S \rvert \ge 5$ ）。
 
-**计算证据**（`../scripts/four_prime_sets.py`，按引理 1.3 对每个 4 元集合枚举集合内的全部转移）：素数 $\le 500$ 的全部 3,183,545 个 4 元集合都没有循环，集合内轨道最长 5 步（只在 $\{2, 3, 7, 47\}$ 出现：$47^2 \to 2 \cdot 47 \to 7^2 \to 2 \cdot 7 \to 3^2 \to 2 \cdot 3$）。素数 $\le 200$ 时，$L > 1$ 且在集合内既有前驱又有后继的状态只有 59 个，其中只有 1 个（$\{2,3,7,11\}$ 中的 $2 \cdot 3^2$）的前驱还有前驱。
+*证明.* 反设存在支撑集恰为 $S = \lbrace p_1 < p_2 < p_3 < p_4 \rbrace$ 的非平凡 $k$-循环 $(n_0, \dots, n_{k-1})$ 。记 $c_i = \max_{0 \le j < k} v_{p_i}(n_j)$ ，由定理 4.1 有 $1 \le c_i \le p_i - 1$ 。所有算术检验亦已由 `../scripts/verify_S4_proof.py` 精确核验。
 
-**下一步.** 把引理 7.4 和 7.5 合起来：重游程 $x^c$（$c > 2x/3 - 1$）要求创造它的那一步的根基 $R_j > x^c / 3$。要证明的是，这一步加上整段游程的 $L$ 乘积仍然小于 1。
+**第一步：两条核心不等式。**
+1. **收紧版 AM-GM**：把定理 4.3(3) 证明中的 $E_p$ 换为各素数在循环中实际达到的最大指数 $c_i$ （每段长度为 $\ell = e + 1$ 的下降段满足 $e \le c_i$ ，段内之和 $\frac{e}{2}\ell \le \frac{c_i}{2}\ell$ ），立即得
+   $$\frac{c_1}{p_1} + \frac{c_2}{p_2} + \frac{c_3}{p_3} + \frac{c_4}{p_4} > 2. \tag{1}$$
+2. **精确创造不等式**：对每个 $i$ ，取达到 $v_{p_i}(n_{j+1}) = c_i$ 的步 $j$ 。因 $c_i$ 最大，不可能由 $c_i + 1$ 下降而来，故 $v_{p_i}(n_j) = 0$ 且 $p_i^{c_i} \mid B_j$ 。由引理 7.4 有 $p_i^{c_i} < 3 \prod_{t \ne i} p_t$ 。更精确地，记 $S \setminus \lbrace p_i \rbrace = \lbrace q, r, s \rbrace$ ：若 $\omega(n_j) = 3$ ，由命题 7.6(1) 三个指数中至少一个为 $1$ ；若 $\omega(n_j) \le 2$ ，则 $B_j$ 严格更小。于是总有
+   $$p_i^{c_i} \le \max_{\lbrace a, b, d \rbrace = \lbrace q, r, s \rbrace} (b d + c_b a d + c_d a b), \tag{2'}$$
+   特别地对 $i \in \lbrace 2, 3, 4 \rbrace$ 有 $L(n_j) < 2 + \frac{1}{p_1}$ ，即 $p_i^{c_i} < \left(2 + \frac{1}{p_1}\right) \prod_{t \ne i} p_t$ 。
+
+**第二步：先推出 $p_2 \le 11$ 。**
+- 由命题 7.6(2) 得 $c_4 \le 3$ ，且由 $c_4 \ge 1$ 得 $p_4 < 3 p_1 p_2 p_3$ 。
+- 若 $p_3 \ge 11$ ：对 $i = 3$ 用引理 7.4 得 $p_3^{c_3} < 3 p_1 p_2 p_4 < 9 p_1^2 p_2^2 p_3 < 9 p_3^5$ ，即 $p_3^{c_3 - 5} < 9 < p_3$ ，故 $c_3 \le 5$ 。代入 (1) 与 $c_1 \le p_1 - 1, c_2 \le p_2 - 1$ 得
+  $$\frac{1}{p_1} + \frac{1}{p_2} < \frac{c_3}{p_3} + \frac{c_4}{p_4} \le \frac{5}{p_3} + \frac{3}{p_4} < \frac{8}{p_3}. \tag{3}$$
+  因 $p_1 < p_2$ ，左边 $> 2 / p_2$ ，故 $p_3 < 4 p_2$ 。
+- 反设 $p_2 \ge 13$ ，则 $p_3 \ge 17 > 11$ ，故 $c_3 \le 5, c_4 \le 3, p_3 < 4 p_2$ 。对 $i = 2$ 用引理 7.4 得 $p_2^{c_2} < 3 p_1 p_3 p_4 < 9 p_1^2 p_2 p_3^2 < 9 p_2^3 (4 p_2)^2 = 144 p_2^5$ ，故 $p_2^{c_2 - 5} < 144 < 13^2 \le p_2^2$ ，推出 $c_2 \le 6$ 。代入 (1) 得
+  $$1 < 1 + \frac{1}{p_1} < \frac{6}{p_2} + \frac{5}{p_3} + \frac{3}{p_4} \le \frac{6}{13} + \frac{5}{17} + \frac{3}{19} = \frac{3836}{4199} < 1,$$
+  矛盾！因此必有 $p_2 \le 11$ 。
+
+**第三步：逐一排除 $p_2 \le 11$ 的全部三种情形。**
+
+- **情形 A（ $p_1 = 2$ ）**：$c_1 = 1$ ，由 (1) 需 $\frac{c_3}{p_3} + \frac{c_4}{p_4} > \frac{1}{2} + \frac{1}{p_2}$ 。
+  - 若 $p_3 \ge 11$ ：由 (3) 有 $p_3 < 16$ ，即 $p_3 \in \lbrace 11, 13 \rbrace$ 。当 $p_3 = 13$ 时 $\frac{5}{13} + \frac{3}{17} < \frac{1}{2} + \frac{1}{11}$ ，矛盾；当 $p_3 = 11$ 时 $p_2 \le 7$ ，$p_4 < 3 \cdot 2 \cdot 7 \cdot 11 = 462$ ，故 $11^{c_3} < 3 \cdot 2 \cdot 7 \cdot 462 = 19404 < 11^5$ 得 $c_3 \le 4$ ，而 $\frac{4}{11} + \frac{3}{13} < \frac{1}{2} + \frac{1}{7}$ ，矛盾。
+  - 故 $p_3 \le 7$ ，只剩 $(2, 3, 7)$ 、 $(2, 5, 7)$ 、 $(2, 3, 5)$ ：
+    - $(2, 3, 7)$ ：由 (2') 得 $p_4 \le 85$ ，因 $p_4 \ge 11$ 且 $11^2 > 85$ 故 $c_4 = 1$ ；再由 (2') 得 $7^{c_3} \le 7 \cdot 85 + 6 = 601 < 7^4$ 故 $c_3 \le 3$ ，但 $\frac{1}{2} + \frac{2}{3} + \frac{3}{7} + \frac{1}{11} < 2$ ，矛盾。
+    - $(2, 5, 7)$ ：由 (2') 得 $p_4 \le 151 < 11^3$ 故 $c_4 \le 2$ ；再由 (2') 得 $7^{c_3} \le 13 \cdot 151 + 20 = 1983 < 7^4$ 故 $c_3 \le 3$ ，但 $\frac{1}{2} + \frac{4}{5} + \frac{3}{7} + \frac{2}{11} < 2$ ，矛盾。
+    - $(2, 3, 5)$ ：由 (2') 得 $p_4 \le 59 < 7^3$ 故 $c_4 \le 2$ ，且 $5^{c_3} \le 7 p_4 + 12$ 。若 $p_4 \ge 11$ 则 $11^2 > 59 \Rightarrow c_4 = 1$ 且 $7 \cdot 59 + 12 = 425 < 5^4 \Rightarrow c_3 \le 3$ ，但 $\frac{1}{2} + \frac{2}{3} + \frac{3}{5} + \frac{1}{11} < 2$ ；若 $p_4 = 7$ 则 $7 \cdot 7 + 12 = 61 < 5^3 \Rightarrow c_3 \le 2$ ，但 $\frac{1}{2} + \frac{2}{3} + \frac{2}{5} + \frac{2}{7} < 2$ ，均矛盾。
+
+- **情形 B（ $p_1 \ge 3, p_2 = 11$ ）**：$p_3 \ge 13$ ，故 $c_3 \le 5$ 。对 $i = 2, 4$ 用 $L < 2 + 1 / p_1$ ：
+  - $(3, 11)$ ：由 (3) 得 $p_3 < \frac{8}{1/3 + 1/11} < 19$ ，故 $p_3 \in \lbrace 13, 17 \rbrace$ 。$p_3 = 17$ 时 $p_4 < 7 \cdot 11 \cdot 17 = 1309 < 19^3 \Rightarrow c_4 \le 2$ ，但 $\frac{5}{17} + \frac{2}{19} < \frac{1}{3} + \frac{1}{11}$ ；$p_3 = 13$ 时 $p_4 < 1001 < 17^3 \Rightarrow c_4 \le 2$ 且 $11^{c_2} < 7 \cdot 13 \cdot 1001 = 91091 < 11^5 \Rightarrow c_2 \le 4$ ，但 $\frac{2}{3} + \frac{4}{11} + \frac{5}{13} + \frac{2}{17} < 2$ 。
+  - $(5, 11)$ ：由 (3) 得 $p_3 < 29 \Rightarrow p_3 \le 23$ ；$p_4 < 11 \cdot 11 \cdot 23 = 2783 < 17^3 \Rightarrow c_4 \le 2$ ；$11^{c_2} < 11 \cdot 23 \cdot 2783 = 704099 < 11^6 \Rightarrow c_2 \le 5$ ，但 $\frac{4}{5} + \frac{5}{11} + \frac{5}{13} + \frac{2}{17} < 2$ 。
+  - $(7, 11)$ ：由 (3) 得 $p_3 < 37 \Rightarrow p_3 \le 31$ ；若 $p_3 \ge 17$ 则 $p_4 < 15 \cdot 11 \cdot 31 = 5115 < 19^3$ ，若 $p_3 = 13$ 则 $p_4 < 15 \cdot 11 \cdot 13 = 2145 < 17^3$ ，总有 $c_4 \le 2$ ；且 $11^{c_2} < 15 \cdot 31 \cdot 5115 = 2378475 < 11^7 \Rightarrow c_2 \le 6$ ，但 $\frac{6}{7} + \frac{6}{11} + \frac{5}{13} + \frac{2}{17} < 2$ 。
+
+- **情形 C（ $p_1 \ge 3, p_2 \le 7$ ）**：只剩 $(3, 7)$ 、 $(5, 7)$ 、 $(3, 5)$ 三对：
+  - $(3, 7)$ ：由 (3) 得 $p_3 < 17 \Rightarrow p_3 \in \lbrace 11, 13 \rbrace$ 。$p_3 = 13$ 时 $p_4 < 637 < 17^3 \Rightarrow c_4 \le 2$ ，$13^{c_3} < 7 \cdot 7 \cdot 637 = 31213 < 13^5 \Rightarrow c_3 \le 4$ ，但 $\frac{4}{13} + \frac{2}{17} < \frac{1}{3} + \frac{1}{7}$ 。$p_3 = 11$ 时 $p_4 < 539 < 13^3 \Rightarrow c_4 \le 2$ ，$11^{c_3} < 26411 < 11^5 \Rightarrow c_3 \le 4$ ；若 $p_4 \ge 29$ 则 $29^2 > 539 \Rightarrow c_4 = 1$ 而 $\frac{4}{11} + \frac{1}{29} < \frac{1}{3} + \frac{1}{7}$ ；若 $p_4 \le 23$ 则 $11^{c_3} < 7 \cdot 7 \cdot 23 = 1127 < 11^3 \Rightarrow c_3 \le 2$ 而 $\frac{2}{11} + \frac{2}{13} < \frac{1}{3} + \frac{1}{7}$ 。
+  - $(5, 7)$ ：由 (3) 得 $p_3 \le 23$ 。
+    - $p_3 \in \lbrace 17, 19, 23 \rbrace$ ：$p_4 < 11 \cdot 7 \cdot 23 = 1771 < 19^3 \Rightarrow c_4 \le 2$ ，$p_3^{c_3} < 11 \cdot 7 \cdot 1771 = 136367 < 17^5 \Rightarrow c_3 \le 4$ ，但 $\frac{4}{17} + \frac{2}{19} < \frac{1}{5} + \frac{1}{7}$ 。
+    - $p_3 = 13$ ：$p_4 < 1001 < 17^3 \Rightarrow c_4 \le 2$ ，$13^{c_3} < 77077 < 13^5 \Rightarrow c_3 \le 4$ 。若 $p_4 \ge 37$ 则 $c_4 = 1$ 而 $\frac{4}{13} + \frac{1}{37} < \frac{1}{5} + \frac{1}{7}$ ；若 $19 \le p_4 \le 31$ 则 $13^{c_3} < 77 \cdot 31 = 2387 < 13^4 \Rightarrow c_3 \le 3$ 而 $\frac{3}{13} + \frac{2}{19} < \frac{1}{5} + \frac{1}{7}$ ；若 $p_4 = 17$ 则 $13^{c_3} < 77 \cdot 17 = 1309 < 13^3 \Rightarrow c_3 \le 2$ 而 $\frac{2}{13} + \frac{2}{17} < \frac{1}{5} + \frac{1}{7}$ 。
+    - $p_3 = 11$ （三元组 $(5, 7, 11)$ ）：$p_4 < 847 < 13^3 \Rightarrow c_4 \le 2$ ，$11^{c_3} < 65219 < 11^5 \Rightarrow c_3 \le 4$ ；再用 (2') 收紧得 $p_4 \le 673$ 。若 $p_4 \ge 29$ 则 $29^2 > 673 \Rightarrow c_4 = 1$ ，对 $p_2 = 7$ 用 (2') 得 $7^{c_2} \le 64 \cdot 673 + 55 = 43127 < 7^6 \Rightarrow c_2 \le 5$ ，但 $\frac{4}{5} + \frac{5}{7} + \frac{4}{11} + \frac{1}{29} < 2$ ；若 $p_4 \le 23$ 则 $7^{c_2} \le 64 \cdot 23 + 55 = 1527 < 7^4 \Rightarrow c_2 \le 3$ ，但 $\frac{4}{5} + \frac{3}{7} + \frac{4}{11} + \frac{2}{13} < 2$ 。
+  - $(3, 5)$ ：由 (3) 得 $p_3 < 15 \Rightarrow p_3 \in \lbrace 7, 11, 13 \rbrace$ 。$p_3 = 13$ 时 $p_4 < 455 < 17^3 \Rightarrow c_4 \le 2$ 而 $\frac{5}{13} + \frac{2}{17} < \frac{1}{3} + \frac{1}{5}$ ；$p_3 = 11$ 时 $p_4 < 385 < 13^3 \Rightarrow c_4 \le 2$ 且 $11^{c_3} < 13475 < 11^4 \Rightarrow c_3 \le 3$ 而 $\frac{3}{11} + \frac{2}{13} < \frac{1}{3} + \frac{1}{5}$ 。只剩最后一组 **$(3, 5, 7)$**：
+    - 由 (2') 得 $p_4 \le 209 < 11^3$ ，故 $c_4 \le 2$ ，且 $p_4 \ge 17$ 时因 $17^2 = 289 > 209$ 必有 $c_4 = 1$ 。
+    - 若 $p_4 \in \lbrace 11, 13 \rbrace$ ：由 (2') 得 $7^{c_3} \le 22 \cdot 13 + 15 = 301 < 7^3 \Rightarrow c_3 \le 2$ ，但 $\frac{2}{3} + \frac{4}{5} + \frac{2}{7} + \frac{2}{11} < 2$ 。
+    - 若 $17 \le p_4 \le 209$ （ $c_4 = 1$ ）：由 (2') 得 $B_3 \le 22 p_4 + 15 \le 4613 < 2 \cdot 7^4 = 4802$ ，故 $c_3 \le 4$ 。若 $c_3 \le 3$ 则 $\frac{2}{3} + \frac{4}{5} + \frac{3}{7} + \frac{1}{17} < 2$ ，矛盾；故必有 $c_3 = 4$ 且 $7^4 = 2401 \mid B_3$ 。结合 $B_3 < 2 \cdot 2401$ 得精确等式 $B_3 = 2401$ 。因为 $\omega(n_j) \le 2$ 时 $B_3 \le 4 p_4 + 5 \le 841 < 2401$ ，故必有 $\operatorname{supp}(n_j) = \lbrace 3, 5, p_4 \rbrace$ 且 $e_4 = 1$ ，即
+      $$(5 e_3 + 3 e_5) p_4 + 15 = 2401 \implies (5 e_3 + 3 e_5) p_4 = 2386 = 2 \cdot 1193.$$
+      由于 $1193$ 是素数，而 $17 \le p_4 \le 209$ ，不可能有 $p_4 \mid 2386$ ，矛盾！
+
+所有情形穷尽，定理 7.7 得证。∎
+
+**计算证据**（`../scripts/four_prime_sets.py`）：素数 $\le 500$ 的全部 3,183,545 个 4 元集合无循环（轨道最长 5 步），与定理 7.7 完全一致。
+
+**下一步.** 桥 B 的前沿已推进到 $\lvert S \rvert = 5$ 以及无固定 $S$ 限制的 $\omega \le 3$ 类（后者尚不能用引理 7.4 直接封顶最大素数，需借助主路线 C 的凸势能银行或广义块下降）。
 
 ## 8. 阶段 2：从非平凡循环到约化循环（`ReducedCycle`）
 
@@ -234,7 +281,7 @@ $$\frac{c + 1}{2x} > \frac{1}{r}.$$
 - **(C0) 非退化**：每个 $n_i \ge 2$，没有 $n_i$ 是不动点，$L(n_i) > 0$。
 - **(C1) 赋值封顶与步降**：对所有 $i, p$，$v_p(n_i) \le \min(p, k) - 1$；$v_p(n_i) > 0 \Rightarrow v_p(n_{i+1}) = v_p(n_i) - 1$；$\gcd(n_0, \dots, n_{k-1}) = 1$。
 - **(C2) 根基-余部分解**：$n_{i+1} = u_i B_i$，$\gcd(B_i, n_i) = 1$，$B_i \ge 2$。
-- **(C3) 有限支撑与真子集**：$S$ 有限；$\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i) \subseteq S \setminus \operatorname{supp}(n_i)$；$\operatorname{supp}(n_i) \subsetneq S$；$\lvert S \rvert \ge 4$，且某个 $\omega(n_i) \ge 3$。
+- **(C3) 有限支撑与真子集**：$S$ 有限；$\operatorname{supp}(B_i) = \operatorname{supp}(n_{i+1}) \setminus \operatorname{supp}(n_i) \subseteq S \setminus \operatorname{supp}(n_i)$；$\operatorname{supp}(n_i) \subsetneq S$；$\lvert S \rvert \ge 5$（由定理 7.7），且某个 $\omega(n_i) \ge 3$（由定理 7.2）。
 - **(C4) 完全加性守恒**：对任意完全加性 $f : \mathbb{N}^+ \to \mathbb{R}$（即 $f(ab) = f(a) + f(b)$），$\sum_i f(B_i) = \sum_i f(R_i)$。特别地 $\prod_i L(n_i) = 1$，$\sum_i L(n_i) > k$，$\sum_i \Omega(B_i) = \sum_i \omega(n_i)$，$\sum_i v_p(B_i) = \#\{i : p \mid n_i\}$，并且 $\sum_{p \in S} \min(p-1, k-1)/p > 2$。
 
 *证明.*
@@ -247,7 +294,7 @@ $$\frac{c + 1}{2x} > \frac{1}{r}.$$
 
 **(C2).** 由 (C1)，$n_i$ 的每个指数满足 $1 \le e_p < p$，故 $p \nmid e_p$。引理 1.2 给出 $n_{i+1} = u_i B_i$ 与 $\gcd(B_i, R_i) = 1$，即 $\gcd(B_i, n_i) = 1$。若 $B_i = 1$，则只能是 $n_i$ 为素数（$\omega(n_i) \ge 2$ 时 $B_i$ 至少是两个正整数之和；$n_i = p^e$ 时 $B_i = e$，$e = 1$），于是 $n_{i+1} = 1$，与 (C0) 矛盾。所以 $B_i \ge 2$。
 
-**(C3).** $S$ 是有限个正整数的素因子之并，有限。由 $n_{i+1} = u_i B_i$ 且 $\gcd(B_i, R_i) = 1$，$\operatorname{supp}(B_i)$ 恰好是 $n_{i+1}$ 中不整除 $n_i$ 的素数，包含于 $S \setminus \operatorname{supp}(n_i)$。若 $\operatorname{supp}(n_i) = S$，则 $\operatorname{supp}(B_i) = \emptyset$，$B_i = 1$，与 (C2) 矛盾；所以 $\operatorname{supp}(n_i) \subsetneq S$。若 $\lvert S \rvert \le 3$，每个 $n_i$ 的支撑是 $S$ 的真子集，$\omega(n_i) \le 2$，与定理 7.2 矛盾；所以 $\lvert S \rvert \ge 4$，同理由定理 7.2 某个 $\omega(n_i) \ge 3$。
+**(C3).** $S$ 是有限个正整数的素因子之并，有限。由 $n_{i+1} = u_i B_i$ 且 $\gcd(B_i, R_i) = 1$，$\operatorname{supp}(B_i)$ 恰好是 $n_{i+1}$ 中不整除 $n_i$ 的素数，包含于 $S \setminus \operatorname{supp}(n_i)$。若 $\operatorname{supp}(n_i) = S$，则 $\operatorname{supp}(B_i) = \emptyset$，$B_i = 1$，与 (C2) 矛盾；所以 $\operatorname{supp}(n_i) \subsetneq S$。由定理 7.2 必有 $\lvert S \rvert \ge 4$ 且某个 $\omega(n_i) \ge 3$；再由定理 7.7 排除 $\lvert S \rvert = 4$，得 $\lvert S \rvert \ge 5$。
 
 **(C4).** $f$ 完全加性，所以 $f(n_{i+1}) - f(n_i) = f(u_i B_i) - f(u_i R_i) = f(B_i) - f(R_i)$。对 $i = 0, \dots, k-1$ 求和，左边因为 $n_k = n_0$ 而望远镜相消为 $0$。取 $f = \log$：$\sum_i \log(B_i / R_i) = 0$，而 $B_i / R_i = L(n_i)$，故 $\prod_i L(n_i) = 1$。由 (C0)，$L(n_i) = 1$ 意味着 $n_{i+1} = n_i$，不可能，所以 $L(n_i)$ 都是正数且不全为 $1$，严格 AM-GM 给出 $\sum_i L(n_i) > k$。取 $f = \Omega$：$\Omega(R_i) = \omega(n_i)$。取 $f = v_p$：$v_p(R_i) = [p \mid n_i]$。最后一条是定理 4.3(3)。∎
 
