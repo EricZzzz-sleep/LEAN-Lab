@@ -1,31 +1,35 @@
-# Proof Roadmap: Sums of `1 / (p - 1)` Over Consecutive Primes Are Distinct (OEIS A006093)
+# 证明路线图：连续素数 `1 / (p - 1)` 之和两两互异（OEIS A006093）
 
-**Status:** Placeholder (not started yet)
+**状态**：占位符（尚未开工）
 
-**Target theorem** ([`PrimeReciprocalSums.lean`](PrimeReciprocalSums.lean)):
+**目标定理**（[`PrimeReciprocalSums.lean`](PrimeReciprocalSums.lean)）：
 
 ```lean
 theorem recipSum_eq_iff {i j s t : ℕ} (hij : i ≤ j) (hst : s ≤ t)
     (h : recipSum i j = recipSum s t) : i = s ∧ j = t
 ```
 
-**Conjecture** (Zhi-Wei Sun): All sums $\sum_{k=s}^{t} \frac{1}{p_k - 1}$ ($s \le t$) over runs
-of consecutive primes are pairwise distinct.
+**猜想**（孙智伟 / Zhi-Wei Sun）：对所有满足 $s \le t$ 的下标区间，连续素数和
+
+$$
+\sum_{k = s}^{t} \frac{1}{p_k - 1}
+$$
+
+两两互异。
 
 ---
 
-## Planned Sections (TBD)
+## 计划章节（待补充）
 
-* **Core obstructions & literature:** *To be drafted when work on A006093 begins.*
-* **Attack tracks:** *To be drafted.*
-* **Lean 4 milestones:** *To be drafted.*
+* **核心障碍与文献综述**：*开工后补充。*
+* **攻关路线**：*开工后补充。*
+* **Lean 4 阶段目标**：*开工后补充。*
 
 ---
 
-## Progress Log
+## 进度批注（Progress Log）
 
-> Every update to this problem should update the relevant milestone status above and append a dated
-> annotation below.
+> 每次对该问题的更新都应同步刷新阶段状态，并在下方追加带日期的批注。
 
-* **2026-12-17:** Created placeholder roadmap alongside the stated conjecture (`recipSum_eq_iff`)
-  in [`PrimeReciprocalSums.lean`](PrimeReciprocalSums.lean).
+* **2026-12-17**：建立占位路线图，对应 [`PrimeReciprocalSums.lean`](PrimeReciprocalSums.lean) 中已陈述的主猜想 `recipSum_eq_iff`。
+* **2026-12-18**：统一转为中文并校验公式格式。

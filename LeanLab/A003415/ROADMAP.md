@@ -1,82 +1,87 @@
-# Proof Roadmap: No Nontrivial Cycles of the Arithmetic Derivative (OEIS A003415)
+# 证明路线图：算术导数无非平凡循环（OEIS A003415）
 
-**Target theorem** ([`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)):
+**目标定理**（[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)）：
 
 ```lean
 theorem no_nontrivial_cycles (n k : ℕ) (hk : 0 < k) (h : arithDeriv^[k] n = n) :
     arithDeriv n = n
 ```
 
-This is **Conjecture 3** of Ufnarovski and Åhlander (2003): the map $n \mapsto n'$ on $\mathbb{N}$ has no periodic orbits of period $\ge 2$; its only periodic points are the fixed points $0$ and $p^p$ ($p$ prime).
+这就是 Ufnarovski 与 Åhlander（2003）的 **Conjecture 3**：自然数上的算术导数映射 $n \mapsto n'$ 没有周期 $\ge 2$ 的循环轨道；其全部周期点恰好是不动点 $0$ 与 $p^p$（ $p$ 为素数）。
 
-> **Honesty note.** Ufnarovski–Åhlander Conjecture 3—and even its $k = 2$ specialization, Conjecture 4—is a genuine open problem in number theory. A complete proof is not yet known. This document maps out a **divergent, multi-track proof roadmap**:
-> 1. **Layer 0** establishes the proved structural foundation and immediate elementary strengthenings (ready for Lean 4 formalization today).
-> 2. **Tracks 1–6** lay out six distinct, mathematically grounded research avenues toward a full proof, with explicit intermediate theorems, exact bottlenecks, and realistic feasibility assessments.
-> 3. **Lean 4 Architecture** organizes the repo so every proved theorem compiles with zero `sorry` while open bridges remain isolated as clean hypotheses.
+配套的中文纸面证明、计算记录与文献笔记见 [`notes/`](notes/README.md)（[`proofs.md`](notes/proofs.md)、[`computations.md`](notes/computations.md)、[`literature.md`](notes/literature.md)），计算脚本见 [`scripts/`](scripts/)。
 
----
-
-## 0. Core Diagnosis: Why Is Conjecture 3 Hard?
-
-Write the **logarithmic arithmetic derivative** as the completely additive rational function
-$$L(n) = \frac{n'}{n} = \sum_{p \mid n} \frac{v_p(n)}{p} \qquad (n \ge 1).$$
-
-Also write $n = \operatorname{rad}(n) \cdot u$, where $\operatorname{rad}(n) = \prod_{p \mid n} p$ and $u = \prod_{p \mid n} p^{v_p(n) - 1}$ is the powerful excess. Then:
-$$n' = u \cdot B(n), \qquad B(n) := \operatorname{rad}(n) \cdot L(n) = \sum_{p \mid n} v_p(n) \frac{\operatorname{rad}(n)}{p} \in \mathbb{N}.$$
-
-Whenever $0 < v_p(n) < p$ for every $p \mid n$, looking modulo each $p \mid n$ gives $B(n) \equiv v_p(n)\,\frac{\operatorname{rad}(n)}{p} \not\equiv 0 \pmod p$, so **$\gcd(B(n), n) = 1$**. Thus every step in a nontrivial cycle strips one power of every prime dividing $n$ and injects a completely coprime factor $B(n)$.
-
-This reveals the **two fundamental walls** blocking a complete proof:
-
-1. **Additive–multiplicative mixing (prime creation).** Passing from $n$ to $n'$ takes the *numerator* $B(n)$ of a sum of fractions and feeds its *prime factorization* into the next iteration. Globally tracking the prime divisors of $B(n)$ over $k$ steps runs into the same additive–multiplicative barrier behind the Agoh–Giuga conjecture, odd perfect numbers, and Collatz-type dynamics.
-2. **The $k = 2$ vs. $k \ge 3$ bifurcation.**
-   - For **$k = 2$**, prime powers are completely forbidden ($n, m$ are squarefree and coprime), reducing the problem to the pure prime-reciprocal Egyptian fraction equation $\bigl(\sum_{p \in P} \frac{1}{p}\bigr)\bigl(\sum_{q \in Q} \frac{1}{q}\bigr) = 1$. Because $\sum_{p \le x} \frac{1}{p} \sim \ln\ln x \to \infty$, pure size/convexity inequalities push counterexamples astronomically high ($> 10^{56}$ in 4 lines) without ever closing the gap at infinity.
-   - For **$k \ge 3$**, prime powers $p^e$ ($2 \le e \le \min(p-1, k-1)$) become admissible, allowing $L(n_i) > 1$ for much smaller numbers—at the price of requiring high-order $p$-adic vanishing $p^e \mid B(n_{i-1})$ with $p \nmid n_{i-1}$.
+> **诚实说明**：Ufnarovski–Åhlander Conjecture 3——乃至其 $k = 2$ 特例 Conjecture 4——至今仍是开放问题，目前尚无已知的完整证明。本文档整理了一套**发散式、多路线的证明路线图**：
+> 1. **第 0 层（Layer 0）** 汇总已经严格证明的结构定理与初等下界（可直接用于 Lean 4 形式化）。
+> 2. **第 2 节** 给出从 `no_nontrivial_cycles` 反推再转为正向的**五阶段证明蓝图**与四座最小充分“闭环桥”。
+> 3. **第 3 节** 展开六条相对独立的攻关路线，明确每条路线的可行性、阶段目标与失败模式。
+> 4. **第 4 节** 规划 Lean 4 模块拆分与迭代顺序，保证每个已证定理零 `sorry` 编译通过。
 
 ---
 
-## 1. Layer 0: Proved Structural Foundation (Immediate Lean 4 Milestones)
+## 0. 核心障碍诊断：为什么 Conjecture 3 至今开放？
 
-Everything in Layer 0 has a complete elementary proof and directly underpins all six tracks below.
+记**对数算术导数**为完全加性的有理函数
 
-| ID | Result | Mathematical Statement | Lean Status |
+$$
+L(n) = \frac{n'}{n} = \sum_{p \mid n} \frac{v_p(n)}{p} \qquad (n \ge 1).
+$$
+
+同时把 $n$ 写作根基与余部之积 $n = \operatorname{rad}(n) \cdot u$ ，其中 $\operatorname{rad}(n) = \prod_{p \mid n} p$ ，余部 $u = \prod_{p \mid n} p^{v_p(n) - 1}$ 。于是
+
+$$
+n' = u \cdot B(n), \qquad B(n) := \operatorname{rad}(n) \cdot L(n) = \sum_{p \mid n} v_p(n) \frac{\operatorname{rad}(n)}{p} \in \mathbb{N}.
+$$
+
+只要对每个 $p \mid n$ 均有 $0 < v_p(n) < p$ ，逐素数模 $p$ 便有 $B(n) \equiv v_p(n) \thinspace \frac{\operatorname{rad}(n)}{p} \not\equiv 0 \pmod{p}$ ，因此 $\gcd(B(n), n) = 1$ 。也就是说，非平凡循环里的每一步都会把 $n$ 中每个素因子的幂次严格降 $1$ ，并注入一个与 $n$ 完全互素的新因子 $B(n)$ 。
+
+由此可见，挡在完整证明面前的**两道本质障碍**是：
+
+1. **加性与乘性的强混合（素因子再生）**：从 $n$ 到 $n'$ 需要取出分数和的分子 $B(n)$ ，再把 $B(n)$ 的素因子分解喂入下一步。跨越 $k$ 步全局追踪 $B(n)$ 的素因子，与 Agoh–Giuga 猜想、奇完全数及 Collatz 类动力系统面临同类加性-乘性壁垒。
+2. **$k = 2$ 与 $k \ge 3$ 的本质分水岭**：
+   - 当 $k = 2$ 时，所有高次素数幂都被彻底禁止（ $n, m$ 均无平方因子且互素），问题精确等价于素数倒数埃及分数方程 $\left(\sum_{p \in P} \frac{1}{p}\right)\left(\sum_{q \in Q} \frac{1}{q}\right) = 1$ 。由于 $\sum_{p \le x} \frac{1}{p} \sim \ln\ln x \to \infty$ ，仅靠规模和凸性不等式可以把反例推到极大（4 行即可推到 $10^{56}$ 以上），却永远无法在无穷远处闭合。
+   - 当 $k \ge 3$ 时，高次素数幂 $p^e$ （ $2 \le e \le \min(p - 1, k - 1)$ ）重新被允许，使得很小的数也能达到 $L(n_i) > 1$ ；其代价是必须在前一步满足高阶 $p$-adic 整除条件 $p^e \mid B(n_{i-1})$ （同时 $p \nmid n_{i-1}$ ）。
+
+---
+
+## 1. 第 0 层（Layer 0）：已证明的结构基础
+
+以下结论均有完整初等证明（纸面细节见 [`notes/proofs.md`](notes/proofs.md)），构成后面所有攻关路线的公共底座。
+
+| 编号 | 结论 | 数学陈述 | 当前状态 |
 | --- | --- | --- | --- |
-| **L0.1** | Basic calculus | `0' = 0`, `1' = 0`, `p' = 1`, `(mn)' = m'n + mn'`, `(p^k)' = k p^(k-1)`, `(p^p)' = p^p` | ✅ Proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) |
-| **L0.2** | Fixed points (U–Å Thm 6) | $n' = n \iff n = 0 \lor \exists p \text{ prime},\, n = p^p$ | ✅ Proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) |
-| **L0.3** | $p^p$-divergence (U–Å Thm 4) | $p^p \mid n \land n > p^p \implies n^{(k)} \ge n + k \to \infty$. Hence any cycle of period $\ge 2$ satisfies $v_p(n_i) < p$ for all $p, i$. | Planned |
-| **L0.4** | Valuation descent (U–Å Thm 5) | $0 < v_p(n) < p \implies v_p(n') = v_p(n) - 1$. Corollary: in a $k$-cycle, $v_p(n_i) \le \min(p - 1, k - 1)$ and $\gcd(n_0, \dots, n_{k-1}) = 1$. | Planned |
-| **L0.5** | Radical–excess coprimality | If $\forall p \mid n,\; v_p(n) < p$, then $n' = u \cdot B(n)$ with $\gcd(B(n), n) = 1$. | Planned |
-| **L0.6** | Full-Support Exclusion Lemma | For any finite prime set $S$ with $|S| \ge 2$, if $\operatorname{supp}(n) = S$ and $\forall p \in S,\; v_p(n) < p$, then $B(n) \ge |S| \ge 2$ and $\gcd(B(n), \prod_{p\in S} p) = 1$, so $n'$ has a prime factor outside $S$. | Planned |
-| **L0.7** | Multiplicative balance & AM-GM | Along any nontrivial $k$-cycle, $\prod_{i=0}^{k-1} L(n_i) = 1$ with not all $L(n_i) = 1$, hence $\sum_{i=0}^{k-1} L(n_i) > k$. | Planned |
-| **L0.8** | 2-cycle $\iff$ Conjecture 4 | $(n, m)$ is a nontrivial 2-cycle $\iff$ $n, m$ are squarefree, $\gcd(n, m) = 1$, and $\bigl(\sum_{p\mid n}\frac{1}{p}\bigr)\bigl(\sum_{q\mid m}\frac{1}{q}\bigr) = 1$. (Converse holds because $\gcd(n, n') = \gcd(m, m') = 1$ forces $n \mid m'$ and $m \mid n'$.) | Planned |
-| **L0.9** | Elementary 2-cycle lower bound | Any 2-cycle $(n, m)$ satisfies $\omega(nm) \ge 59$, $nm \ge 277\# \approx 8.7715 \times 10^{112}$, $\max(n, m) > 2.96 \times 10^{56}$, and $\min(n, m) > 2.1601 \times 10^{56}$. (Verified in exact rational arithmetic in PR #5 `two_cycle_bounds.py`.) | Proved on paper; Lean planned |
-| **L0.10** | Squarefree $k$-cycle lower bound | Any squarefree $k$-cycle ($k \ge 2$) satisfies $\sum_{p \mid \prod n_i} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (since adjacent elements are coprime, each prime divides at most $\lfloor k/2 \rfloor$ terms). Hence $\omega(\prod n_i) \ge 59$ for all $k \ge 2$, and for $k = 3$: $\sum \frac{1}{p} > 3$, forcing $\ge 361{,}139$ distinct primes (up to $5{,}195{,}977$) and $\max n_i > 10^{750{,}000}$. | Proved on paper; Lean planned |
-| **L0.11** | Complete-additivity balance | For **every** completely additive $f : \mathbb{N}_{>0} \to \mathbb{R}$, any nontrivial $k$-cycle satisfies $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ (since $f(n_{i+1}) - f(n_i) = f(B(n_i)) - f(\operatorname{rad}(n_i))$ telescopes to $0$). Special cases: $f = \log$ gives $\prod L(n_i) = 1$; $f = \Omega$ gives $\sum \Omega(B(n_i)) = \sum \omega(n_i)$; $f = L$ gives $\sum L(B(n_i)) = \sum L(\operatorname{rad}(n_i))$; $f = v_p$ gives $\sum v_p(B(n_i)) = \#\{i : p \mid n_i\}$. | Proved on paper; Lean planned |
-| **L0.12** | Strengthened $k$-cycle AM-GM (PR #5 Thm 4.3(3)) | With $E_p = \min(p - 1, k - 1)$, every nontrivial $k$-cycle satisfies $\sum_{p \in S} \frac{E_p}{p} > 2$ (since each run of length $\ell_j = e_j + 1$ has sum $\ell_j e_j / 2 \le \ell_j E_p / 2$). For $k = 3$: $\frac{1}{2}[2 \in S] + \sum_{p \in S, p \ge 3} \frac{2}{p} > 2$, forcing $\ge 4$ odd primes in $S$. | Proved on paper; Lean planned |
-| **L0.13** | No $\omega \le 2$ cycles & $|S| \le 3$ exclusion (PR #5 Thm 7.2 & Cor 7.3) | **No nontrivial cycle has $\omega(n_i) \le 2$ for every $i$.** Proved via *disjoint predecessor-pairing*: every up-step $n_i = x^\alpha y$ ($L(n_i) > 1$) forces $L(n_{i-1}) < 1$ and $L(n_{i-1}) L(n_i) < 1$ (in fact $< 0.9$), contradicting $\prod L(n_i) = 1$. **Corollary:** for any three primes $S = \{p, q, r\}$, $D_S$ has no nontrivial cycles, so every nontrivial cycle has **$|S| \ge 4$** and **$\max_i \omega(n_i) \ge 3$**. | ✅ Proved on paper (PR #5); Lean planned |
+| **L0.1** | 基础微积分法则 | `0' = 0`、`1' = 0`、`p' = 1`、`(mn)' = m'n + mn'`、`(p^k)' = k p^(k-1)`、`(p^p)' = p^p` | ✅ Lean 已证（[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)） |
+| **L0.2** | 不动点刻画（U–Å 定理 6） | $n' = n \iff n = 0 \lor \exists p \text{ prime}, \thinspace n = p^p$ | ✅ Lean 已证（[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)） |
+| **L0.3** | $p^p$ 倍数发散（U–Å 定理 4） | $p^p \mid n \land n > p^p \implies n^{(k)} \ge n + k \to \infty$ 。故任意非平凡循环中必有 $v_p(n_i) < p$ （对所有 $p, i$ ） | 纸面已证；Lean 待形式化 |
+| **L0.4** | 赋值下降（U–Å 定理 5） | $0 < v_p(n) < p \implies v_p(n') = v_p(n) - 1$ 。推论： $k$-循环中 $v_p(n_i) \le \min(p - 1, k - 1)$ ，且 $\gcd(n_0, \dots, n_{k-1}) = 1$ | 纸面已证；Lean 待形式化 |
+| **L0.5** | 根基-余部互素分解 | 若 $\forall p \mid n, \quad v_p(n) < p$ ，则 $n' = u \cdot B(n)$ 且 $\gcd(B(n), n) = 1$ | 纸面已证；Lean 待形式化 |
+| **L0.6** | 满支撑排除引理 | 对任意有限素数集 $S$ （ $\lvert S \rvert \ge 2$ ），若 $\operatorname{supp}(n) = S$ 且 $\forall p \in S, \quad v_p(n) < p$ ，则 $B(n) \ge \lvert S \rvert \ge 2$ 且与 $\prod_{p \in S} p$ 互素，故 $n'$ 必含 $S$ 外素因子 | 纸面已证；Lean 待形式化 |
+| **L0.7** | 乘积守恒与 AM-GM | 沿任意非平凡 $k$-循环，有 $\prod_{i=0}^{k-1} L(n_i) = 1$ 且不全为 $1$ ，从而 $\sum_{i=0}^{k-1} L(n_i) > k$ | 纸面已证；Lean 待形式化 |
+| **L0.8** | 2-循环 $\iff$ Conjecture 4 | $(n, m)$ 是非平凡 2-循环 $\iff$ $n, m$ 无平方因子、 $\gcd(n, m) = 1$ 且 $\left(\sum_{p \mid n} \frac{1}{p}\right)\left(\sum_{q \mid m} \frac{1}{q}\right) = 1$ | 纸面已证；Lean 待形式化 |
+| **L0.9** | 2-循环初等规模下界 | 任意 2-循环 $(n, m)$ 满足 $\omega(nm) \ge 59$ ， $nm \ge \prod_{p \le 277} p \approx 8.7715 \times 10^{112}$ ， $\max(n, m) > 2.96 \times 10^{56}$ ， $\min(n, m) > 2.1601 \times 10^{56}$ （[`scripts/two_cycle_bounds.py`](scripts/two_cycle_bounds.py) 精确有理数验算） | 纸面已证；Lean 待形式化 |
+| **L0.10** | 无平方因子 $k$-循环下界 | 任意无平方因子 $k$-循环（ $k \ge 2$ ）满足 $\sum_{p \mid \prod n_i} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ （相邻元素互素，每个素数至多整除 $\lfloor k / 2 \rfloor$ 项）。故 $\lvert S \rvert \ge 59$ ；特别地 $k = 3$ 时 $\sum \frac{1}{p} > 3$ ，需至少 $361{,}139$ 个素数（至 $5{,}195{,}977$ ）， $\max n_i > 10^{750{,}000}$ | 纸面已证；Lean 待形式化 |
+| **L0.11** | 完全加性守恒 | 对任意完全加性函数 $f : \mathbb{N}^+ \to \mathbb{R}$ ，沿任意非平凡 $k$-循环有 $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ 。特例： $f = \log$ 得 $\prod L(n_i) = 1$ ； $f = \Omega$ 得 $\sum \Omega(B(n_i)) = \sum \omega(n_i)$ ； $f = L$ 得 $\sum L(B(n_i)) = \sum L(\operatorname{rad}(n_i))$ ； $f = v_p$ 得 $\sum v_p(B(n_i)) = \lvert \lbrace i : p \mid n_i \rbrace \rvert$ | 纸面已证；Lean 待形式化 |
+| **L0.12** | 加强版 $k$-循环 AM-GM（[`proofs.md`](notes/proofs.md) 定理 4.3(3)） | 记 $E_p = \min(p - 1, k - 1)$ ，则 $\sum_{p \in S} \frac{E_p}{p} > 2$ （因长为 $\ell_j = e_j + 1$ 的下降段之和为 $\ell_j e_j / 2 \le \ell_j E_p / 2$ ）。 $k = 3$ 时得 $\frac{1}{2} I_{2 \in S} + \sum_{p \in S, \thinspace p \ge 3} \frac{2}{p} > 2$ （其中 $I_{2 \in S} \in \lbrace 0, 1 \rbrace$ 为指示函数），推出 $S$ 至少含 4 个奇素数 | 纸面已证；Lean 待形式化 |
+| **L0.13** | 无 $\omega \le 2$ 循环与三素数子导数排除（[`proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3） | **不存在所有元素均满足 $\omega(n_i) \le 2$ 的非平凡循环。** 证明通过“不交前驱配对”：每个上升步 $n_i = x^\alpha y$ （ $L(n_i) > 1$ ）均迫使 $L(n_{i-1}) < 1$ 且 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ，与 $\prod L(n_i) = 1$ 矛盾。**推论**：对任意三个素数 $S = \lbrace p, q, r \rbrace$ ， $D_S$ 无非平凡循环，故任意非平凡循环必有 $\lvert S \rvert \ge 4$ 且 $\max_i \omega(n_i) \ge 3$ | ✅ 纸面已证；Lean 待形式化 |
 
-*Proof sketch of L0.9:* By L0.7 and L0.8, $\sum_{p \mid nm} \frac{1}{p} = L(n) + L(m) > 2$. Since $\sum_{i=1}^{58} \frac{1}{p_i} \approx 1.99874 < 2 < 2.00235 \approx \sum_{i=1}^{59} \frac{1}{p_i}$ ($p_{59} = 277$), we get $\omega(nm) \ge 59$ and $nm \ge 277\# \approx 8.771 \times 10^{112}$, so $\max(n, m) > \sqrt{277\#} \approx 2.962 \times 10^{56}$. For $n = \min(n, m)$, if $n < 149\# \approx 1.492 \times 10^{57}$, then $\omega(n) \le 34$, so $L(n) \le \sum_{i=1}^{34} \frac{1}{p_i} < 1.88$, giving $1.88\,n^2 > nm \ge 277\# \implies n > \sqrt{277\#/1.88} \approx 2.160 \times 10^{56}$.
+**L0.9 证明要点**：记素数阶乘 $P_r = \prod_{i=1}^{r} p_i$ 。由 L0.7 与 L0.8 得 $\sum_{p \mid nm} \frac{1}{p} = L(n) + L(m) > 2$ 。前 58 个素数（至 271）倒数和为 $1.99874\dots < 2$ ，前 59 个（至 277）为 $2.00235\dots > 2$ ，故 $\omega(nm) \ge 59$ 且 $nm \ge P_{59} \approx 8.7715 \times 10^{112}$ ，从而 $\max(n, m) > \sqrt{P_{59}} \approx 2.962 \times 10^{56}$ 。对较小元 $n = \min(n, m)$ ，若 $n < P_{35} \approx 1.492 \times 10^{57}$ （第 35 个素数为 149），则 $\omega(n) \le 34$ ， $L(n) \le \sum_{i=1}^{34} \frac{1}{p_i} < 1.8798$ ，故 $1.8798 \thinspace n^2 > nm \ge P_{59}$ ，推出 $n > \sqrt{P_{59} / 1.8798} \approx 2.1601 \times 10^{56}$ 。
 
 ---
 
-## 2. Forward Proof Blueprint (Derived Backwards from `no_nontrivial_cycles`)
+## 2. 正向证明蓝图（从 `no_nontrivial_cycles` 反推整理）
 
-Working backwards from the target theorem `no_nontrivial_cycles`, we first strip off everything
-provable unconditionally (Layer 0) to isolate the exact **reduced cycle invariants (C1)–(C4)**,
-and then identify **four minimal sufficient "Closing Bridges" (A, B, C, D)**—each of which, if
-assumed, deductively implies `no_nontrivial_cycles` with zero logical gaps. Reversing that
-backward derivation yields the forward proof blueprint below.
+从目标定理 `no_nontrivial_cycles` 出发做反推：先把全部无条件可证的结构剥离为**约化循环不变量（C1）–（C4）**，再找出四组互不相同的**最小充分“闭环桥”（Bridge A / B / C / D）**——只要假设其中任意一组，即可零逻辑漏洞地推出 `no_nontrivial_cycles`。将该反推过程反转，即得下面的五阶段正向证明蓝图：
 
 ```mermaid
 flowchart LR
-    S1["Stage 1: Core Calculus & Fixed Points (L0.1-L0.2, Done)"]
-    S2["Stage 2: Master Cycle Reduction (L0.3-L0.7, L0.11-L0.13 -> C1-C4)"]
-    S3["Stage 3: Partial Eliminations (omega<=2 & |S|<=3, 2-cycle>10^56, 47-smooth, min>10^9)"]
-    BA["Bridge A: Cycle-Length Split (A1 + A2 + A3)"]
-    BB["Bridge B: Support / Omega Induction (B1 Done + B2)"]
-    BC["Bridge C: Block Pairing / Separating Potential (C1)"]
-    BD["Bridge D: Lower/Upper Sandwich (D1 + D2)"]
-    END["Stage 5: theorem no_nontrivial_cycles"]
+    S1["阶段 1: 基础微积分与不动点 (L0.1-L0.2, Lean 已证)"]
+    S2["阶段 2: 主归约引擎 ReducedCycle (L0.3-L0.7, L0.11-L0.13 -> C1-C4)"]
+    S3["阶段 3: 无条件部分排除 (omega<=2 与 |S|<=3, 2-循环>10^56, 47-光滑, 最小元>10^9)"]
+    BA["闭环桥 A: 按周期拆解 (A1 + A2 + A3)"]
+    BB["闭环桥 B: 按支撑或 omega 归纳 (B1 已证 + B2)"]
+    BC["闭环桥 C: 局部块配对或分离势函数 (C1)"]
+    BD["闭环桥 D: 上下界夹逼 (D1 + D2)"]
+    END["阶段 5: theorem no_nontrivial_cycles"]
 
     S1 --> S2
     S2 --> S3
@@ -84,277 +89,238 @@ flowchart LR
     S2 --> BB --> END
     S2 --> BC --> END
     S2 --> BD --> END
-    S3 -.->|"feeds base cases & lower bounds"| BA
-    S3 -.->|"B1 (|S|<=3, omega<=2) proved"| BB
-    S3 -.->|"up-step pairing realized for omega<=2"| BC
-    S3 -.->|"D1 (k=2, sqfree, 47-smooth, 10^9)"| BD
+    S3 -.->|"提供基础情形与规模下界"| BA
+    S3 -.->|"B1 (omega<=2, |S|<=3) 已证"| BB
+    S3 -.->|"omega<=2 已实现 2 步前驱配对"| BC
+    S3 -.->|"D1 (k=2, 无平方因子, 47-光滑, 10^9)"| BD
 ```
 
-### Stage 1 — Core Calculus & Fixed Points (✅ Proved)
-Establish `arithDeriv_zero`, `arithDeriv_one`, `arithDeriv_prime`, `arithDeriv_mul`,
-`arithDeriv_prime_pow`, `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff`
-(all proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean)).
+### 阶段 1 — 基础微积分与不动点（✅ Lean 已证）
+在 [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 中已完整证明 `arithDeriv_zero`、`arithDeriv_one`、`arithDeriv_prime`、`arithDeriv_mul`、`arithDeriv_prime_pow`、`arithDeriv_prime_pow_self` 与 `arithDeriv_eq_self_iff`。
 
-### Stage 2 — Master Cycle Reduction (`ReducedCycle`)
-Prove unconditionally from Stage 1 (using L0.3–L0.7 and L0.11) that if `no_nontrivial_cycles`
-fails, then there exists a **reduced cycle** $(n_0, \dots, n_{k-1})$ ($k \ge 2$) with finite prime
-support $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ satisfying all four invariants:
+### 阶段 2 — 主归约引擎（`ReducedCycle`）
+仅由阶段 1 与 Layer 0（L0.3–L0.7、L0.11–L0.13）无条件证明：若 `no_nontrivial_cycles` 不成立，则必存在一条**约化循环** $(n_0, \dots, n_{k-1})$ （ $k \ge 2$ ），其有限素数支撑集 $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ 满足全部四条不变量：
 
-* **(C1) Valuation cap & deterministic descent:** For all $i, p$, $0 \le v_p(n_i) \le \min(p - 1, k - 1)$,
-  $v_p(n_i) > 0 \implies v_p(n_{i+1}) = v_p(n_i) - 1$, and $\gcd(n_0, \dots, n_{k-1}) = 1$.
-* **(C2) Radical–excess coprime factorization:** Writing $n_i = u_i \operatorname{rad}(n_i)$,
-  $n_{i+1} = u_i B_i$ with $B_i = \operatorname{rad}(n_i) L(n_i) \in \mathbb{N}$ and
-  $\gcd(B_i, n_i) = 1$.
-* **(C3) Finite-support closure & strict support:** $|S| \ge 4$ and $\max_i \omega(n_i) \ge 3$
-  (by L0.13), $\operatorname{supp}(n_i) \subsetneq S$ for every $i$, and
-  $\operatorname{supp}(B_i) \subseteq S \setminus \operatorname{supp}(n_i)$
-  (each step is an $S$-unit transition inside $\mathcal{B}_S$; computationally $\max S \ge 53$ and
-  $\min_i n_i > 10^9$).
-* **(C4) Complete-additivity balance & weighted AM-GM:** For every completely additive
-  $f : \mathbb{N}_{>0} \to \mathbb{R}$,
-  $\sum_{i=0}^{k-1} f(B_i) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$
-  (giving $\prod L(n_i) = 1$, $\sum L(n_i) > k$, $\sum \Omega(B_i) = \sum \omega(n_i)$, and
-  $\sum v_p(B_i) = \#\{i : p \mid n_i\}$), and $\sum_{p \in S} \frac{\min(p-1, k-1)}{p} > 2$ (L0.12).
+* **(C1) 赋值封顶与确定性步降**：对所有 $i, p$ ，有 $0 \le v_p(n_i) \le \min(p - 1, k - 1)$ ，当 $v_p(n_i) > 0$ 时 $v_p(n_{i+1}) = v_p(n_i) - 1$ ，且 $\gcd(n_0, \dots, n_{k-1}) = 1$ 。
+* **(C2) 根基-余部互素分解**：记 $n_i = u_i \operatorname{rad}(n_i)$ ，则 $n_{i+1} = u_i B_i$ ，其中 $B_i = \operatorname{rad}(n_i) L(n_i) \in \mathbb{N}$ 且 $\gcd(B_i, n_i) = 1$ 。
+* **(C3) 有限支撑闭环与真子集限制**：由 L0.13 必有 $\lvert S \rvert \ge 4$ 且 $\max_i \omega(n_i) \ge 3$ ；对每个 $i$ 均有 $\operatorname{supp}(n_i) \subsetneq S$ 且 $\operatorname{supp}(B_i) \subseteq S \setminus \operatorname{supp}(n_i)$ （每一步均为有限盒 $\mathcal{B}_S$ 内的 $S$-unit 转移；计算结果进一步表明 $\max S \ge 53$ 且 $\min_i n_i > 10^9$ ）。
+* **(C4) 完全加性守恒与加权 AM-GM**：对任意完全加性函数 $f : \mathbb{N}^+ \to \mathbb{R}$ ，有 $\sum_{i=0}^{k-1} f(B_i) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ （从而 $\prod L(n_i) = 1$ 、 $\sum L(n_i) > k$ 、 $\sum \Omega(B_i) = \sum \omega(n_i)$ 、 $\sum v_p(B_i) = \lvert \lbrace i : p \mid n_i \rbrace \rvert$ ），并且 $\sum_{p \in S} \frac{\min(p - 1, k - 1)}{p} > 2$ （L0.12）。
 
-### Stage 3 — Unconditional Partial Eliminations (Proved on Paper / Computationally Verified)
-From Stage 2 alone, deduce:
-1. **Bounded-$\omega$ & small-support base (`B1`):** No `ReducedCycle` has $\omega(n_i) \le 2$ for
-   all $i$, and hence no `ReducedCycle` has $|S| \le 3$ (L0.13, proved via predecessor-pairing in
-   PR #5 `notes/proofs.md` §7).
-2. **2-cycle characterization & lower bound:** $k = 2 \iff$ disjoint-prime Conjecture 4 (L0.8),
-   forcing $|S| \ge 59$ and $\min(n, m) > 2.1601 \times 10^{56}$ (L0.9). For semiprime $m = 2 q_2$,
-   $n > 10^{4586}$ ($\ge 1300$ odd primes up to $10{,}663$).
-3. **Squarefree $k$-cycle lower bound:** Any squarefree `ReducedCycle` satisfies
-   $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (L0.10), forcing $|S| \ge 59$
-   for all $k \ge 2$ and $|S| \ge 361{,}139$ for $k = 3$.
-4. **Verified computational exclusions (PR #5 `notes/computations.md`):**
-   - No nontrivial cycle has least element $\le 10^9$ (0 unresolved orbits; max 8 steps; $[10^9, 10^{11})$ in progress).
-   - No nontrivial cycle consists of $47$-smooth numbers (CRT box enumeration of $6.15 \times 10^{17}$ states, $9.91 \times 10^6$ edges, max path 7), so every cycle uses a prime $\ge 53$.
+### 阶段 3 — 无条件部分排除（已证或已计算验证）
+直接由阶段 2 可推出：
+1. **有界 $\omega$ 与小支撑基底（`B1`）**：不存在所有元素满足 $\omega(n_i) \le 2$ 的 `ReducedCycle`，从而不存在 $\lvert S \rvert \le 3$ 的 `ReducedCycle`（L0.13，见 [`notes/proofs.md`](notes/proofs.md) 第 7 节）。
+2. **2-循环刻画与规模下界**： $k = 2 \iff$ 不交素数集版 Conjecture 4（L0.8），必有 $\lvert S \rvert \ge 59$ 且 $\min(n, m) > 2.1601 \times 10^{56}$ （L0.9）；当较大元为半素数 $m = 2 q_2$ 时，更强制 $n > 10^{4586}$ （至少 $1{,}300$ 个奇素数至 $10{,}663$ ）。
+3. **无平方因子 $k$-循环下界**：任意无平方因子 `ReducedCycle` 满足 $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ （L0.10），故所有 $k \ge 2$ 至少涉及 59 个素数， $k = 3$ 至少涉及 $361{,}139$ 个素数。
+4. **已验证的计算排除**（[`notes/computations.md`](notes/computations.md)）：
+   - 最小元 $\le 10^9$ 的非平凡循环不存在（0 条未决轨道，最长仅 8 步； $[10^9, 10^{11})$ 运行中）。
+   - 所有元素均为 47-光滑数的非平凡循环不存在（CRT 光滑盒枚举覆盖 $6.15 \times 10^{17}$ 个状态、 $9.91 \times 10^6$ 条边，最长路径 7），故任意循环必含 $\ge 53$ 的素因子。
 
-### Stage 4 — Four Minimal Sufficient Closing Bridges (Assume Any One $\implies$ Full Proof)
+### 阶段 4 — 四座最小充分闭环桥（任破其一即可完证）
 
-Each bridge below is a **logically complete closing condition**: proving all lemmas inside **any
-one** bridge immediately closes `no_nontrivial_cycles` via Stage 2.
+下列每座桥都是一组**逻辑上完备的充分引理**：配合阶段 2，只要证完其中任意一座桥的全部核心引理，即可立刻推出 `no_nontrivial_cycles`。
 
-| Bridge | Sufficient Pivot Lemmas (Assuming These $\implies$ `no_nontrivial_cycles`) | Proof Closure Mechanism | Primary Track |
+| 闭环桥 | 充分核心引理（假设这些引理 $\implies$ `no_nontrivial_cycles`） | 闭环论证机制 | 对应路线 |
 | --- | --- | --- | --- |
-| **A: Cycle-Length Split** | **A1** (Conjecture 4): No disjoint prime sets $P, Q$ have $(\sum_P \frac{1}{p})(\sum_Q \frac{1}{q}) = 1$.<br>**A2** (Squarefree $k \ge 3$): No `ReducedCycle` with $k \ge 3$ has all $n_i$ squarefree.<br>**A3** (Non-squarefree $k \ge 3$): No `ReducedCycle` with $k \ge 3$ has $\max_{i,p} v_p(n_i) \ge 2$. | Case split on $k = 2$ (killed by L0.8 + A1) vs. $k \ge 3$, then squarefree (A2) vs. non-squarefree (A3). | Tracks 2 & 3 |
-| **B: Support / $\omega$ Induction** | **B1** (✅ Proved on paper): No `ReducedCycle` has $\omega(n_i) \le 2$ everywhere (hence none has $|S| \le 3$).<br>**B2** (Support-shrinking / $\mathcal{B}_S$ acyclicity): Either every `ReducedCycle` with $|S| \ge 4$ induces one on a strictly smaller $S'$ ($|S'| < |S|$), or directly no cyclic family of $S$-unit transitions (C3) satisfies (C1)–(C4). | Strong induction on $|S|$ (or $\max_i \omega(n_i)$); B1 gives base $|S| \le 3$, B2 closes step. | Track 1 |
-| **C: Block Pairing / Separating Potential** | **C1** (Block descent or cycle-separating invariant): Either every up-step ($L(n_i) > 1$) can be covered by disjoint local blocks with $\prod_{\text{block}} L < 1$ (generalizing Theorem 7.2's 2-step predecessor-pairing $L(n_{i-1}) L(n_i) < 1$!), **or** there exists $\Phi : \mathcal{R} \to G$ with $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) \ne 0$ on every `ReducedCycle`. | Disjoint block products $< 1$ contradict $\prod L(n_i) = 1$; general $\Phi$ contradicts telescoping sum $= 0$. | Tracks 1, 4 & 5 |
-| **D: Quantitative Sandwich** | **D1** (Lower bound): Every `ReducedCycle` satisfies $\max_i n_i > F(k)$ or $|S| > G(k)$ (already proved for $k=2$ and squarefree $k$).<br>**D2** (Matching upper bound): Every `ReducedCycle` satisfies $\max_i n_i \le H(k) < F(k)$ or $|S| \le M(k) < G(k)$ (or a uniform cap $|S| \le M_0$ reducing to finite verification). | Direct numerical contradiction $F(k) < \max_i n_i \le H(k) < F(k)$ (or $G(k) < |S| \le M(k) < G(k)$). | Tracks 2, 3 & 6 |
+| **桥 A：按周期拆解** | **A1**（Conjecture 4）：不交素数集 $P, Q$ 无 $(\sum_P \frac{1}{p})(\sum_Q \frac{1}{q}) = 1$ 的解。<br>**A2**（无平方因子 $k \ge 3$ ）：不存在全无平方因子的 $k \ge 3$ `ReducedCycle`。<br>**A3**（含高次幂 $k \ge 3$ ）：不存在满足 $\max_{i, p} v_p(n_i) \ge 2$ 的 $k \ge 3$ `ReducedCycle`。 | 对周期分 $k = 2$ （L0.8 + A1）与 $k \ge 3$ ，后者再按是否无平方因子分 A2 / A3 导出矛盾。 | 路线 2 与 3 |
+| **桥 B：按支撑或 $\omega$ 归纳** | **B1**（✅ 纸面已证）：不存在 $\omega(n_i) \le 2$ 的 `ReducedCycle`（故无 $\lvert S \rvert \le 3$ ）。<br>**B2**（支撑缩减 / $\mathcal{B}_S$ 无环性）：要么任意 $\lvert S \rvert \ge 4$ 的 `ReducedCycle` 可诱导出严格更小 $S'$ （ $\lvert S' \rvert < \lvert S \rvert$ ）上的循环，要么直接证明满足 (C1)–(C4) 的 $S$-unit 转移闭环不存在。 | 对有限支撑大小 $\lvert S \rvert$ （或 $\max_i \omega(n_i)$ ）做强归纳；B1 给出基底 $\lvert S \rvert \le 3$ ，B2 闭合归纳步。 | 路线 1 |
+| **桥 C：局部块配对 / 分离势函数** | **C1**（块下降或循环分离不变量）：要么每个上升步 $L(n_i) > 1$ 都能被互不相交的局部块覆盖且每块满足 $\prod_{\text{block}} L < 1$ （推广定理 7.2 的 2 步前驱配对 $L(n_{i-1}) L(n_i) < 1$ ），**要么**存在 $\Phi : \mathcal{R} \to G$ （有序群或交换群）使任意 `ReducedCycle` 上 $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) \ne 0$ 。 | 不交局部块乘积 $< 1$ 直接矛盾于 $\prod L(n_i) = 1$ ；一般 $\Phi$ 矛盾于沿循环的伸缩和 $= 0$ 。 | 路线 1、4 与 5 |
+| **桥 D：上下界数量夹逼** | **D1**（规模下界）：每个 `ReducedCycle` 满足 $\max_i n_i > F(k)$ 或 $\lvert S \rvert > G(k)$ （ $k = 2$ 与无平方因子情形已有）。<br>**D2**（匹配上界）：每个 `ReducedCycle` 满足 $\max_i n_i \le H(k) < F(k)$ 或 $\lvert S \rvert \le M(k) < G(k)$ （或一致上界 $\lvert S \rvert \le M_0$ 归约为有限计算）。 | 直接由 $F(k) < \max_i n_i \le H(k) < F(k)$ 或 $G(k) < \lvert S \rvert \le M(k) < G(k)$ 导出矛盾。 | 路线 2、3 与 6 |
 
-### Stage 5 — Final Assembly in Lean 4
-In Lean 4, each bridge can be formalized *before* its pivot lemmas are proved as a clean,
-zero-`sorry` reduction theorem:
+### 阶段 5 — Lean 4 最终组装接口
+在 Lean 4 中，即使核心引理尚未攻破，也可以先把每座桥形式化为零 `sorry` 的归约定理：
+
 ```lean
 theorem no_nontrivial_cycles_of_bridgeA (hA1 : ...) (hA2 : ...) (hA3 : ...) :
     ∀ n k, 0 < k → arithDeriv^[k] n = n → arithDeriv n = n
 theorem no_nontrivial_cycles_of_bridgeB (hB2 : ...) : ...
 theorem no_nontrivial_cycles_of_bridgeC (hC1 : ...) : ...
 ```
-This keeps every logical reduction machine-checked while isolating the open mathematical core into
-explicit, sharply stated targets.
+
+这样既能让所有逻辑归约得到机器检验，又能把真正的开放数学难题精准隔离成清晰接口。
 
 ---
 
-## 3. Six Divergent Proof Tracks
+## 3. 六条发散攻关路线
 
-The tracks below attack `no_nontrivial_cycles` from six independent mathematical directions. They are ordered roughly from **highest near-term tractability** to **deepest structural/speculative leverage**.
+下面六条路线从不同数学方向独立切入，大致按**近期可推进程度**由高到低排列。
 
 ```mermaid
 flowchart TD
-    L0["Layer 0: U-A Thms 4,5,6 + L(n) + Full-Support Exclusion + AM-GM"]
-    L0 --> T1["Track 1: Subderivative D_S Ladder (|S| = 1, 2, 3, ...)"]
-    L0 --> T2["Track 2: 2-Cycles & Prime-Reciprocal Egyptian Fractions (Conj. 4)"]
-    L0 --> T3["Track 3: p-adic Valuation Automaton & k >= 3 Carry Rigidity"]
-    L0 --> T4["Track 4: Global Potential / Radical-Excess & S-Unit Geometry"]
-    L0 --> T5["Track 5: Rational / Function-Field / p-adic Analogues"]
-    L0 --> T6["Track 6: Hybrid Computational Verification & Certified Bounds"]
-    T1 --> FULL["Full Conjecture 3: no_nontrivial_cycles"]
+    L0["第 0 层: U-A 定理 4,5,6 + L(n) + 满支撑排除 + AM-GM"]
+    L0 --> T1["路线 1: 子导数 D_S 与有界 omega 阶梯"]
+    L0 --> T2["路线 2: 2-循环与素数倒数埃及分数 (Conj. 4)"]
+    L0 --> T3["路线 3: p-adic 赋值自动机与 k>=3 进位刚性"]
+    L0 --> T4["路线 4: 全局势函数、块配对与 S-unit 几何"]
+    L0 --> T5["路线 5: 有理数、函数域与 p-adic 类比迁移"]
+    L0 --> T6["路线 6: 混合计算验证与 Lean 证书化"]
+    T1 --> FULL["目标: no_nontrivial_cycles"]
     T2 --> FULL
     T3 --> FULL
     T4 --> FULL
-    T5 -.->|"isolates Archimedian mechanism"| T4
-    T6 -.->|"data & certificates"| T1
-    T6 -.->|"data & certificates"| T2
-    T6 -.->|"data & certificates"| T3
+    T5 -.->|"精准隔离阿基米德进位机制"| T4
+    T6 -.->|"提供反例边界与经验数据"| T1
+    T6 -.->|"提供反例边界与经验数据"| T2
+    T6 -.->|"提供反例边界与经验数据"| T3
 ```
 
 ---
 
-### Track 1 — The Subderivative Induction Ladder ($D_S$ on Finite Prime Sets)
+### 路线 1 — 子导数 $D_S$ 与有界 $\omega$ 归纳阶梯
 
-**Key reduction.** For any finite set of primes $S$, define the *arithmetic subderivative* (Haukkanen–Merikoski–Tossavainen, 2019):
-$$D_S(n) = n \sum_{p \in S} \frac{v_p(n)}{p}.$$
-Writing $n = s \cdot m$ with $s$ $S$-smooth and $\gcd(m, \prod_{p \in S} p) = 1$, we have $D_S(sm) = D_S(s)m$. Therefore:
-- The non-$S$ part $m$ can only grow by divisibility ($m(n) \mid m(D_S(n))$), so in any cycle of $D_S$, $m$ is constant.
-- If $r^r \mid n$ for any $r \in S$, then $D_S(n) = r^r(u + D_S(u)) \ge n$, so the orbit is monotonically non-decreasing (stabilizing at a fixed point $c \cdot r^r$ or diverging to $\infty$, never cycling).
-- Consequently, **every nontrivial cycle of the full derivative $D$ is a cycle of $D_S$ inside the finite box $\mathcal{B}_S = \{s : s \mid \prod_{p \in S} p^{p-1}\}$** for $S = \bigcup_i \operatorname{supp}(n_i)$, and conversely!
+**核心归约**：对任意有限素数集 $S$ ，定义算术子导数（Haukkanen–Merikoski–Tossavainen，2019）：
 
-**The ladder:**
-1. **$|S| = 1$ (✅ Proved — Emmons & Xiao 2022):** Full trichotomy (eventually $0$, fixed point $c \cdot p^p$, or $\to \infty$).
-2. **$|S| = 2$ (✅ Proved — elementary):**
-   - *No-cycles proof (5 lines):* By L0.6, every cycle element in $\mathcal{B}_{\{q, p\}}$ is a pure prime power $r^e$ ($1 \le e < r$), on which $D_S(r^e) = e r^{e-1} < r^e$ strictly decreases.
-   - *Full trichotomy proof:* Inside $\mathcal{B}_{\{q, p\}}$ ($q < p$), every step either enters the monotonic region $q^q \mid n$ or strictly decreases $(v_p(n), v_q(n))$ lexicographically.
-3. **$|S| = 3$ and ALL $\omega(n_i) \le 2$ cycles (✅ Proved on paper — PR #5 `proofs.md` Thm 7.2 & Cor 7.3!):**
-   - *Theorem 7.2:* No nontrivial cycle has $\omega(n_i) \le 2$ for every $i$. Every up-step $n_i$ ($L(n_i) > 1$) must have the form $x^\alpha y$ ($y < x$, $\alpha \ge 2$), and its predecessor $n_{i-1}$ can only be **(A)** $y^2 w$ with $2w + y = x^\alpha$ or **(B)** $z w$ with $z + w = x^\alpha y$. In both cases $L(n_{i-1}) < 1$ (so pairs $(n_{i-1}, n_i)$ are disjoint!) and $L(n_{i-1}) L(n_i) < 0.9 < 1$, contradicting $\prod L(n_i) = 1$.
-   - *Corollary 7.3:* By L0.6, any cycle in $\mathcal{B}_{\{p, q, r\}}$ satisfies $\omega(n_i) \le 2$ everywhere, so **no nontrivial cycle uses $\le 3$ distinct primes**.
-4. **$\omega(n_i) \le 3$ and $|S| = 4$ (New active frontier!):**
-   - By L0.6, ruling out cycles with $\omega(n_i) \le 3$ everywhere immediately proves $|S| = 4$ has no nontrivial cycles.
-   - *Key technical challenge:* Unlike $\omega \le 2$ (where $n_i$ has at most one prime with $v_p \ge 2$ when $n_i'$ stays in $\omega \le 2$), an $\omega = 3$ element can have shapes $x^\alpha y z$ or $x^\alpha y^\beta z$, admitting more up-step shapes and potentially consecutive up-steps—testing whether 2-step or 3-step block pairing still gives $\prod_{\text{block}} L < 1$.
-5. **General $|S|$ (Path to full Conjecture 3):**
-   - Seek a **support-size / bounded-$\omega$ induction** or a uniform block-pairing / $S$-unit obstruction on the transition digraph $G_S$ inside $\mathcal{B}_S$:
-     $$\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle \qquad (T = \operatorname{supp}(s) \subsetneq S).$$
+$$
+D_S(n) = n \sum_{p \in S} \frac{v_p(n)}{p}.
+$$
 
-| Aspect | Assessment |
+把 $n$ 写作 $n = s \cdot m$ （ $s$ 为 $S$-光滑数， $\gcd(m, \prod_{p \in S} p) = 1$ ），则 $D_S(sm) = D_S(s)m$ 。由此：
+- 非 $S$ 部分 $m$ 沿轨道按整除关系单调不减（ $m(n) \mid m(D_S(n))$ ），故任何 $D_S$ 循环中 $m$ 必为常数；
+- 一旦对某个 $r \in S$ 有 $r^r \mid n$ ，则 $D_S(n) = r^r(u + D_S(u)) \ge n$ ，轨道单调不减（停在不动点 $c \cdot r^r$ 或趋于 $\infty$ ，不可能形成长循环）；
+- 因此，**完整导数 $D$ 的任意非平凡循环，恰好就是某个有限素数集 $S$ 的子导数 $D_S$ 在有限盒** $\mathcal{B}(S) = \lbrace s : s \mid \prod_{p \in S} p^{p-1} \rbrace$ **内的循环**，反之亦然。
+
+**推进阶梯**：
+1. **$\lvert S \rvert = 1$（✅ 已证 — Emmons & Xiao 2022）**：完整三分律（终归于 0、不动点 $c \cdot p^p$ 或趋于 $\infty$ ）。
+2. **$\lvert S \rvert = 2$（✅ 已证 — 初等）**：
+   - 5 行无循环证明：由满支撑排除引理（L0.6）， $\mathcal{B}_{\lbrace q, p \rbrace}$ 内循环的每个元素都只能是纯素数幂 $r^e$ （ $1 \le e < r$ ），而 $D_S(r^e) = e r^{e-1} < r^e$ 严格递减，矛盾。
+   - 完整三分律：对 $q < p$ ，在 $\mathcal{B}_{\lbrace q, p \rbrace}$ 内每一步要么进入单调区 $q^q \mid n$ ，要么使字典序 $(v_p(n), v_q(n))$ 严格下降。
+3. **$\lvert S \rvert = 3$ 以及全部 $\omega(n_i) \le 2$ 循环（✅ 纸面已证 — [`notes/proofs.md`](notes/proofs.md) 定理 7.2 与推论 7.3）**：
+   - 定理 7.2：任何上升步 $n_i$ （ $L(n_i) > 1$ ）必形如 $x^\alpha y$ （ $y < x$ ， $\alpha \ge 2$ ），其前驱 $n_{i-1}$ 仅有两种可能：**(A)** $y^2 w$ （ $2w + y = x^\alpha$ ）或 **(B)** $z w$ （ $z + w = x^\alpha y$ ）。两种情形均有 $L(n_{i-1}) < 1$ （各上升步配出的对互不相交）且 $L(n_{i-1}) L(n_i) < 0.9 < 1$ ，矛盾于 $\prod L(n_i) = 1$ 。
+   - 推论 7.3：由 L0.6， $\mathcal{B}_{\lbrace p, q, r \rbrace}$ 内任何循环都满足 $\omega(n_i) \le 2$ ，故**不存在只使用至多 3 个素数的非平凡循环**。
+4. **$\omega(n_i) \le 3$ 与 $\lvert S \rvert = 4$（当前最活跃前沿）**：
+   - 由 L0.6，排除所有 $\omega(n_i) \le 3$ 的循环即可立刻推得 $\lvert S \rvert = 4$ 无非平凡循环。
+   - 关键难点： $\omega = 3$ 的元素可以形如 $x^\alpha y z$ 或 $x^\alpha y^\beta z$ ，上升步形状变多且可能出现连续上升步；核心在于检验 2 步或 3 步的推广局部块配对是否仍能保证 $\prod_{\text{block}} L < 1$ 。
+5. **一般 $\lvert S \rvert$（通往完整 Conjecture 3）**：
+   - 寻找对 $\lvert S \rvert$ 或 $\max_i \omega(n_i)$ 一致的块配对摊还界，或利用 $\mathcal{B}(S)$ 上 $S$-unit 方程组 $\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle$ （ $T = \operatorname{supp}(s) \subsetneq S$ ）的全局障碍。
+
+| 维度 | 评估 |
 | --- | --- |
-| **Near-term feasibility** | **Done on paper** for $|S| = 1, 2, 3$ and all $\omega \le 2$; **Medium–High** for $\omega \le 3$ / $|S| = 4$ via generalized block pairing. |
-| **Full-proof feasibility** | **Low–Medium.** Extending block pairing from $\omega \le 2$ to arbitrary $\omega$ is a genuinely promising new angle, though consecutive up-steps complicate disjointness as $\omega$ grows. |
-| **Failure mode** | Up-step shapes and multi-step chains of $L(n_i) > 1$ proliferate as $\omega$ increases unless controlled by a uniform amortised bound. |
+| **近期可行性** | $\lvert S \rvert = 1, 2, 3$ 及全部 $\omega \le 2$ 已纸面完成； $\omega \le 3$ / $\lvert S \rvert = 4$ 具有**中高可行性**。 |
+| **完整证明可行性** | **中偏低**。把定理 7.2 的块配对思路推广到任意 $\omega$ 是一条极具潜力的原创新方向，但连续上升步会让不交块构造随 $\omega$ 增长而变复杂。 |
+| **主要失败模式** | 若找不到对 $\omega$ 一致的摊还势函数，上升步形态会随 $\omega \ge 4$ 发生组合爆炸。 |
 
 ---
 
-### Track 2 — 2-Cycles & Prime-Reciprocal Egyptian Fractions (Conjecture 4)
+### 路线 2 — 2-循环与素数倒数埃及分数（Conjecture 4）
 
-Before solving all $k$-cycles, Conjecture 3 **requires** resolving $k = 2$, which by L0.8 is strictly equivalent to proving that
-$$\left(\sum_{p \in P} \frac{1}{p}\right)\left(\sum_{q \in Q} \frac{1}{q}\right) = 1$$
-has no solution in disjoint nonempty finite sets of primes $P, Q$.
+攻克 Conjecture 3 必须先解决 $k = 2$ ，由 L0.8 它严格等价于证明：对任意不交的非空有限素数集 $P, Q$ ，
 
-**Concrete sub-goals & tools:**
-1. **Parity & small-prime obstructions (immediately formalizable):**
-   - Write $n = \prod_{p \in P} p < m = \prod_{q \in Q} q$ (so $L(n) > 1 > L(m)$).
-   - If $2 \mid n$, then $2 \nmid m$ and $m' = \sum_{q \in Q} m/q \equiv |Q| \pmod 2$, so **$|Q|$ must be even** ($\ge 2$).
-   - If $2 \nmid n$, since $\sum_{p \in \{3,5,7,11,13,17,19,23\}} \frac{1}{p} \approx 0.99896 < 1$, we must have **$|P| \ge 9$** (and **$|P| \ge 10$** if $2 \mid m$, since $n' = m$ even forces $|P|$ even).
-2. **Bounded-width exclusion ($|Q| = s$ fixed — Giuga / Primary Pseudoperfect bridge):**
-   - For $s = 2$ ($m = q_1 q_2$, $q_1 < q_2$): $n = q_1 + q_2$ and $n' = q_1 q_2 = q_1 n - q_1^2$, which rearranges to
-     $$\sum_{p \mid n} \frac{1}{p} + \frac{q_1^2}{n} = q_1 \qquad (q_1 \nmid n), \qquad \forall p \mid n:\; \frac{n}{p} \equiv -q_1^2 \pmod p.$$
-     In particular (PR #5 Prop. 5.5): for $q_1 = 2$, $n$ is odd with $L(n) = 2 - 4/n > 1.99$, forcing $\ge 1{,}300$ odd primes (up to $10{,}663$) and **$n > 10^{4586}$**; for $q_1 \ge 3$, $L(n) > q_1 - 1 \ge 2$ without $q_1$ forces $n > \exp(10^9)$.
-   - Compare with **primary pseudoperfect numbers** ($\frac{n}{p} \equiv -1 \pmod p$) and **Giuga numbers** ($\frac{n}{p} \equiv +1 \pmod p$, characterized by Grau–Oller-Marcén 2011 as $n' = an + 1$). Borrowing the recursive prime-congruence branching of Borwein–Borwein–Borwein–Girgensohn (1996, which pushed Giuga counterexamples past $13{,}800$ digits) can push lower bounds for small $s$ dramatically further, and potentially eliminate small $s$ completely if a global congruence obstruction is found.
-   - *(Independent sanity check in PR #5 `twocycle_search.py`: direct branch-and-bound verified no 2-cycles with $|P| + |Q| \le 40$, consistent with $\omega(nm) \ge 59$.)*
-3. **Full-proof mechanisms to explore for Conjecture 4:**
-   - **Reciprocal congruence coupling:** In a 2-cycle, *both* systems hold simultaneously:
-     $$m \equiv \frac{n}{p} \pmod p \quad (\forall p \in P), \qquad n \equiv \frac{m}{q} \pmod q \quad (\forall q \in Q).$$
-     Check whether quadratic reciprocity ($\prod_{p \in P, q \in Q} \left(\frac{p}{q}\right)\left(\frac{q}{p}\right)$) or Artin/multiplicative-order invariants create a parity/sign contradiction modulo $4$ or $8$! *(Caution: for $k = 2$, $P$ and $Q$ have many free primes, so a single Jacobi-symbol identity may only rule out specific residue classes, not all pairs—still well worth testing directly!)*
-   - **Denominator / Egyptian-fraction rigidity:** Combine $L(n) \le \log\log\log n + O(1)$ with the fact that $L(n) = m/n$ has a *squarefree* numerator $m$ whose own prime reciprocals sum to $n/m$.
+$$
+\left(\sum_{p \in P} \frac{1}{p}\right)\left(\sum_{q \in Q} \frac{1}{q}\right) \ne 1.
+$$
 
-| Aspect | Assessment |
+**具体工具与子目标**：
+1. **奇偶性与小素数约束（已证，见 [`proofs.md`](notes/proofs.md) 命题 5.4）**：
+   - 设 $n = \prod_{p \in P} p < m = \prod_{q \in Q} q$ （于是 $L(n) > 1 > L(m)$ ）。
+   - 若 $2 \mid n$ ，则 $2 \nmid m$ 且 $m' \equiv \lvert Q \rvert \pmod{2}$ ，故 $\lvert Q \rvert$ 必为偶数（ $\ge 2$ ）。
+   - 若 $2 \nmid n$ ，因前 8 个奇素数 $3, \dots, 23$ 的倒数和 $\approx 0.99896 < 1$ ，必有 $\lvert P \rvert \ge 9$ ；若同时 $2 \mid m$ ，则 $\lvert P \rvert$ 须为偶数，故 $\lvert P \rvert \ge 10$ 。
+2. **固定 $\lvert Q \rvert = s$ 的排除（与 Giuga / Primary Pseudoperfect 数同构）**：
+   - 当 $s = 2$ （ $m = q_1 q_2$ ， $q_1 < q_2$ ）时， $n = q_1 + q_2$ 且 $n' = q_1 q_2 = q_1 n - q_1^2$ ，即 $\sum_{p \mid n} \frac{1}{p} + \frac{q_1^2}{n} = q_1$ （ $q_1 \nmid n$ ），逐素数满足 $\frac{n}{p} \equiv -q_1^2 \pmod{p}$ （ $\forall p \mid n$ ）。
+
+   - 特别地（[`proofs.md`](notes/proofs.md) 命题 5.5）：若 $q_1 = 2$ ，则 $n$ 为奇数且 $L(n) = 2 - 4/n > 1.99$ ，需要至少 $1{,}300$ 个奇素数（至 $10{,}663$ ），迫使 $n > 10^{4586}$ ；若 $q_1 \ge 3$ ，则 $L(n) > q_1 - 1 \ge 2$ （且不含 $q_1$ ），迫使 $n > \exp(10^9)$ 。
+   - 这与 **Primary Pseudoperfect 数**（ $n/p \equiv -1 \pmod{p}$ ）及 **Giuga 数**（ $n/p \equiv +1 \pmod{p}$ ，Grau–Oller-Marcén 2012 刻画为 $n' = an + 1$ ）完全同构，可直接借鉴 Borwein–Borwein–Borwein–Girgensohn（1996）的递归同余分支定界。
+   - 独立验算（[`scripts/compute/twocycle_search.py`](scripts/compute/twocycle_search.py)）确认 $\lvert P \rvert + \lvert Q \rvert \le 40$ 无解，与 $\omega(nm) \ge 59$ 一致。
+3. **冲刺完整 Conjecture 4 的候选思路**：
+   - **互反同余耦合**：2-循环同时满足两组同余 $m \equiv n/p \pmod{p}$ （ $\forall p \in P$ ）与 $n \equiv m/q \pmod{q}$ （ $\forall q \in Q$ ），可检验二次互反律或乘法阶是否在模 4、模 8 上给出全局符号障碍。
+   - **埃及分数结构刚性**：结合 $L(n) \le \log\log\log n + O(1)$ 与 $L(n) = m/n$ 分子无平方因子且倒数和恰好回到 $n/m$ 的双向约束。
+
+| 维度 | 评估 |
 | --- | --- |
-| **Near-term feasibility** | **Very High** for L0.9 ($> 10^{56}$), parity theorems, and $s = 2$ bounds. |
-| **Full-proof feasibility** | **Low.** Solving Conjecture 4 in full is roughly at the difficulty level of the Agoh–Giuga conjecture or ruling out odd perfect numbers. |
-| **Failure mode** | Size/Mertens bounds diverge as $\log\log x \to \infty$, so any complete proof *must* use exact arithmetic/congruence structure, not inequalities alone. |
+| **近期可行性** | **极高**（L0.9 下界 $10^{56}$ 、奇偶定理、 $s = 2$ 下界 $10^{4586}$ 均已落实）。 |
+| **完整证明可行性** | **低**。完整解决 Conjecture 4 的难度大致与 Agoh–Giuga 猜想或奇完全数同级。 |
+| **主要失败模式** | 素数倒数和发散（ $\sim \ln\ln x$ ），纯规模不等式永远无法自行闭环，必须引入精确算术/同余障碍。 |
 
 ---
 
-### Track 3 — The $p$-adic Valuation Automaton & High-Order Carry Obstructions ($k \ge 3$)
+### 路线 3 — $p$-adic 赋值自动机与 $k \ge 3$ 的高阶进位障碍
 
-For any $k$-cycle $n_0 \to n_1 \to \dots \to n_{k-1} \to n_0$, each prime $p$ executes a deterministic run-length automaton on $\{0, 1, \dots, \min(p-1, k-1)\}$:
-- If $v_p(n_i) > 0$, then $v_p(n_{i+1}) = v_p(n_i) - 1$.
-- If $v_p(n_i) = 0$, then $v_p(n_{i+1}) = v_p(B(n_i)) \in \{0, \dots, \min(p-1, k-1)\}$.
+对任意 $k$-循环，每个素数 $p$ 在 $\lbrace 0, 1, \dots, \min(p - 1, k - 1) \rbrace$ 上执行确定性游程自动机：
+- 当 $v_p(n_i) > 0$ 时， $v_p(n_{i+1}) = v_p(n_i) - 1$ ；
+- 当 $v_p(n_i) = 0$ 时， $v_p(n_{i+1}) = v_p(B(n_i))$ （唯有此时发生“跳跃”）。
 
-**Key structural targets:**
-1. **Bounded-exponent $k$-cycles (generalizing L0.10):**
-   - If every prime in a $k$-cycle satisfies $v_p(n_i) \le E$, the maximum run average of $v_p$ is $\frac{E}{2}$ (achieved by repeating $(E, E-1, \dots, 0)$). Specifically, for $E = 1$ (squarefree cycles), $S_p = \sum_{i=0}^{k-1} v_p(n_i) \le \lfloor k/2 \rfloor$, immediately yielding L0.10 ($\ge 59$ primes for all $k$, $\ge 361{,}139$ primes for $k = 3$).
-   - **Next step:** Prove explicit lower bounds for **cubefree** ($E = 2$) and **$k = 3$** cycles by separating the prime set $S = S_1 \sqcup S_2$, where primes in $S_1$ have pattern $(1, 0, 0)$ and primes in $S_2$ have pattern $(2, 1, 0)$.
-2. **Wieferich/Wolstenholme-type carry scarcity for $S_2$:**
-   - Every prime $p \in S_2$ in a 3-cycle must satisfy $p^2 \mid B(n_i)$ for the unique element $n_i$ coprime to $p$, so $B(n_i)$ must be divisible by $\prod_{p \in S_2^{(i)}} p^2$.
-   - Compare the *size* of $B(n_i) = \operatorname{rad}(n_i) L(n_i)$ against $\prod_{p \in S_2^{(i)}} p^2$: since $B(n_i)$ also has to supply the prime factors of $n_{i+1}$ coprime to $n_i$, the product of $p^2$ over $S_2$ directly bounds how large $S_2$ can be relative to $\operatorname{rad}(n_i)$!
-   - **Concrete lemma to test:** In a 3-cycle, let $R_i = \prod_{p \in S_2^{(i)}} p$ (primes with $v_p(n_{i+1}) = 2$). Then $R_i^2 \mid B(n_i) = \operatorname{rad}(n_i) L(n_i)$, while $\operatorname{rad}(n_i)$ is divisible by $R_{i-1} R_{i-2}$. Multiply the three divisibilities around the 3-cycle:
-     $$(R_0 R_1 R_2)^2 \mid B(n_0) B(n_1) B(n_2) = \operatorname{rad}(n_0)\operatorname{rad}(n_1)\operatorname{rad}(n_2) \cdot \underbrace{L(n_0) L(n_1) L(n_2)}_{= 1}$$
-     Wait: $\operatorname{rad}(n_0)\operatorname{rad}(n_1)\operatorname{rad}(n_2) = (R_0 R_1 R_2)^2 \cdot \prod_{p \in S_1} p$! So $(R_0 R_1 R_2)^2$ *cancels out* identically in the product, leaving **$\prod_{p \in S_1} p$ as the exact quotient $\frac{B(n_0)B(n_1)B(n_2)}{(R_0 R_1 R_2)^2}$**—meaning $S_1$ and $S_2$ are locked together by exact multiplicative identities!
-   - Extending this exact factorization balance around a $k$-cycle gives a **system of exact coprime factorization equations** for $B(n_0), \dots, B(n_{k-1})$ that tightly restricts small $k$.
+**关键目标**：
+1. **有界指数 $k$-循环**：当 $E = 1$ （无平方因子循环）时，L0.10 给出 $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ ；一般情形由 L0.12 有 $\sum_{p \in S} \frac{\min(p - 1, k - 1)}{p} > 2$ 。
+2. **3-循环的精确因子守恒（Wieferich / Wolstenholme 式障碍）**：
+   - 在 3-循环中，支撑集分为 $S = S_1 \sqcup S_2$ ，分别对应赋值模式 $(1, 0, 0)$ 与 $(2, 1, 0)$ 。
+   - 设 $R_i = \prod_{p \in S_2^{(i)}} p$ （在 $n_{i+1}$ 中取 2 次方的素数之积），则 $R_i^2 \mid B(n_i)$ 。三步相乘得 $(R_0 R_1 R_2)^2 \mid B(n_0) B(n_1) B(n_2) = \operatorname{rad}(n_0)\operatorname{rad}(n_1)\operatorname{rad}(n_2) \cdot L(n_0) L(n_1) L(n_2) = \operatorname{rad}(n_0)\operatorname{rad}(n_1)\operatorname{rad}(n_2)$ 。
 
-| Aspect | Assessment |
+   - 因为 $\operatorname{rad}(n_0)\operatorname{rad}(n_1)\operatorname{rad}(n_2) = (R_0 R_1 R_2)^2 \prod_{p \in S_1} p$ ， $(R_0 R_1 R_2)^2$ 恰好精确约去，留下精确商关系 $\frac{B(n_0) B(n_1) B(n_2)}{(R_0 R_1 R_2)^2} = \prod_{p \in S_1} p$ ，把 $S_1$ 与 $S_2$ 牢牢锁死在一组互素分解方程里。
+
+| 维度 | 评估 |
 | --- | --- |
-| **Near-term feasibility** | **High** for squarefree $k$-cycles (L0.10) and exact 3-cycle structural equations. |
-| **Full-proof feasibility** | **Medium–Low.** Cleanly characterizes *all* $k$-cycles algebraically, but eliminating solutions for unbounded $k$ and unbounded $v_p$ still faces the prime-creation wall. |
-| **Failure mode** | As $k$ grows, arbitrarily large $e = v_p(n_i) < p$ become allowed, diluting run-average inequalities. |
+| **近期可行性** | **高**（无平方因子 $k$-循环下界、3-循环精确分解方程均清晰明确）。 |
+| **完整证明可行性** | **中偏低**。刻画非常完整，但对无界 $k$ 与无界 $v_p$ 仍受制于高阶进位 $p^e \mid B(n_i)$ 的分布难题。 |
 
 ---
 
-### Track 4 — Global Potential / Lyapunov Function & $S$-Unit / Radical Geometry
+### 路线 4 — 全局势函数、块配对与 $S$-unit 几何
 
-**Dream scenario for a complete proof:** Construct a real-valued (or ordinal/lexicographic) function $\Phi : \mathbb{N}_{>0} \to \mathbb{R}$ such that on $\{n : \forall p,\; v_p(n) < p\}$, either $\Phi(n') < \Phi(n)$ everywhere, or the telescoping sum $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i))$ has a fixed sign along any cycle.
+**理想情形**：在无 $p^p$ 区域 $\mathcal{R} = \lbrace n > 1 : \forall p, \quad v_p(n) < p \rbrace$ 上构造势函数 $\Phi$ ，使其单步严格下降，或沿任意约化循环满足 $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) \ne 0$ 。
 
-**Why naive potentials fail, and where refined ones might live:**
-- $\Phi(n) = \log n$ fails because $L(n)$ fluctuates around $1$.
-- $\Phi(n) = \Omega(n)$ or $\omega(n)$ fails because $B(n)$ can have either fewer or more prime factors than $\operatorname{rad}(n)$ (e.g., $6 \to 5$ loses a prime, $18 \to 21$ preserves count, $30 \to 31$ drops from 3 to 1, $105 \to 71$, $35 \to 12 = 2^2 \cdot 3$ gains primes).
-- **Candidate refined potentials to test empirically (via Track 6):**
-  1. **Radical-weighted log potential:** $\Phi_\alpha(n) = \log n - \alpha \log \operatorname{rad}(n) = \sum_{p \mid n} (v_p(n) - \alpha) \log p$.
-     Under $n = u \cdot \operatorname{rad}(n) \mapsto n' = u \cdot B(n)$, the excess $u$ stays fixed while $\operatorname{rad}(n)$ is replaced by $B(n)$, whose size satisfies $B(n) = \operatorname{rad}(n) L(n)$—so $\Delta \log n = \log L(n)$ while $\Delta \log \operatorname{rad}(n) = \log \operatorname{rad}(B(n)) - \log \operatorname{rad}(n) + \text{(excess drop)}$.
-  2. **$p$-adic / prime-reciprocal energy:** $\Psi(n) = \sum_{p \mid n} w(p, v_p(n))$ with weights chosen to penalize high valuations (since every positive valuation deterministically drops by $1$) versus newly created primes.
-  3. **Quantitative $S$-unit / Subspace Theorem connection:** Along any cycle supported in $S$, every transition $B(n_i) = \sum_{p \in T_i} v_p \frac{\operatorname{rad}(n_i)}{p} \in \langle S \setminus T_i \rangle$ is a non-degenerate $S$-unit equation of length $|T_i| \le |S| - 1$. Quantitative Subspace Theorem bounds (Evertse–Schlickewei–Schmidt) bound the total number of non-degenerate projective solutions as a function of $|S|$—worth checking whether this yields conditional finiteness or period bounds for fixed $|S|$ (e.g., bounding $k$ solely in terms of $|S|$ without depending on the primes in $S$!).
+**候选精化方向**：
+1. **推广的局部块配对**：定理 7.2 实质上在 $\omega \le 2$ 上成功构造了 2 步块势 $\Delta \log n_{i-1} + \Delta \log n_i < 0$ 。下一步值得探索：是否能对每个上升步构造长度可控的局部块，使块内 $\sum \Delta \log n < 0$ 且块间重叠可摊还。
+2. **根基加权势**： $\Phi_\alpha(n) = \log n - \alpha \log \operatorname{rad}(n) = \sum_{p \mid n} (v_p(n) - \alpha) \log p$ ，利用 $n = u \operatorname{rad}(n) \mapsto u B(n)$ 时余部 $u$ 守恒的特性，在 $\mathcal{B}_S$ 上数值筛选最优权函数 $w(p, v_p)$ 。
+3. **量化子空间定理（ $S$-unit 方程）**：每一步转移都是长度至多 $\lvert S \rvert - 1$ 的非退化 $S$-unit 方程，借助 Evertse–Schlickewei–Schmidt 定量界有望检验是否能仅用 $\lvert S \rvert$ 一致约束循环周期 $k$ （不依赖 $S$ 中素数的大小）。
 
-| Aspect | Assessment |
+| 维度 | 评估 |
 | --- | --- |
-| **Near-term feasibility** | **Medium** for testing candidate potentials numerically on $\mathcal{B}_S$ and proving conditional/ABC-style or $|S|$-bounded period results. |
-| **Full-proof feasibility** | **Low (high reward).** A global strict Lyapunov function would simultaneously resolve Conjecture 2 (full trichotomy), which is likely as hard as Collatz. However, a *weak* or *cycle-averaged* invariant (nonzero telescoping sum on cycles without resolving divergence) could still exist and be strictly easier than Conjecture 2! |
+| **近期可行性** | **中等**（可在 $\mathcal{B}_S$ 上快速数值检验候选势函数与块配对策略）。 |
+| **完整证明可行性** | **低（高回报）**。单步严格 Lyapunov 函数会一并解决 Conjecture 2（Collatz 级别），但只作用于循环的“平均/块不变量”可能严格弱于 Conjecture 2。 |
 
 ---
 
-### Track 5 — Structural Transfer: $\mathbb{Q}$, $\mathbb{F}_q[t]$, and $p$-adic Analogues
+### 路线 5 — 有理数 $\mathbb{Q}$、函数域 $\mathbb{F}_q[t]$ 与 $p$-adic 类比迁移
 
-Studying closely related rings isolates *which exact property of $\mathbb{Z}$* prevents an easy proof:
-
-1. **Function field analogue $\mathbb{F}_q[t]$:**
-   - Defining $D(P) = 1$ for monic irreducibles $P$ and extending by Leibniz yields $\deg(D(f)) < \deg(f)$ whenever $D(f) \ne 0$ (ultrametric triangle inequality: summing terms of degree $\deg f - \deg P_i$ can **never** increase degree!).
-   - **Immediate theorem:** In $\mathbb{F}_q[t]$ (for any prime power $q$), the arithmetic derivative has **no nontrivial cycles and no diverging orbits**—every polynomial reaches $0$ or hits a fixed point (characteristic-$p$ analogue of $p^p$) in $\le \deg f$ steps!
-   - **Lesson for $\mathbb{Z}$:** The *entire* difficulty of Conjecture 3 lives in **Archimedian carry**—the fact that a sum of $\omega(n)$ terms of size $n/p_i$ can exceed $n$ when $\sum v_p(n)/p > 1$.
-2. **Rational extension $\mathbb{Q}$ (Barbeau 1961; Dahl–Olsson–Loiko):**
-   - $D(a/b) = (a'b - ab')/b^2$. Checking whether $\mathbb{Q}$ admits nontrivial cycles (or whether denominators grow irreversibly) clarifies how much integer positivity ($n' \ge 0$, no cancellation) matters.
-3. **$p$-adic & number field extensions (Emmons–Xiao et al., 2023):**
-   - Localizing at a single prime $p$ kills the Archimedian carry and yields complete periodicity classification of valuations. Understanding how *two* localizations $p$ and $q$ interact globally is literally Track 1 ($|S| = 2 \to 3$).
-
-| Aspect | Assessment |
-| --- | --- |
-| **Near-term feasibility** | **High** (clean, instructive comparison theorems, easy to formalize in Lean over `Polynomial (ZMod p)`). |
-| **Full-proof feasibility** | **Indirect**—does not prove Conjecture 3 over $\mathbb{Z}$ on its own, but sharpens what Track 4's Archimedian invariant must capture. |
+1. **函数域 $\mathbb{F}_q[t]$**：对首一不可约多项式令 $D(P) = 1$ 并按 Leibniz 法则延拓，由于非阿基米德次数满足超度量三角不等式，只要 $D(f) \ne 0$ 必有 $\deg(D(f)) < \deg(f)$ 。因此 $\mathbb{F}_q[t]$ 上**平凡无非平凡循环也无发散轨道**（在 Lean 中极易形式化）。
+2. **对 $\mathbb{Z}$ 的启示**：这精准定位了 Conjecture 3 全部难度的根源——**阿基米德进位**（在 $\mathbb{Z}$ 中将 $\omega(n)$ 个大小约 $n / p_i$ 的整数相加，当 $\sum v_p(n) / p > 1$ 时总和可以超过 $n$ ）。
+3. **有理数 $\mathbb{Q}$ 与数域 / $p$-adic 域**（Barbeau 1961；Emmons–Xiao 等 2023）：局部化到单个素数 $p$ 消除了阿基米德进位，使赋值周期性可完整分类；两个局部化之间的全局耦合恰好就是路线 1 的 $\lvert S \rvert = 2 \to 3$ 。
 
 ---
 
-### Track 6 — Computational & Certified Hybrid Verification
+### 路线 6 — 混合计算验证与 Lean 证书化
 
-A disciplined computational track both extends verified boundaries dramatically and feeds empirical discoveries back into Tracks 1–4. Major milestones achieved in PR #5 (`notes/computations.md`, `scripts/`):
+来自 [`notes/computations.md`](notes/computations.md) 与 [`scripts/`](scripts/) 的已达成计算里程碑：
 
-1. **General cycles with $p^p$-divergence pruning (`cyc.c`):**
-   - **✅ Verified $[1, 10^9)$:** 0 nontrivial cycles, **0 unresolved orbits** ($39{,}735{,}336$ orbits iterated, $1{,}260{,}194$ hit $p^p$ and diverged; max orbit length before dropping below $n$ or diverging was just **8 steps**; peak $4.6 \times 10^9$; 135 s single-core).
-   - **🚧 In progress:** $[10^9, 10^{11})$.
-2. **CRT smooth-box DAG verification (`smooth_box_crt.py`):**
-   - Key insight: an edge in $\mathcal{B}_S$ is uniquely determined by support $A \subsetneq S$ and $T = B(n)$ via CRT inversion $e_p \equiv T(R/p)^{-1} \pmod p$, skipping almost the entire box!
-   - **✅ Verified up to $X = 47$** (box size $6.15 \times 10^{17}$, only $9{,}913{,}413$ valid edges, max path length **7**, **0 cycles**, 352 s single-threaded Python).
-   - **Proven computational corollary:** Every nontrivial cycle (of any length) contains at least one prime factor $\ge 53$.
-3. **Bounded-$\omega$ independent verification (`omega2_cycles.py`):**
-   - Checked all $\omega \le 2$ states on primes $\le 3{,}000$ ($356{,}714$ states with in-class edges, max path 10, **0 cycles**), matching Theorem 7.2.
-   - **Next computational target:** Build an analogous $\omega \le 3$ transition explorer to identify worst-case up-step chains before attempting the $\omega \le 3$ proof!
-4. **Certified bounds in Lean 4:**
-   - Prime-reciprocal sums (59 primes for L0.9; parity-sharpened sums; bounded-$s$ Giuga-type branch-and-bound trees) can be certified directly in Lean 4 via `decide` / `norm_num`.
+1. **带 $p^p$ 发散剪枝的一般循环搜索（[`cyc.c`](scripts/compute/cyc.c)）**：
+   - ✅ **已验证 $[1, 10^9)$**：**0 个非平凡循环，0 条未决轨道**（共迭代 $39{,}735{,}336$ 条轨道，其中 $1{,}260{,}194$ 条碰到 $p^p$ 发散；最长仅走 8 步，峰值 $4.6 \times 10^9$ ，单核 135 秒）。
+   - 🚧 **进行中**： $[10^9, 10^{11})$ 。
+2. **CRT 光滑盒 DAG 枚举（[`smooth_box_crt.py`](scripts/smooth_box_crt.py)）**：
+   - 核心技巧：盒内每条边由支撑集 $A \subsetneq S$ 与 $T = B(n)$ 通过中国剩余定理 $e_p \equiv T (R / p)^{-1} \pmod{p}$ 唯一反解，跳过绝大部分盒内状态。
+   - ✅ **已验证至 $X = 47$**（盒大小 $6.15 \times 10^{17}$ ，仅 $9{,}913{,}413$ 条有效边，最长路径 7，**0 个循环**，单线程 Python 352 秒）。
+   - **已证实的计算推论**：任意长度的非平凡循环都必含至少一个 $\ge 53$ 的素因子。
+3. **有界 $\omega$ 独立核验（[`omega2_cycles.py`](scripts/omega2_cycles.py)）**：
+   - 核验了所有素数 $\le 3{,}000$ 上的 $\omega \le 2$ 状态（ $356{,}714$ 个有类内出边的状态，最长路径 10，**0 个循环**），与定理 7.2 完全一致。
+   - **下一步计算目标**：编写 $\omega \le 3$ 转移探索脚本，摸清最长上升链与最坏局部块形态，直接服务于 $\omega \le 3$ 证明。
+4. **Lean 4 证书化**：前 59 个素数倒数和（L0.9）、奇偶界与小支撑验证均可直接通过 `decide` / `norm_num` 在 Lean 4 中生成机检证明。
 
 ---
 
-## 4. Recommended Lean 4 Modular Architecture
+## 4. Lean 4 模块规划与迭代节奏
 
-Following the repo convention (*"Longer proofs can be split into more files inside the same folder"*), we can grow `LeanLab/A003415/` cleanly without touching `no_nontrivial_cycles`'s statement:
+沿用本仓库“长证明按子文件拆入同一目录”的规范，规划 `LeanLab/A003415/` 目录如下：
 
 ```text
 LeanLab/A003415/
-├── ROADMAP.md                # This file
-├── ArithmeticDerivative.lean # Definition, #guard checks, basic API, fixed points, main conjecture
-├── Valuations.lean           # Layer 0: U-A Thms 4 & 5, logAd : ℕ → ℚ, ReducedCycle (C1-C4), Bridges A-D
-├── TwoCycles.lean            # Track 2: 2-cycle ↔ Conjecture 4, parity, ω(nm) ≥ 59, min(n,m) > 2.16e56
-├── BoundedOmega.lean         # Track 1: Thm 7.2 (no ω ≤ 2 cycles via predecessor-pairing) & Cor 7.3 (|S| ≤ 3)
-├── SquarefreeCycles.lean     # Track 3: Squarefree k-cycles lower bound (≥ 59 primes; k=3 > 10^750000)
-└── Subderivative.lean        # Track 1: D_S definition, Emmons-Xiao (|S|=1), trichotomy for |S|=2
+├── ROADMAP.md                # 本文件（中文总路线图与进度批注）
+├── ArithmeticDerivative.lean # 定义、#guard 校验、基础法则、不动点与主猜想
+├── notes/                    # 纸面证明、计算记录与文献笔记
+├── scripts/                  # C / Python 穷举与验证脚本
+├── Valuations.lean           # Layer 0：U-A 定理 4 & 5、logAd : ℕ → ℚ、ReducedCycle (C1-C4) 与桥 A-D 接口
+├── TwoCycles.lean            # 路线 2：2-循环 ⇔ Conjecture 4、奇偶性、ω(nm) ≥ 59、min(n,m) > 2.16e56
+├── BoundedOmega.lean         # 路线 1：定理 7.2（前驱配对排除 ω ≤ 2）与推论 7.3（排除 |S| ≤ 3）
+├── SquarefreeCycles.lean     # 路线 3：无平方因子 k-循环下界（≥ 59 素数；k=3 > 10^750000）
+└── Subderivative.lean        # 路线 1：D_S 定义、Emmons-Xiao (|S|=1) 与 |S|=2 完整三分律
 ```
 
-### Immediate Concrete Sprint Order
+### 近期迭代顺序
 
-1. **Sprint 1 (Zero-`sorry` foundation — ✅ Done):** `arithDeriv_prime`, `arithDeriv_mul`, `arithDeriv_prime_pow`, `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff` are proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean).
-2. **Sprint 2 (Layer 0 + `Valuations.lean` & `TwoCycles.lean`):** Prove U–Å Theorems 4 & 5, define `logAd : ℕ → ℚ`, formalize `ReducedCycle` (C1–C4) + zero-`sorry` Bridge A–D reduction wrappers, and prove L0.8, L0.9 ($\omega(nm) \ge 59$, $\min(n, m) > 2.16 \times 10^{56}$), and L0.12.
-3. **Sprint 3 (`BoundedOmega.lean` & `Subderivative.lean`):** Formalize L0.6 (Full-Support Exclusion), **Theorem 7.2** (no $\omega \le 2$ cycles via disjoint predecessor-pairing), **Corollary 7.3** (no $|S| \le 3$ cycles), and $|S| = 1, 2$ trichotomies.
-4. **Sprint 4 (Research Frontier — $\omega \le 3$ / $|S| = 4$ & `SquarefreeCycles.lean`):** Formalize L0.10 (squarefree $k$-cycles), run an $\omega \le 3$ transition explorer to test generalized block-pairing, and investigate 3-cycle $S_1 \sqcup S_2$ factorization identities.
+1. **Sprint 1（基础微积分与不动点 — ✅ 已完成）**：已在 [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 中零 `sorry` 证完 `arithDeriv_prime`、`arithDeriv_mul`、`arithDeriv_prime_pow`、`arithDeriv_prime_pow_self` 与 `arithDeriv_eq_self_iff`。
+2. **Sprint 2（`Valuations.lean` 与 `TwoCycles.lean`）**：形式化 U–Å 定理 4 & 5、有理数对数导数 `logAd : ℕ → ℚ`、`ReducedCycle`（C1–C4）与桥 A–D 零 `sorry` 归约接口，以及 L0.8、L0.9（ $10^{56}$ 下界）与 L0.12。
+3. **Sprint 3（`BoundedOmega.lean` 与 `Subderivative.lean`）**：形式化满支撑排除引理（L0.6）、**定理 7.2**（无 $\omega \le 2$ 循环）、**推论 7.3**（无 $\lvert S \rvert \le 3$ 循环）以及 $\lvert S \rvert = 1, 2$ 三分律。
+4. **Sprint 4（新前沿 — $\omega \le 3$ / $\lvert S \rvert = 4$ 与 `SquarefreeCycles.lean`）**：形式化 L0.10（无平方因子 $k$-循环下界），编写 $\omega \le 3$ 计算探索脚本检验推广块配对，并推进一般 3-循环的 $S_1 \sqcup S_2$ 分解分析。
 
 ---
 
-## 5. Key References
+## 5. 主要参考文献
 
 * E. J. Barbeau, *Remarks on an arithmetic derivative*, Canad. Math. Bull. 4 (1961), 117–122.
 * V. Ufnarovski and B. Åhlander, *How to differentiate a number*, J. Integer Seq. 6 (2003), Article 03.3.4.
@@ -363,46 +329,18 @@ LeanLab/A003415/
 * G. Balzarotti and P. P. Lava, *La derivata aritmetica*, Hoepli, 2013.
 * P. Haukkanen, J. K. Merikoski, and T. Tossavainen, *Arithmetic subderivatives and Leibniz-additive functions*, Ann. Math. Inform. 50 (2019), 145–157.
 * B. Emmons and X. Xiao, *The arithmetic partial derivative*, J. Integer Seq. 25 (2022), Article 22.4.7 (arXiv:2201.12453).
-* B. Emmons, X. Xiao, et al., *A generalization of arithmetic derivative to $p$-adic fields and number fields*, arXiv:2307.04912 (2023).
+* B. Emmons, X. Xiao, et al., *A generalization of arithmetic derivative to* $p$-adic *fields and number fields*, arXiv:2307.04912 (2023).
 * D. Borwein, J. M. Borwein, P. B. Borwein, and R. Girgensohn, *Giuga's conjecture on primality*, Amer. Math. Monthly 103 (1996), 40–50.
-* W. Butske, L. M. Jaje, and D. R. Mayernik, *On the equation $\sum_{p \mid N} 1/p + 1/N = 1$, pseudoperfect numbers, and perfectly weighted graphs*, Math. Comp. 69 (2000), 407–420.
+* W. Butske, L. M. Jaje, and D. R. Mayernik, *On the equation* $\sum_{p \mid N} 1/p + 1/N = 1$, *pseudoperfect numbers, and perfectly weighted graphs*, Math. Comp. 69 (2000), 407–420.
 
 ---
 
-## 6. Progress Log
+## 6. 进度批注（Progress Log）
 
-> Every update to A003415 should update the Layer 0 / sprint status above and append a dated
-> annotation below.
+> 每次对 A003415 的更新都应同步刷新上文进度表，并在本节末尾追加带日期的批注。
 
-* **2026-12-17 (`353800c`):** Proved `arithDeriv_prime`, `arithDeriv_mul`, `arithDeriv_prime_pow`,
-  `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff` in
-  [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) — completing **L0.1**, **L0.2**, and
-  **Sprint 1**.
-* **2026-12-17 (`d280223`, `32482ae`):** Added this multi-track proof roadmap (Layer 0 foundations,
-  Tracks 1–6, and Lean 4 modular architecture) and synced status tables with `353800c`.
-* **2026-12-17 (backward-to-forward blueprint):** Added **L0.11** (complete-additivity balance
-  $\sum f(B_i) = \sum f(\operatorname{rad}(n_i))$) and **Section 2** — a backward-derived forward
-  proof blueprint factoring `no_nontrivial_cycles` through `ReducedCycle` invariants **(C1)–(C4)**
-  into four minimal sufficient closing bridges (**A**: cycle-length split, **B**: support
-  induction, **C**: separating potential/invariant, **D**: lower/upper quantitative sandwich).
-  Also verified numerically on $S = \{2,3,5,7,11,13\}$ that naive pointwise descent $B(n) < \operatorname{rad}(n)$
-  when $\max S \mid n$ is *false* (e.g., $n = 2 \cdot 13^{11} \mapsto 5 \cdot 7 \cdot 13^{10}$),
-  confirming that Bridge B / Track 1 must rely on global cycle-level constraints.
-* **2026-12-17 (PR #5 sync — `74b82e3`, `d6ae9f3` on `a003415-proofs-and-computations`):**
-  Major theoretical & computational advances integrated into Layer 0, Stage 2–4, Track 1, Track 2,
-  and Track 6:
-  - **Proved on paper (Thm 7.2 & Cor 7.3):** No nontrivial cycle has $\omega(n_i) \le 2$ everywhere
-    (via *disjoint predecessor-pairing* $L(n_{i-1}) L(n_i) < 0.9 < 1$ for every up-step $L(n_i) > 1$),
-    immediately ruling out all $|S| \le 3$ subderivative cycles! Shifted Track 1 / Bridge B frontier
-    to $\omega \le 3$ ($|S| = 4$) and upgraded Bridge C to highlight **block-pairing descent**.
-  - **Strengthened $k$-cycle AM-GM (Thm 4.3(3)):** $\sum_{p \in S} \frac{\min(p-1, k-1)}{p} > 2$
-    (added as **L0.12**).
-  - **Semiprime 2-cycle $q_1 = 2$ bound (Prop. 5.5):** Forces $\ge 1{,}300$ odd primes (up to
-    $10{,}663$) and $n > 10^{4586}$.
-  - **Computations:** Ruled out all cycles with least element $\le 10^9$ (`cyc.c`, 0 unresolved,
-    max 8 steps; $[10^9, 10^{11})$ running) and all $47$-smooth cycles (`smooth_box_crt.py` via CRT
-    inversion, $6.15 \times 10^{17}$ box, $9.91 \times 10^6$ edges, max path 7 $\implies$ every
-    cycle has a prime factor $\ge 53$).
-* **2026-12-18 (PR #5 merged layout):** The notes and scripts from PR #5 live in
-  [`notes/`](notes/README.md) and [`scripts/`](scripts/) inside this folder (not `docs/A003415/`
-  and `scripts/A003415/` as in the branch snapshot cited above).
+* **2026-12-17（`353800c`）**：在 [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 中完成 `arithDeriv_prime`、`arithDeriv_mul`、`arithDeriv_prime_pow`、`arithDeriv_prime_pow_self` 与 `arithDeriv_eq_self_iff` 的 Lean 4 证明，完成 **L0.1**、**L0.2** 与 **Sprint 1**。
+* **2026-12-17（`d280223`、`32482ae`）**：建立多路线证明路线图（Layer 0 基础、六条攻关路线与 Lean 4 模块规划）并与 `353800c` 同步状态。
+* **2026-12-17（`06c134b`）**：新增 **L0.11**（完全加性守恒 $\sum f(B_i) = \sum f(\operatorname{rad}(n_i))$ ）及**第 2 节反推转正向蓝图**，通过 `ReducedCycle`（C1–C4）提炼出四座最小充分闭环桥（A/B/C/D）；并在 $S = \lbrace 2, 3, 5, 7, 11, 13 \rbrace$ 上数值证伪了“ $\max S \mid n$ 时必有 $B(n) < \operatorname{rad}(n)$ ”的朴素局部猜想（反例 $n = 2 \cdot 13^{11} \mapsto 5 \cdot 7 \cdot 13^{10}$ ），确认桥 B / 路线 1 必须依赖全局闭环约束。
+* **2026-12-17–18（PR #5 合并：`5be835f`、`5cd7f66`、`69a4e63`）**：并入 [`notes/`](notes/README.md) 与 [`scripts/`](scripts/) 中的重大理论与计算进展——纸面证明 **定理 7.2 与推论 7.3**（不交前驱配对排除全部 $\omega \le 2$ 循环与 $\lvert S \rvert \le 3$ 循环，前沿推进至 $\omega \le 3$ / $\lvert S \rvert = 4$ ）、加强 $k$-循环 AM-GM（L0.12）、补齐半素数 $q_1 = 2$ 下界 $n > 10^{4586}$ ；计算排除最小元 $\le 10^9$ 的一般循环（0 未决）及全部 47-光滑循环（CRT 枚举 $6.15 \times 10^{17}$ 状态，推得任意循环必含 $\ge 53$ 的素因子）。
+* **2026-12-18（中文化与公式校验）**：将全部 5 份路线图统一改为中文，并按 GitHub GFM / MathJax 实测规范修复所有中文标点邻接 `$` 空格、表格竖线（统一用 `\lvert \dots \rvert`）、集合花括号（统一用 `\lbrace \dots \rbrace`）及转义符（去除 `\#`、`\,`、`\;`），经 GitHub Markdown API 实测全部公式零泄漏且正确编译。

@@ -1,31 +1,29 @@
-# Proof Roadmap: Representations by Sums of the First `n` Primes (OEIS A007504)
+# 证明路线图：前 $n$ 个素数和的表出猜想（OEIS A007504）
 
-**Status:** Placeholder (not started yet)
+**状态**：占位符（尚未开工）
 
-**Target theorem** ([`SumsOfPrimeSums.lean`](SumsOfPrimeSums.lean)):
+**目标定理**（[`SumsOfPrimeSums.lean`](SumsOfPrimeSums.lean)）：
 
 ```lean
 theorem sun_conjecture (n : ℕ) (hn : 5340 ≤ n) :
     ∃ i j k, 0 < i ∧ 0 < j ∧ 0 < k ∧ n = primeSum i + primeSum j + 2 * primeSum k
 ```
 
-**Conjecture** (Zhi-Wei Sun): Every integer $n \ge 5340$ can be written as $S(i) + S(j) + 2S(k)$
-with $i, j, k > 0$, where $S(m)$ is the sum of the first $m$ primes.
+**猜想**（孙智伟 / Zhi-Wei Sun）：记 $S(m)$ 为前 $m$ 个素数之和，则每个整数 $n \ge 5340$ 都可表示为 $S(i) + S(j) + 2 S(k)$ （ $i, j, k > 0$ ）。
 
 ---
 
-## Planned Sections (TBD)
+## 计划章节（待补充）
 
-* **Core obstructions & literature:** *To be drafted when work on A007504 begins.*
-* **Attack tracks:** *To be drafted.*
-* **Lean 4 milestones:** *To be drafted.*
+* **核心障碍与文献综述**：*开工后补充。*
+* **攻关路线**：*开工后补充。*
+* **Lean 4 阶段目标**：*开工后补充。*
 
 ---
 
-## Progress Log
+## 进度批注（Progress Log）
 
-> Every update to this problem should update the relevant milestone status above and append a dated
-> annotation below.
+> 每次对该问题的更新都应同步刷新阶段状态，并在下方追加带日期的批注。
 
-* **2026-12-17:** Created placeholder roadmap alongside the stated conjecture (`sun_conjecture`) in
-  [`SumsOfPrimeSums.lean`](SumsOfPrimeSums.lean).
+* **2026-12-17**：建立占位路线图，对应 [`SumsOfPrimeSums.lean`](SumsOfPrimeSums.lean) 中已陈述的主猜想 `sun_conjecture`。
+* **2026-12-18**：统一转为中文并校验公式格式。
