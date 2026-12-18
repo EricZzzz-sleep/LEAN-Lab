@@ -28,6 +28,9 @@ include warm-up lemmas: known facts that are useful on the way to the conjecture
 
 ### Current: A003415
 
+See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the multi-track proof roadmap
+(Layer 0 proved foundations, six divergent attack tracks, and Lean 4 sprint plan).
+
 | Result | Lean name | Status |
 | --- | --- | --- |
 | `0' = 0`, `1' = 0` | `arithDeriv_zero`, `arithDeriv_one` | ✅ |
@@ -57,7 +60,9 @@ yet. A failing `#guard` means a definition no longer matches the OEIS data.
 ```text
 LeanLab.lean                        imports every problem
 LeanLab/
-├── A003415/ArithmeticDerivative.lean
+├── A003415/
+│   ├── ArithmeticDerivative.lean
+│   └── ROADMAP.md
 ├── A088643/PrimeSumRows.lean
 ├── A268642/Seelmann.lean
 ├── A006093/PrimeReciprocalSums.lean
