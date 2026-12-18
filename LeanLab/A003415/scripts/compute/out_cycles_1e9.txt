@@ -1,0 +1,5 @@
+fixed 4
+fixed 27
+fixed 3125
+fixed 823543
+SUMMARY lo=1 hi=1000000000 pp_mult=278009762 first_step_down=682254896 iterated=39735336 ->diverge_pp=1260194 unresolved=0 fixed=4 CYCLES=0 maxsteps=8 meansteps=2.016 maxpeak=4606898485(n=867361250)

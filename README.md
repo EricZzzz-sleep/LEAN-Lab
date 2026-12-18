@@ -33,6 +33,9 @@ the way to the conjecture.
 See [`LeanLab/A003415/ROADMAP.md`](LeanLab/A003415/ROADMAP.md) for the proof roadmap
 (Layer 0 proved foundations, backward-derived forward proof blueprint with four closing bridges,
 six divergent attack tracks, and Lean 4 sprint plan).
+Pen-and-paper proofs and computational evidence are in
+[`LeanLab/A003415/notes/`](LeanLab/A003415/notes/README.md) (in Chinese), with scripts in
+[`LeanLab/A003415/scripts/`](LeanLab/A003415/scripts/).
 
 | Result | Lean name | Status |
 | --- | --- | --- |
@@ -76,7 +79,9 @@ LeanLab.lean                        imports every problem
 LeanLab/
 ├── A003415/
 │   ├── ArithmeticDerivative.lean
-│   └── ROADMAP.md
+│   ├── ROADMAP.md
+│   ├── notes/                  pen-and-paper proofs and computations
+│   └── scripts/                search scripts
 ├── A088643/
 │   ├── PrimeSumRows.lean
 │   └── ROADMAP.md
