@@ -49,9 +49,11 @@ Everything in Layer 0 has a complete elementary proof and directly underpins all
 | **L0.6** | Full-Support Exclusion Lemma | For any finite prime set $S$ with $|S| \ge 2$, if $\operatorname{supp}(n) = S$ and $\forall p \in S,\; v_p(n) < p$, then $B(n) \ge |S| \ge 2$ and $\gcd(B(n), \prod_{p\in S} p) = 1$, so $n'$ has a prime factor outside $S$. | Planned |
 | **L0.7** | Multiplicative balance & AM-GM | Along any nontrivial $k$-cycle, $\prod_{i=0}^{k-1} L(n_i) = 1$ with not all $L(n_i) = 1$, hence $\sum_{i=0}^{k-1} L(n_i) > k$. | Planned |
 | **L0.8** | 2-cycle $\iff$ Conjecture 4 | $(n, m)$ is a nontrivial 2-cycle $\iff$ $n, m$ are squarefree, $\gcd(n, m) = 1$, and $\bigl(\sum_{p\mid n}\frac{1}{p}\bigr)\bigl(\sum_{q\mid m}\frac{1}{q}\bigr) = 1$. (Converse holds because $\gcd(n, n') = \gcd(m, m') = 1$ forces $n \mid m'$ and $m \mid n'$.) | Planned |
-| **L0.9** | Elementary 2-cycle lower bound | Any 2-cycle $(n, m)$ satisfies $\omega(nm) \ge 59$, $nm \ge 277\# \approx 8.77 \times 10^{112}$, $\max(n, m) > 2.96 \times 10^{56}$, and $\min(n, m) > 2.16 \times 10^{56}$. | Planned |
-| **L0.10** | Squarefree $k$-cycle lower bound | Any squarefree $k$-cycle ($k \ge 2$) satisfies $\sum_{p \mid \prod n_i} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (since adjacent elements are coprime, each prime divides at most $\lfloor k/2 \rfloor$ terms). Hence $\omega(\prod n_i) \ge 59$ for all $k \ge 2$, and for $k = 3$: $\sum \frac{1}{p} > 3$, forcing $\ge 361{,}139$ distinct primes (up to $5{,}195{,}977$) and $\max n_i > 10^{750{,}000}$. | Planned |
-| **L0.11** | Complete-additivity balance | For **every** completely additive $f : \mathbb{N}_{>0} \to \mathbb{R}$, any nontrivial $k$-cycle satisfies $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ (since $f(n_{i+1}) - f(n_i) = f(B(n_i)) - f(\operatorname{rad}(n_i))$ telescopes to $0$). Special cases: $f = \log$ gives $\prod L(n_i) = 1$; $f = \Omega$ gives $\sum \Omega(B(n_i)) = \sum \omega(n_i)$; $f = L$ gives $\sum L(B(n_i)) = \sum L(\operatorname{rad}(n_i))$; $f = v_p$ gives $\sum v_p(B(n_i)) = \#\{i : p \mid n_i\}$. | Planned |
+| **L0.9** | Elementary 2-cycle lower bound | Any 2-cycle $(n, m)$ satisfies $\omega(nm) \ge 59$, $nm \ge 277\# \approx 8.7715 \times 10^{112}$, $\max(n, m) > 2.96 \times 10^{56}$, and $\min(n, m) > 2.1601 \times 10^{56}$. (Verified in exact rational arithmetic in PR #5 `two_cycle_bounds.py`.) | Proved on paper; Lean planned |
+| **L0.10** | Squarefree $k$-cycle lower bound | Any squarefree $k$-cycle ($k \ge 2$) satisfies $\sum_{p \mid \prod n_i} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (since adjacent elements are coprime, each prime divides at most $\lfloor k/2 \rfloor$ terms). Hence $\omega(\prod n_i) \ge 59$ for all $k \ge 2$, and for $k = 3$: $\sum \frac{1}{p} > 3$, forcing $\ge 361{,}139$ distinct primes (up to $5{,}195{,}977$) and $\max n_i > 10^{750{,}000}$. | Proved on paper; Lean planned |
+| **L0.11** | Complete-additivity balance | For **every** completely additive $f : \mathbb{N}_{>0} \to \mathbb{R}$, any nontrivial $k$-cycle satisfies $\sum_{i=0}^{k-1} f(B(n_i)) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$ (since $f(n_{i+1}) - f(n_i) = f(B(n_i)) - f(\operatorname{rad}(n_i))$ telescopes to $0$). Special cases: $f = \log$ gives $\prod L(n_i) = 1$; $f = \Omega$ gives $\sum \Omega(B(n_i)) = \sum \omega(n_i)$; $f = L$ gives $\sum L(B(n_i)) = \sum L(\operatorname{rad}(n_i))$; $f = v_p$ gives $\sum v_p(B(n_i)) = \#\{i : p \mid n_i\}$. | Proved on paper; Lean planned |
+| **L0.12** | Strengthened $k$-cycle AM-GM (PR #5 Thm 4.3(3)) | With $E_p = \min(p - 1, k - 1)$, every nontrivial $k$-cycle satisfies $\sum_{p \in S} \frac{E_p}{p} > 2$ (since each run of length $\ell_j = e_j + 1$ has sum $\ell_j e_j / 2 \le \ell_j E_p / 2$). For $k = 3$: $\frac{1}{2}[2 \in S] + \sum_{p \in S, p \ge 3} \frac{2}{p} > 2$, forcing $\ge 4$ odd primes in $S$. | Proved on paper; Lean planned |
+| **L0.13** | No $\omega \le 2$ cycles & $|S| \le 3$ exclusion (PR #5 Thm 7.2 & Cor 7.3) | **No nontrivial cycle has $\omega(n_i) \le 2$ for every $i$.** Proved via *disjoint predecessor-pairing*: every up-step $n_i = x^\alpha y$ ($L(n_i) > 1$) forces $L(n_{i-1}) < 1$ and $L(n_{i-1}) L(n_i) < 1$ (in fact $< 0.9$), contradicting $\prod L(n_i) = 1$. **Corollary:** for any three primes $S = \{p, q, r\}$, $D_S$ has no nontrivial cycles, so every nontrivial cycle has **$|S| \ge 4$** and **$\max_i \omega(n_i) \ge 3$**. | ✅ Proved on paper (PR #5); Lean planned |
 
 *Proof sketch of L0.9:* By L0.7 and L0.8, $\sum_{p \mid nm} \frac{1}{p} = L(n) + L(m) > 2$. Since $\sum_{i=1}^{58} \frac{1}{p_i} \approx 1.99874 < 2 < 2.00235 \approx \sum_{i=1}^{59} \frac{1}{p_i}$ ($p_{59} = 277$), we get $\omega(nm) \ge 59$ and $nm \ge 277\# \approx 8.771 \times 10^{112}$, so $\max(n, m) > \sqrt{277\#} \approx 2.962 \times 10^{56}$. For $n = \min(n, m)$, if $n < 149\# \approx 1.492 \times 10^{57}$, then $\omega(n) \le 34$, so $L(n) \le \sum_{i=1}^{34} \frac{1}{p_i} < 1.88$, giving $1.88\,n^2 > nm \ge 277\# \implies n > \sqrt{277\#/1.88} \approx 2.160 \times 10^{56}$.
 
@@ -68,11 +70,11 @@ backward derivation yields the forward proof blueprint below.
 ```mermaid
 flowchart LR
     S1["Stage 1: Core Calculus & Fixed Points (L0.1-L0.2, Done)"]
-    S2["Stage 2: Master Cycle Reduction (L0.3-L0.7, L0.11 -> C1-C4)"]
-    S3["Stage 3: Partial Eliminations (|S|<=2, 2-cycle>10^56, sqfree k-cycles)"]
+    S2["Stage 2: Master Cycle Reduction (L0.3-L0.7, L0.11-L0.13 -> C1-C4)"]
+    S3["Stage 3: Partial Eliminations (omega<=2 & |S|<=3, 2-cycle>10^56, 47-smooth, min>10^9)"]
     BA["Bridge A: Cycle-Length Split (A1 + A2 + A3)"]
-    BB["Bridge B: Support Induction (B1 Done + B2)"]
-    BC["Bridge C: Separating Potential / Invariant (C1)"]
+    BB["Bridge B: Support / Omega Induction (B1 Done + B2)"]
+    BC["Bridge C: Block Pairing / Separating Potential (C1)"]
     BD["Bridge D: Lower/Upper Sandwich (D1 + D2)"]
     END["Stage 5: theorem no_nontrivial_cycles"]
 
@@ -83,8 +85,9 @@ flowchart LR
     S2 --> BC --> END
     S2 --> BD --> END
     S3 -.->|"feeds base cases & lower bounds"| BA
-    S3 -.->|"B1 (|S|<=2) proved"| BB
-    S3 -.->|"D1 (k=2 & sqfree) proved"| BD
+    S3 -.->|"B1 (|S|<=3, omega<=2) proved"| BB
+    S3 -.->|"up-step pairing realized for omega<=2"| BC
+    S3 -.->|"D1 (k=2, sqfree, 47-smooth, 10^9)"| BD
 ```
 
 ### Stage 1 — Core Calculus & Fixed Points (✅ Proved)
@@ -102,22 +105,31 @@ support $S = \bigcup_{i=0}^{k-1} \operatorname{supp}(n_i)$ satisfying all four i
 * **(C2) Radical–excess coprime factorization:** Writing $n_i = u_i \operatorname{rad}(n_i)$,
   $n_{i+1} = u_i B_i$ with $B_i = \operatorname{rad}(n_i) L(n_i) \in \mathbb{N}$ and
   $\gcd(B_i, n_i) = 1$.
-* **(C3) Finite-support closure & strict support:** $|S| \ge 3$, $\operatorname{supp}(n_i) \subsetneq S$
-  for every $i$, and $\operatorname{supp}(B_i) \subseteq S \setminus \operatorname{supp}(n_i)$
-  (each step is an $S$-unit transition inside $\mathcal{B}_S$).
-* **(C4) Complete-additivity balance:** For every completely additive $f : \mathbb{N}_{>0} \to \mathbb{R}$,
+* **(C3) Finite-support closure & strict support:** $|S| \ge 4$ and $\max_i \omega(n_i) \ge 3$
+  (by L0.13), $\operatorname{supp}(n_i) \subsetneq S$ for every $i$, and
+  $\operatorname{supp}(B_i) \subseteq S \setminus \operatorname{supp}(n_i)$
+  (each step is an $S$-unit transition inside $\mathcal{B}_S$; computationally $\max S \ge 53$ and
+  $\min_i n_i > 10^9$).
+* **(C4) Complete-additivity balance & weighted AM-GM:** For every completely additive
+  $f : \mathbb{N}_{>0} \to \mathbb{R}$,
   $\sum_{i=0}^{k-1} f(B_i) = \sum_{i=0}^{k-1} f(\operatorname{rad}(n_i))$
   (giving $\prod L(n_i) = 1$, $\sum L(n_i) > k$, $\sum \Omega(B_i) = \sum \omega(n_i)$, and
-  $\sum v_p(B_i) = \#\{i : p \mid n_i\}$).
+  $\sum v_p(B_i) = \#\{i : p \mid n_i\}$), and $\sum_{p \in S} \frac{\min(p-1, k-1)}{p} > 2$ (L0.12).
 
-### Stage 3 — Unconditional Partial Eliminations (Proved / Ready for Lean)
+### Stage 3 — Unconditional Partial Eliminations (Proved on Paper / Computationally Verified)
 From Stage 2 alone, deduce:
-1. **Small-support base (`B1`):** No `ReducedCycle` has $|S| \le 2$ (already built into (C3) via L0.6).
+1. **Bounded-$\omega$ & small-support base (`B1`):** No `ReducedCycle` has $\omega(n_i) \le 2$ for
+   all $i$, and hence no `ReducedCycle` has $|S| \le 3$ (L0.13, proved via predecessor-pairing in
+   PR #5 `docs/A003415/proofs.md` §7).
 2. **2-cycle characterization & lower bound:** $k = 2 \iff$ disjoint-prime Conjecture 4 (L0.8),
-   forcing $|S| \ge 59$ and $\min(n, m) > 2.16 \times 10^{56}$ (L0.9).
+   forcing $|S| \ge 59$ and $\min(n, m) > 2.1601 \times 10^{56}$ (L0.9). For semiprime $m = 2 q_2$,
+   $n > 10^{4586}$ ($\ge 1300$ odd primes up to $10{,}663$).
 3. **Squarefree $k$-cycle lower bound:** Any squarefree `ReducedCycle` satisfies
    $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k/2 \rfloor} \ge 2$ (L0.10), forcing $|S| \ge 59$
    for all $k \ge 2$ and $|S| \ge 361{,}139$ for $k = 3$.
+4. **Verified computational exclusions (PR #5 `docs/A003415/computations.md`):**
+   - No nontrivial cycle has least element $\le 10^9$ (0 unresolved orbits; max 8 steps; $[10^9, 10^{11})$ in progress).
+   - No nontrivial cycle consists of $47$-smooth numbers (CRT box enumeration of $6.15 \times 10^{17}$ states, $9.91 \times 10^6$ edges, max path 7), so every cycle uses a prime $\ge 53$.
 
 ### Stage 4 — Four Minimal Sufficient Closing Bridges (Assume Any One $\implies$ Full Proof)
 
@@ -127,8 +139,8 @@ one** bridge immediately closes `no_nontrivial_cycles` via Stage 2.
 | Bridge | Sufficient Pivot Lemmas (Assuming These $\implies$ `no_nontrivial_cycles`) | Proof Closure Mechanism | Primary Track |
 | --- | --- | --- | --- |
 | **A: Cycle-Length Split** | **A1** (Conjecture 4): No disjoint prime sets $P, Q$ have $(\sum_P \frac{1}{p})(\sum_Q \frac{1}{q}) = 1$.<br>**A2** (Squarefree $k \ge 3$): No `ReducedCycle` with $k \ge 3$ has all $n_i$ squarefree.<br>**A3** (Non-squarefree $k \ge 3$): No `ReducedCycle` with $k \ge 3$ has $\max_{i,p} v_p(n_i) \ge 2$. | Case split on $k = 2$ (killed by L0.8 + A1) vs. $k \ge 3$, then squarefree (A2) vs. non-squarefree (A3). | Tracks 2 & 3 |
-| **B: Support Induction** | **B1** (✅ Base): No `ReducedCycle` has $|S| \le 2$.<br>**B2** (Support-shrinking / $\mathcal{B}_S$ acyclicity): Either every `ReducedCycle` with $|S| \ge 3$ induces one on a strictly smaller $S'$ ($|S'| < |S|$), or directly no cyclic family of $S$-unit transitions (C3) satisfies (C1)–(C4). | Strong induction on $|S|$ (using finite support $S$ from (C3)); B1 gives base, B2 closes step. | Track 1 |
-| **C: Separating Potential / Invariant** | **C1** (Cycle-separating invariant): There exists $\Phi : \mathcal{R} \to G$ (an ordered or abelian group, e.g., $\mathbb{R}$, $\mathbb{Z}/m\mathbb{Z}$, or a weighted prime function $\Phi(n) = \sum_p w(p, v_p(n))$) such that for every `ReducedCycle`, $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) \ne 0$ (in particular, any stepwise strict potential $\Phi(D(n)) < \Phi(n)$ on $\mathcal{R} \cap D^{-1}(\mathcal{R})$, or any completely additive weight violating (C4)). | Telescoping sum $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) = 0$ on a cycle directly contradicts C1. | Tracks 4 & 5 |
+| **B: Support / $\omega$ Induction** | **B1** (✅ Proved on paper): No `ReducedCycle` has $\omega(n_i) \le 2$ everywhere (hence none has $|S| \le 3$).<br>**B2** (Support-shrinking / $\mathcal{B}_S$ acyclicity): Either every `ReducedCycle` with $|S| \ge 4$ induces one on a strictly smaller $S'$ ($|S'| < |S|$), or directly no cyclic family of $S$-unit transitions (C3) satisfies (C1)–(C4). | Strong induction on $|S|$ (or $\max_i \omega(n_i)$); B1 gives base $|S| \le 3$, B2 closes step. | Track 1 |
+| **C: Block Pairing / Separating Potential** | **C1** (Block descent or cycle-separating invariant): Either every up-step ($L(n_i) > 1$) can be covered by disjoint local blocks with $\prod_{\text{block}} L < 1$ (generalizing Theorem 7.2's 2-step predecessor-pairing $L(n_{i-1}) L(n_i) < 1$!), **or** there exists $\Phi : \mathcal{R} \to G$ with $\sum_{i=0}^{k-1} (\Phi(n_{i+1}) - \Phi(n_i)) \ne 0$ on every `ReducedCycle`. | Disjoint block products $< 1$ contradict $\prod L(n_i) = 1$; general $\Phi$ contradicts telescoping sum $= 0$. | Tracks 1, 4 & 5 |
 | **D: Quantitative Sandwich** | **D1** (Lower bound): Every `ReducedCycle` satisfies $\max_i n_i > F(k)$ or $|S| > G(k)$ (already proved for $k=2$ and squarefree $k$).<br>**D2** (Matching upper bound): Every `ReducedCycle` satisfies $\max_i n_i \le H(k) < F(k)$ or $|S| \le M(k) < G(k)$ (or a uniform cap $|S| \le M_0$ reducing to finite verification). | Direct numerical contradiction $F(k) < \max_i n_i \le H(k) < F(k)$ (or $G(k) < |S| \le M(k) < G(k)$). | Tracks 2, 3 & 6 |
 
 ### Stage 5 — Final Assembly in Lean 4
@@ -180,26 +192,25 @@ Writing $n = s \cdot m$ with $s$ $S$-smooth and $\gcd(m, \prod_{p \in S} p) = 1$
 - Consequently, **every nontrivial cycle of the full derivative $D$ is a cycle of $D_S$ inside the finite box $\mathcal{B}_S = \{s : s \mid \prod_{p \in S} p^{p-1}\}$** for $S = \bigcup_i \operatorname{supp}(n_i)$, and conversely!
 
 **The ladder:**
-1. **$|S| = 1$ (Solved — Emmons & Xiao 2022):** Full trichotomy (eventually $0$, fixed point $c \cdot p^p$, or $\to \infty$). Ready to formalize as a warm-up.
-2. **$|S| = 2$ (Solved — immediate elementary proof!):**
-   - *No-cycles proof (5 lines):* By the **Full-Support Exclusion Lemma (L0.6)**, no element of a cycle in $\mathcal{B}_{\{q, p\}}$ can be divisible by both $q$ and $p$. Hence every cycle element is a pure prime power $r^e$ ($1 \le e < r$), on which $D_S(r^e) = e r^{e-1} < r^e$ strictly decreases—impossible in a cycle.
-   - *Full trichotomy proof:* Inside $\mathcal{B}_{\{q, p\}}$ with $q < p$, every step either exits into the monotonic region $q^q \mid n$ or strictly decreases $(v_p(n), v_q(n))$ in lexicographic order.
-3. **$|S| = 3$ (First genuinely nontrivial frontier — tractable research target!):**
-   - By L0.6, no cycle element is divisible by all three primes $p_1, p_2, p_3$; every element has support size $1$ or $2$.
-   - Whenever an element has support size $2$, say $p_a^u p_b^v$ ($0 < u < p_a, 0 < v < p_b$), staying inside $\mathcal{B}_S$ without hitting full support forces:
-     $$u p_b + v p_a = p_c^w \quad (1 \le w < p_c), \qquad \text{and} \qquad \min(u, v) = 1.$$
-   - Note that $p_a p_b$ (both exponents $1$) has $L(p_a p_b) = \frac{1}{p_a} + \frac{1}{p_b} \le \frac{5}{6} < 1$, and pure prime powers $p_a^u$ have $L(p_a^u) = \frac{u}{p_a} < 1$. So the *only* way $L(s) > 1$ occurs in a cycle is via $s = p_a p_b^v$ with $v \ge 2$ and $\frac{1}{p_a} + \frac{v}{p_b} > 1$.
-   - **Concrete attack:** Analyze the coupled exponential Diophantine chains $p_b + v p_a = p_c^w$ (using modular constraints, Pillai/Catalan/Baker-type bounds, or tracking $L$ over 2- and 3-step blocks) to prove unconditionally that **no nontrivial cycle uses $\le 3$ distinct primes**.
-4. **General $|S|$ (Path to full Conjecture 3):**
-   - Seek a **support-size / inductive invariant** or show that the $S$-smooth transition subgraph on $\mathcal{B}_S$ is always a DAG.
-   - *Key observation:* L0.6 generalizes to any subset of primes—for any element $s$ in a cycle of $D_S$, its support $\operatorname{supp}(s)$ is a proper subset of $S$, and $B(s)$ must factor completely into $S \setminus \operatorname{supp}(s)$. That is a severe **$S$-unit equation** constraint:
+1. **$|S| = 1$ (✅ Proved — Emmons & Xiao 2022):** Full trichotomy (eventually $0$, fixed point $c \cdot p^p$, or $\to \infty$).
+2. **$|S| = 2$ (✅ Proved — elementary):**
+   - *No-cycles proof (5 lines):* By L0.6, every cycle element in $\mathcal{B}_{\{q, p\}}$ is a pure prime power $r^e$ ($1 \le e < r$), on which $D_S(r^e) = e r^{e-1} < r^e$ strictly decreases.
+   - *Full trichotomy proof:* Inside $\mathcal{B}_{\{q, p\}}$ ($q < p$), every step either enters the monotonic region $q^q \mid n$ or strictly decreases $(v_p(n), v_q(n))$ lexicographically.
+3. **$|S| = 3$ and ALL $\omega(n_i) \le 2$ cycles (✅ Proved on paper — PR #5 `proofs.md` Thm 7.2 & Cor 7.3!):**
+   - *Theorem 7.2:* No nontrivial cycle has $\omega(n_i) \le 2$ for every $i$. Every up-step $n_i$ ($L(n_i) > 1$) must have the form $x^\alpha y$ ($y < x$, $\alpha \ge 2$), and its predecessor $n_{i-1}$ can only be **(A)** $y^2 w$ with $2w + y = x^\alpha$ or **(B)** $z w$ with $z + w = x^\alpha y$. In both cases $L(n_{i-1}) < 1$ (so pairs $(n_{i-1}, n_i)$ are disjoint!) and $L(n_{i-1}) L(n_i) < 0.9 < 1$, contradicting $\prod L(n_i) = 1$.
+   - *Corollary 7.3:* By L0.6, any cycle in $\mathcal{B}_{\{p, q, r\}}$ satisfies $\omega(n_i) \le 2$ everywhere, so **no nontrivial cycle uses $\le 3$ distinct primes**.
+4. **$\omega(n_i) \le 3$ and $|S| = 4$ (New active frontier!):**
+   - By L0.6, ruling out cycles with $\omega(n_i) \le 3$ everywhere immediately proves $|S| = 4$ has no nontrivial cycles.
+   - *Key technical challenge:* Unlike $\omega \le 2$ (where $n_i$ has at most one prime with $v_p \ge 2$ when $n_i'$ stays in $\omega \le 2$), an $\omega = 3$ element can have shapes $x^\alpha y z$ or $x^\alpha y^\beta z$, admitting more up-step shapes and potentially consecutive up-steps—testing whether 2-step or 3-step block pairing still gives $\prod_{\text{block}} L < 1$.
+5. **General $|S|$ (Path to full Conjecture 3):**
+   - Seek a **support-size / bounded-$\omega$ induction** or a uniform block-pairing / $S$-unit obstruction on the transition digraph $G_S$ inside $\mathcal{B}_S$:
      $$\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle \qquad (T = \operatorname{supp}(s) \subsetneq S).$$
 
 | Aspect | Assessment |
 | --- | --- |
-| **Near-term feasibility** | **Very High** for $|S| = 1, 2$ (already proved); **High** for $|S| = 3$ (concrete, publishable theorem). |
-| **Full-proof feasibility** | **Low–Medium.** Turning $|S| \to |S| + 1$ into an induction requires a uniform invariant across arbitrary $S$, or a quantitative $S$-unit / Subspace Theorem obstruction on transition cycles in $\mathcal{B}_S$. |
-| **Failure mode** | Case analysis on support patterns explodes combinatorially for $|S| \ge 4$ unless replaced by a structural or analytic obstruction. |
+| **Near-term feasibility** | **Done on paper** for $|S| = 1, 2, 3$ and all $\omega \le 2$; **Medium–High** for $\omega \le 3$ / $|S| = 4$ via generalized block pairing. |
+| **Full-proof feasibility** | **Low–Medium.** Extending block pairing from $\omega \le 2$ to arbitrary $\omega$ is a genuinely promising new angle, though consecutive up-steps complicate disjointness as $\omega$ grows. |
+| **Failure mode** | Up-step shapes and multi-step chains of $L(n_i) > 1$ proliferate as $\omega$ increases unless controlled by a uniform amortised bound. |
 
 ---
 
@@ -215,10 +226,11 @@ has no solution in disjoint nonempty finite sets of primes $P, Q$.
    - If $2 \mid n$, then $2 \nmid m$ and $m' = \sum_{q \in Q} m/q \equiv |Q| \pmod 2$, so **$|Q|$ must be even** ($\ge 2$).
    - If $2 \nmid n$, since $\sum_{p \in \{3,5,7,11,13,17,19,23\}} \frac{1}{p} \approx 0.99896 < 1$, we must have **$|P| \ge 9$** (and **$|P| \ge 10$** if $2 \mid m$, since $n' = m$ even forces $|P|$ even).
 2. **Bounded-width exclusion ($|Q| = s$ fixed — Giuga / Primary Pseudoperfect bridge):**
-   - For $s = 2$ ($m = q_1 q_2$ odd, $q_1 < q_2$): $n = q_1 + q_2$ and $n' = q_1 q_2 = q_1 n - q_1^2$, which rearranges to
+   - For $s = 2$ ($m = q_1 q_2$, $q_1 < q_2$): $n = q_1 + q_2$ and $n' = q_1 q_2 = q_1 n - q_1^2$, which rearranges to
      $$\sum_{p \mid n} \frac{1}{p} + \frac{q_1^2}{n} = q_1 \qquad (q_1 \nmid n), \qquad \forall p \mid n:\; \frac{n}{p} \equiv -q_1^2 \pmod p.$$
-   - Compare with **primary pseudoperfect numbers** ($\frac{n}{p} \equiv -1 \pmod p$) and **Giuga numbers** ($\frac{n}{p} \equiv +1 \pmod p$, characterized by Grau–Oller-Marcén 2011 as $n' = an + 1$).
-   - Since $q_1 \ge 3$ and $q_1 \nmid n$, Mertens' theorem immediately forces $n > \exp(10^9)$ for $s = 2$! Borrowing the recursive prime-congruence branching of Borwein–Borwein–Borwein–Girgensohn (1996, which pushed Giuga counterexamples past $13{,}800$ digits) can push lower bounds for small $s$ dramatically further, and potentially eliminate small $s$ completely if a global congruence obstruction is found.
+     In particular (PR #5 Prop. 5.5): for $q_1 = 2$, $n$ is odd with $L(n) = 2 - 4/n > 1.99$, forcing $\ge 1{,}300$ odd primes (up to $10{,}663$) and **$n > 10^{4586}$**; for $q_1 \ge 3$, $L(n) > q_1 - 1 \ge 2$ without $q_1$ forces $n > \exp(10^9)$.
+   - Compare with **primary pseudoperfect numbers** ($\frac{n}{p} \equiv -1 \pmod p$) and **Giuga numbers** ($\frac{n}{p} \equiv +1 \pmod p$, characterized by Grau–Oller-Marcén 2011 as $n' = an + 1$). Borrowing the recursive prime-congruence branching of Borwein–Borwein–Borwein–Girgensohn (1996, which pushed Giuga counterexamples past $13{,}800$ digits) can push lower bounds for small $s$ dramatically further, and potentially eliminate small $s$ completely if a global congruence obstruction is found.
+   - *(Independent sanity check in PR #5 `twocycle_search.py`: direct branch-and-bound verified no 2-cycles with $|P| + |Q| \le 40$, consistent with $\omega(nm) \ge 59$.)*
 3. **Full-proof mechanisms to explore for Conjecture 4:**
    - **Reciprocal congruence coupling:** In a 2-cycle, *both* systems hold simultaneously:
      $$m \equiv \frac{n}{p} \pmod p \quad (\forall p \in P), \qquad n \equiv \frac{m}{q} \pmod q \quad (\forall q \in Q).$$
@@ -301,14 +313,20 @@ Studying closely related rings isolates *which exact property of $\mathbb{Z}$* p
 
 ### Track 6 — Computational & Certified Hybrid Verification
 
-A disciplined computational track both extends verified boundaries far beyond $10^7$ and feeds empirical discoveries back into Tracks 1–4:
+A disciplined computational track both extends verified boundaries dramatically and feeds empirical discoveries back into Tracks 1–4. Major milestones achieved in PR #5 (`docs/A003415/computations.md`, `scripts/A003415/`):
 
-1. **Cycle-free verification with $p^p$-divergence pruning:**
-   - Unlike naive truncation at $N = 10^7$ (which drops any trajectory exceeding $N$), any orbit that hits a multiple of $4$ ($> 4$), $27$ ($> 27$), $3125$ ($> 3125$), etc. is **provably divergent** by L0.3. Empirically, almost all escaping trajectories hit $4 \mid x$ within a handful of steps, allowing full fate classification (`zero` / `fixed` / `diverges`) up to $10^8$–$10^9$ with far fewer unresolved orbits.
-2. **Exact $\mathcal{B}_S$ smooth-box DAG verification (for Track 1):**
-   - For small prime sets $S$ (e.g., all triples $\{p_1, p_2, p_3\}$ up to $p_3 \le 100$, and initial prime prefixes $\{2, 3, 5, 7\}$, $\{2, 3, 5, 7, 11\}$), build the $S$-smooth transition graph inside $\mathcal{B}_S$ and run Tarjan's SCC algorithm to verify acyclicity and inspect maximum path lengths (revealing the "closest misses" to cycles).
-3. **Certified bounds in Lean 4:**
-   - Prime-reciprocal sums (59 primes for L0.9; parity-sharpened sums; bounded-$s$ Giuga-type branch-and-bound trees) can be certified directly in Lean 4 via `decide` / `norm_num` or external proof-producing scripts.
+1. **General cycles with $p^p$-divergence pruning (`cyc.c`):**
+   - **✅ Verified $[1, 10^9)$:** 0 nontrivial cycles, **0 unresolved orbits** ($39{,}735{,}336$ orbits iterated, $1{,}260{,}194$ hit $p^p$ and diverged; max orbit length before dropping below $n$ or diverging was just **8 steps**; peak $4.6 \times 10^9$; 135 s single-core).
+   - **🚧 In progress:** $[10^9, 10^{11})$.
+2. **CRT smooth-box DAG verification (`smooth_box_crt.py`):**
+   - Key insight: an edge in $\mathcal{B}_S$ is uniquely determined by support $A \subsetneq S$ and $T = B(n)$ via CRT inversion $e_p \equiv T(R/p)^{-1} \pmod p$, skipping almost the entire box!
+   - **✅ Verified up to $X = 47$** (box size $6.15 \times 10^{17}$, only $9{,}913{,}413$ valid edges, max path length **7**, **0 cycles**, 352 s single-threaded Python).
+   - **Proven computational corollary:** Every nontrivial cycle (of any length) contains at least one prime factor $\ge 53$.
+3. **Bounded-$\omega$ independent verification (`omega2_cycles.py`):**
+   - Checked all $\omega \le 2$ states on primes $\le 3{,}000$ ($356{,}714$ states with in-class edges, max path 10, **0 cycles**), matching Theorem 7.2.
+   - **Next computational target:** Build an analogous $\omega \le 3$ transition explorer to identify worst-case up-step chains before attempting the $\omega \le 3$ proof!
+4. **Certified bounds in Lean 4:**
+   - Prime-reciprocal sums (59 primes for L0.9; parity-sharpened sums; bounded-$s$ Giuga-type branch-and-bound trees) can be certified directly in Lean 4 via `decide` / `norm_num`.
 
 ---
 
@@ -320,18 +338,19 @@ Following the repo convention (*"Longer proofs can be split into more files insi
 LeanLab/A003415/
 ├── ROADMAP.md                # This file
 ├── ArithmeticDerivative.lean # Definition, #guard checks, basic API, fixed points, main conjecture
-├── Valuations.lean           # Layer 0: U-A Thms 4 & 5, logAd : ℕ → ℚ, radical-excess coprimality
+├── Valuations.lean           # Layer 0: U-A Thms 4 & 5, logAd : ℕ → ℚ, ReducedCycle (C1-C4), Bridges A-D
 ├── TwoCycles.lean            # Track 2: 2-cycle ↔ Conjecture 4, parity, ω(nm) ≥ 59, min(n,m) > 2.16e56
+├── BoundedOmega.lean         # Track 1: Thm 7.2 (no ω ≤ 2 cycles via predecessor-pairing) & Cor 7.3 (|S| ≤ 3)
 ├── SquarefreeCycles.lean     # Track 3: Squarefree k-cycles lower bound (≥ 59 primes; k=3 > 10^750000)
-└── Subderivative.lean        # Track 1: D_S definition, Emmons-Xiao (|S|=1), full trichotomy for |S|=2, |S|=3
+└── Subderivative.lean        # Track 1: D_S definition, Emmons-Xiao (|S|=1), trichotomy for |S|=2
 ```
 
 ### Immediate Concrete Sprint Order
 
 1. **Sprint 1 (Zero-`sorry` foundation — ✅ Done):** `arithDeriv_prime`, `arithDeriv_mul`, `arithDeriv_prime_pow`, `arithDeriv_prime_pow_self`, and `arithDeriv_eq_self_iff` are proved in [`ArithmeticDerivative.lean`](ArithmeticDerivative.lean).
-2. **Sprint 2 (Layer 0 + `TwoCycles.lean`):** Prove U–Å Theorems 4 & 5, define `logAd : ℕ → ℚ`, prove L0.8 (2-cycle $\iff$ Conjecture 4) and L0.9 ($\omega(nm) \ge 59$, $\min(n, m) > 2.16 \times 10^{56}$).
-3. **Sprint 3 (Track 1 — `Subderivative.lean`):** Formalize $D_S$, prove L0.6 (Full-Support Exclusion Lemma), complete $|S| = 1$ and $|S| = 2$ (full trichotomy, no nontrivial cycles), and launch the mathematical + computational investigation of $|S| = 3$.
-4. **Sprint 4 (Track 3 — `SquarefreeCycles.lean` + 3-cycle analysis):** Formalize L0.10 (squarefree $k$-cycles) and analyze the exact $S_1 \sqcup S_2$ factorization identities for general 3-cycles.
+2. **Sprint 2 (Layer 0 + `Valuations.lean` & `TwoCycles.lean`):** Prove U–Å Theorems 4 & 5, define `logAd : ℕ → ℚ`, formalize `ReducedCycle` (C1–C4) + zero-`sorry` Bridge A–D reduction wrappers, and prove L0.8, L0.9 ($\omega(nm) \ge 59$, $\min(n, m) > 2.16 \times 10^{56}$), and L0.12.
+3. **Sprint 3 (`BoundedOmega.lean` & `Subderivative.lean`):** Formalize L0.6 (Full-Support Exclusion), **Theorem 7.2** (no $\omega \le 2$ cycles via disjoint predecessor-pairing), **Corollary 7.3** (no $|S| \le 3$ cycles), and $|S| = 1, 2$ trichotomies.
+4. **Sprint 4 (Research Frontier — $\omega \le 3$ / $|S| = 4$ & `SquarefreeCycles.lean`):** Formalize L0.10 (squarefree $k$-cycles), run an $\omega \le 3$ transition explorer to test generalized block-pairing, and investigate 3-cycle $S_1 \sqcup S_2$ factorization identities.
 
 ---
 
@@ -369,3 +388,19 @@ LeanLab/A003415/
   Also verified numerically on $S = \{2,3,5,7,11,13\}$ that naive pointwise descent $B(n) < \operatorname{rad}(n)$
   when $\max S \mid n$ is *false* (e.g., $n = 2 \cdot 13^{11} \mapsto 5 \cdot 7 \cdot 13^{10}$),
   confirming that Bridge B / Track 1 must rely on global cycle-level constraints.
+* **2026-12-17 (PR #5 sync — `74b82e3`, `d6ae9f3` on `a003415-proofs-and-computations`):**
+  Major theoretical & computational advances integrated into Layer 0, Stage 2–4, Track 1, Track 2,
+  and Track 6:
+  - **Proved on paper (Thm 7.2 & Cor 7.3):** No nontrivial cycle has $\omega(n_i) \le 2$ everywhere
+    (via *disjoint predecessor-pairing* $L(n_{i-1}) L(n_i) < 0.9 < 1$ for every up-step $L(n_i) > 1$),
+    immediately ruling out all $|S| \le 3$ subderivative cycles! Shifted Track 1 / Bridge B frontier
+    to $\omega \le 3$ ($|S| = 4$) and upgraded Bridge C to highlight **block-pairing descent**.
+  - **Strengthened $k$-cycle AM-GM (Thm 4.3(3)):** $\sum_{p \in S} \frac{\min(p-1, k-1)}{p} > 2$
+    (added as **L0.12**).
+  - **Semiprime 2-cycle $q_1 = 2$ bound (Prop. 5.5):** Forces $\ge 1{,}300$ odd primes (up to
+    $10{,}663$) and $n > 10^{4586}$.
+  - **Computations:** Ruled out all cycles with least element $\le 10^9$ (`cyc.c`, 0 unresolved,
+    max 8 steps; $[10^9, 10^{11})$ running) and all $47$-smooth cycles (`smooth_box_crt.py` via CRT
+    inversion, $6.15 \times 10^{17}$ box, $9.91 \times 10^6$ edges, max path 7 $\implies$ every
+    cycle has a prime factor $\ge 53$). *(Note: PR #5 is currently open with a merge conflict
+    against `main` due to diverging from `4092afb`.)*
