@@ -3,17 +3,26 @@ import LeanLab.A003415.Valuations
 /-!
 # Road C: Exact No-Go Theorems for Stepwise Additive-by-Prime Potentials
 
-We formalize the two exact Farkas No-Go certificates from `scripts/potential_lp.py`:
+We formalize four exact Farkas No-Go certificates ruling out stepwise prime-additive Lyapunov
+functions, both in general `inBox` and restricted to `ω(n) ≤ 3`:
 
 * **No-Go Theorem C.1 (`no_completely_additive_lyapunov`):** There is no completely additive
   function `Φ : ℕ → ℝ` satisfying `Φ (arithDeriv n) < Φ n` for all `n ∈ inBox` with
-  `arithDeriv n ∈ inBox`. Witnessed by 9 exact edges (`certLinear19`, total multiplicity `200`,
-  primes `≤ 19`) balancing every prime exponent, and also by the stronger 25-edge certificate.
+  `arithDeriv n ∈ inBox`.
 * **No-Go Theorem C.3 (`no_prime_additive_lyapunov`):** There is no function
   `w : ℕ → ℕ → ℝ` such that `Φ_w(n) = ∑ p ∈ n.primeFactors, w p (n.factorization p)` satisfies
   `Φ_w (arithDeriv n) < Φ_w n` for all `n ∈ inBox` with `arithDeriv n ∈ inBox`. Witnessed by
-  25 exact edges (`certBank23`, total multiplicity `255276`, primes `≤ 23`) balancing every
-  prime power `(p, e)`.
+  25 exact edges (`certBank23`, total multiplicity `255276`, primes `≤ 23`).
+* **No-Go Theorem C.4 (`no_completely_additive_lyapunov_omega_le_three`):** Even restricted to
+  `ω(n) ≤ 3` and `ω(arithDeriv n) ≤ 3`, no completely additive function `Φ` strictly decreases on
+  all reduced transitions. Witnessed by 7 exact edges (`certLinearOmega3`, total multiplicity `29`,
+  primes `≤ 13`).
+* **No-Go Theorem C.5 (`no_bank_omega_lyapunov_omega_le_three`):** Even restricted to
+  `ω(n) ≤ 3` and `ω(arithDeriv n) ≤ 3`, there are no functions `w : ℕ → ℕ → ℝ` and `α : ℕ → ℝ`
+  such that `Φ(n) = α (ω(n)) + ∑ p ∈ n.primeFactors, w p (n.factorization p)` strictly decreases
+  on all reduced transitions. Witnessed by 62 exact edges (`certBankOmega3`, total multiplicity
+  `463899`, 61 prime powers, primes `≤ 5347`), simultaneously balancing every prime power `(p, e)`
+  and every `ω`-indicator `1, 2, 3`.
 -/
 
 namespace LeanLab.A003415
@@ -502,6 +511,443 @@ private theorem sum_weighted_evalPF_eq_peWeight
     simp only [peWeight, List.map_cons, List.sum_cons, Nat.cast_add]
     split_ifs <;> ring
 
+/-! ### Certificates for `ω ≤ 3` (Theorems C.4 and C.5) -/
+
+private theorem primeFactors_card_evalPF {l : List (ℕ × ℕ)} (h : validPF l = true) :
+    (evalPF l).primeFactors.card = l.length := by
+  rw [primeFactors_evalPF h, List.toFinset_card_of_nodup (validPF_nodup h), List.length_map]
+
+/-- Small primes up to 73 (whose next prime `79` satisfies `79^2 = 6241 > 5347`). -/
+def smallPrimes73 : List ℕ :=
+  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73]
+
+/-- Fast primality check valid for all `n < 6241 = 79^2`. -/
+def isPrime6241 (n : ℕ) : Bool :=
+  2 ≤ n && n < 6241 &&
+    smallPrimes73.all fun d ↦ d == n || n % d != 0
+
+private theorem smallPrimes73_complete :
+    ((List.range 79).all fun d ↦ !decide d.Prime || d ∈ smallPrimes73) = true := by
+  decide
+
+private theorem prime_of_isPrime6241 {n : ℕ} (h : isPrime6241 n = true) : n.Prime := by
+  simp only [isPrime6241, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
+  obtain ⟨⟨hn2, hnlt⟩, hdiv⟩ := h
+  have hmf_prime : n.minFac.Prime := Nat.minFac_prime (by omega)
+  have hmf_sq : n.minFac * n.minFac ≤ n ∨ n.minFac = n := by
+    by_cases h1 : n.Prime
+    · exact Or.inr (Nat.Prime.minFac_eq h1)
+    · left
+      have := Nat.minFac_sq_le_self (by omega) h1
+      simpa [sq] using this
+  rcases hmf_sq with hsq | heq
+  · have hmf_lt79 : n.minFac < 79 := by nlinarith
+    have hchk := List.all_eq_true.mp smallPrimes73_complete n.minFac
+      (List.mem_range.mpr hmf_lt79)
+    simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+      decide_eq_true_eq] at hchk
+    have hmem : n.minFac ∈ smallPrimes73 := hchk.resolve_left (not_not.mpr hmf_prime)
+    rcases hdiv n.minFac hmem with heq | hmod
+    · exact heq ▸ hmf_prime
+    · exact absurd (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd n)) hmod
+  · exact heq ▸ hmf_prime
+
+/-- Fast `validPF` using `isPrime6241` for rapid kernel checking up to `p ≤ 5347`. -/
+def fastValidPF (l : List (ℕ × ℕ)) : Bool :=
+  !l.isEmpty && (l.map Prod.fst).Nodup &&
+    l.all fun pe ↦ isPrime6241 pe.1 && 0 < pe.2 && pe.2 < pe.1
+
+/-- Fast `validEdge` using `fastValidPF`. -/
+def fastValidEdge (src new : List (ℕ × ℕ)) : Bool :=
+  fastValidPF src && fastValidPF new &&
+    ((src.map Prod.fst) ++ (new.map Prod.fst)).Nodup &&
+    (bPF src == evalPF new)
+
+private theorem validPF_of_fastValidPF {l : List (ℕ × ℕ)} (h : fastValidPF l = true) :
+    validPF l = true := by
+  simp only [fastValidPF, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+  simp only [validPF, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+  refine ⟨h.1, fun pe hpe ↦ ?_⟩
+  have h1 := h.2 pe hpe
+  exact ⟨⟨prime_of_isPrime6241 h1.1.1, h1.1.2⟩, h1.2⟩
+
+private theorem validEdge_of_fastValidEdge {src new : List (ℕ × ℕ)}
+    (h : fastValidEdge src new = true) : validEdge src new = true := by
+  simp only [fastValidEdge, Bool.and_eq_true] at h
+  simp only [validEdge, Bool.and_eq_true]
+  exact ⟨⟨⟨validPF_of_fastValidPF h.1.1.1, validPF_of_fastValidPF h.1.1.2⟩, h.1.2⟩, h.2⟩
+
+/-- **Certificate 3 (Theorem C.4, 7 edges, `ω ≤ 3`, primes `≤ 13`):**
+Every edge has `ω(src) ≤ 3` and `ω(tgt) ≤ 3`, and every prime exponent balances identically. -/
+def certLinearOmega3 : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)) :=
+  [ (10, [(3, 2)], [(2, 1)]),
+    (5, [(2, 1), (5, 2)], [(3, 2)]),
+    (4, [(5, 1), (13, 10)], [(3, 2), (7, 1)]),
+    (4, [(2, 1), (3, 2), (11, 8)], [(5, 3)]),
+    (3, [(3, 2), (5, 4), (7, 1)], [(13, 2)]),
+    (2, [(2, 1), (3, 2), (13, 5)], [(11, 2)]),
+    (1, [(7, 6)], [(2, 1), (3, 1)]) ]
+
+private theorem certLinearOmega3_valid :
+    (certLinearOmega3.all fun entry ↦
+      0 < entry.1 && validEdge entry.2.1 entry.2.2 &&
+      entry.2.1.length ≤ 3 && (tgtPF entry.2.1 entry.2.2).length ≤ 3) = true := by
+  decide
+
+private theorem certLinearOmega3_balanced :
+    ([2, 3, 5, 7, 11, 13].all fun p ↦
+      pExpWeight certLinearOmega3 false p == pExpWeight certLinearOmega3 true p) = true := by
+  decide
+
+private theorem certLinearOmega3_primes_mem :
+    (certLinearOmega3.all fun entry ↦
+      (entry.2.1.all fun pe ↦ pe.1 ∈ [2, 3, 5, 7, 11, 13]) &&
+      ((tgtPF entry.2.1 entry.2.2).all fun pe ↦ pe.1 ∈ [2, 3, 5, 7, 11, 13])) = true := by
+  decide
+
+private theorem sum_weighted_linear_eq_pExpWeight
+    (cert : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)))
+    (P : List ℕ) (hPnd : P.Nodup)
+    (useTgt : Bool)
+    (hvalid : ∀ entry ∈ cert,
+      validPF (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1) = true)
+    (hmem : ∀ entry ∈ cert,
+      ∀ pe ∈ (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1), pe.1 ∈ P)
+    (c : ℕ → ℝ) :
+    (cert.map fun entry ↦
+      (entry.1 : ℝ) *
+        ((if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1).map
+          fun pe ↦ (pe.2 : ℝ) * c pe.1).sum).sum =
+    (P.map fun p ↦ (pExpWeight cert useTgt p : ℝ) * c p).sum := by
+  have hdelta : ∀ (k : ℕ) (f : ℕ → ℝ), k ∈ P →
+      (P.map fun x ↦ if x = k then f x else 0).sum = f k := by
+    intro k f hk
+    have h1 : (P.map fun x ↦ if x = k then f x else 0).sum =
+        ∑ x ∈ P.toFinset, if x = k then f x else 0 := by
+      rw [← List.sum_toFinset _ hPnd]
+    rw [h1, Finset.sum_ite_eq' P.toFinset k f]
+    simp [List.mem_toFinset.mpr hk]
+  have hsingle : ∀ l : List (ℕ × ℕ), validPF l = true → (∀ pe ∈ l, pe.1 ∈ P) →
+      (l.map fun pe ↦ (pe.2 : ℝ) * c pe.1).sum =
+        (P.map fun p ↦
+          (((l.filter fun pe ↦ pe.1 == p).map Prod.snd).sum : ℝ) * c p).sum := by
+    intro l hvl hml
+    clear hvl
+    induction l with
+    | nil => simp
+    | cons a rest ih =>
+      have ha : a.1 ∈ P := hml a (by simp)
+      have hih := ih (fun pe h ↦ hml pe (by simp [h]))
+      simp only [List.map_cons, List.sum_cons, hih]
+      have hstep : ∀ p,
+          ((((a :: rest).filter fun pe ↦ pe.1 == p).map Prod.snd).sum : ℝ) * c p =
+          (if p = a.1 then (a.2 : ℝ) * c p else 0) +
+          (((rest.filter fun pe ↦ pe.1 == p).map Prod.snd).sum : ℝ) * c p := by
+        intro p
+        simp only [List.filter_cons]
+        by_cases hp : p = a.1
+        · subst hp
+          simp only [beq_self_eq_true, ↓reduceIte, List.map_cons, List.sum_cons, Nat.cast_add]
+          ring
+        · have hne : (a.1 == p) = false := beq_false_of_ne (Ne.symm hp)
+          simp [hne, hp]
+      simp_rw [hstep]
+      rw [list_map_sum_add, hdelta a.1 (fun p ↦ (a.2 : ℝ) * c p) ha]
+  induction cert with
+  | nil => simp [pExpWeight]
+  | cons entry rest ih =>
+    have hv0 := hvalid entry (by simp)
+    have hm0 := hmem entry (by simp)
+    have hih := ih (fun x hx ↦ hvalid x (by simp [hx])) (fun x hx ↦ hmem x (by simp [hx]))
+    simp only [List.map_cons, List.sum_cons, hih, hsingle _ hv0 hm0]
+    rw [list_mul_map_sum, ← list_map_sum_add]
+    refine congrArg List.sum (List.map_congr_left fun p _ ↦ ?_)
+    simp only [pExpWeight, List.map_cons, List.sum_cons, Nat.cast_add, Nat.cast_mul]
+    ring
+
+/-- **Certificate 4 (Theorem C.5, 62 edges, `ω ∈ {2, 3}`, primes `≤ 5347`):**
+Every edge has `ω(src), ω(tgt) ∈ {2, 3}`, and every prime power `(p, e)` AND every `ω`-indicator
+(`1, 2, 3`) balances identically with total weight `463899`. -/
+def certBankOmega3 : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)) :=
+  [ (44177, [(3, 2), (5, 4), (5347, 1)], [(7, 6)]),
+    (25719, [(2, 1), (7, 3), (47, 1)], [(5, 4)]),
+    (25622, [(2, 1), (3, 2), (5, 2)], [(47, 1)]),
+    (21432, [(3, 2), (5, 1), (7, 1)], [(2, 1), (53, 1)]),
+    (20736, [(7, 4), (11, 1), (23, 1)], [(2, 1), (5, 4)]),
+    (20736, [(3, 2), (7, 3)], [(23, 1)]),
+    (20694, [(3, 1), (5, 1), (7, 6)], [(2, 1), (73, 1)]),
+    (20376, [(3, 1), (7, 5)], [(2, 1), (11, 1)]),
+    (19432, [(3, 1), (7, 2), (821, 1)], [(2, 1), (5347, 1)]),
+    (18344, [(7, 6), (103, 1)], [(5, 4)]),
+    (16394, [(3, 1), (5, 2), (7, 4)], [(137, 1)]),
+    (16281, [(5, 3), (7, 1), (53, 1)], [(3, 2), (157, 1)]),
+    (16281, [(2, 1), (5, 3), (157, 1)], [(3, 2), (193, 1)]),
+    (16281, [(5, 3), (11, 1), (193, 1)], [(3, 2), (821, 1)]),
+    (13479, [(7, 5), (13, 1), (73, 1)], [(5347, 1)]),
+    (13193, [(2, 1), (7, 2), (83, 1)], [(3, 2), (103, 1)]),
+    (13090, [(2, 1), (7, 2), (137, 1)], [(3, 2), (13, 2)]),
+    (12756, [(3, 1), (5, 4), (7, 1)], [(2, 1), (67, 1)]),
+    (12601, [(2, 1), (5, 3), (67, 1)], [(3, 2), (83, 1)]),
+    (10958, [(2, 1), (5, 4), (3701, 1)], [(3, 2), (5347, 1)]),
+    (10089, [(2, 1), (5, 1), (7, 5)], [(3, 2), (11, 1)]),
+    (7347, [(3, 1), (5, 2), (17, 1)], [(2, 1), (101, 1)]),
+    (7347, [(5, 2), (13, 2), (101, 1)], [(3701, 1)]),
+    (6755, [(3, 1), (5, 3), (73, 1)], [(17, 1), (61, 1)]),
+    (6755, [(3, 1), (5, 2), (61, 1)], [(2, 1), (7, 3)]),
+    (5217, [(3, 1), (5, 1), (7, 2)], [(2, 1), (43, 1)]),
+    (5151, [(2, 1), (13, 2), (53, 1)], [(3, 2), (103, 1)]),
+    (3708, [(2, 1), (11, 3), (109, 1)], [(3, 1), (5, 4)]),
+    (3708, [(5, 1), (7, 3), (43, 1)], [(3, 2), (109, 1)]),
+    (3611, [(3, 2), (5, 1), (19, 1)], [(2, 1), (131, 1)]),
+    (3611, [(3, 2), (11, 2), (131, 1)], [(3701, 1)]),
+    (3151, [(2, 1), (7, 4), (1039, 1)], [(19, 1), (821, 1)]),
+    (3151, [(2, 1), (7, 4), (761, 1)], [(11, 1), (1039, 1)]),
+    (3151, [(3, 1), (5, 2), (137, 1)], [(2, 1), (761, 1)]),
+    (1969, [(5, 1), (7, 6), (71, 1)], [(2, 1), (11, 3)]),
+    (1431, [(2, 1), (7, 6), (4973, 1)], [(11, 3), (71, 1)]),
+    (1431, [(3, 1), (7, 6), (397, 1)], [(2, 1), (4973, 1)]),
+    (1431, [(2, 1), (5, 2), (43, 1)], [(397, 1)]),
+    (592, [(3, 1), (5, 1), (17, 2)], [(2, 1), (83, 1)]),
+    (592, [(3, 1), (7, 4), (13, 2)], [(17, 2)]),
+    (460, [(2, 1), (5, 1), (1733, 1)], [(3, 2), (19, 1), (71, 1)]),
+    (460, [(5, 3), (11, 1), (409, 1)], [(3, 2), (1733, 1)]),
+    (460, [(3, 1), (5, 2), (73, 1)], [(2, 1), (409, 1)]),
+    (308, [(2, 1), (3, 2), (2767, 1)], [(5, 4), (31, 1)]),
+    (308, [(2, 1), (7, 6), (2311, 1)], [(3, 1), (11, 4)]),
+    (308, [(2, 1), (5, 2), (593, 1)], [(5347, 1)]),
+    (308, [(5, 1), (7, 3), (241, 1)], [(3, 2), (593, 1)]),
+    (308, [(3, 1), (5, 4), (271, 1)], [(2, 1), (2311, 1)]),
+    (308, [(3, 1), (5, 4), (31, 1)], [(2, 1), (271, 1)]),
+    (308, [(5, 1), (7, 3), (97, 1)], [(3, 2), (241, 1)]),
+    (308, [(3, 1), (7, 1), (11, 4)], [(2, 1), (97, 1)]),
+    (155, [(5, 1), (7, 5), (1123, 1)], [(13, 1), (2767, 1)]),
+    (155, [(5, 4), (7, 1), (67, 1)], [(2, 1), (1123, 1)]),
+    (153, [(3, 1), (7, 3), (1901, 1)], [(11, 1), (2767, 1)]),
+    (153, [(3, 1), (7, 4), (199, 1)], [(2, 1), (1901, 1)]),
+    (153, [(2, 1), (5, 4), (137, 1)], [(3, 2), (199, 1)]),
+    (97, [(2, 1), (5, 1), (59, 1)], [(3, 2), (47, 1)]),
+    (97, [(3, 1), (5, 1), (11, 2)], [(2, 1), (59, 1)]),
+    (78, [(2, 1), (5, 1), (617, 1)], [(3, 2), (13, 1), (37, 1)]),
+    (78, [(3, 1), (5, 3), (43, 1)], [(617, 1)]),
+    (78, [(3, 1), (7, 5), (41, 1)], [(13, 1), (71, 1)]),
+    (78, [(3, 1), (5, 3), (37, 1)], [(13, 1), (41, 1)]) ]
+
+/-- Exact 61-element prime-power universe appearing in `certBankOmega3`. -/
+def peListBankOmega3 : List (ℕ × ℕ) :=
+  [ (2, 1), (3, 1), (3, 2), (5, 1), (5, 2), (5, 3), (5, 4),
+    (7, 1), (7, 2), (7, 3), (7, 4), (7, 5), (7, 6),
+    (11, 1), (11, 2), (11, 3), (11, 4), (13, 1), (13, 2), (17, 1), (17, 2),
+    (19, 1), (23, 1), (31, 1), (37, 1), (41, 1), (43, 1), (47, 1), (53, 1),
+    (59, 1), (61, 1), (67, 1), (71, 1), (73, 1), (83, 1), (97, 1), (101, 1),
+    (103, 1), (109, 1), (131, 1), (137, 1), (157, 1), (193, 1), (199, 1),
+    (241, 1), (271, 1), (397, 1), (409, 1), (593, 1), (617, 1), (761, 1),
+    (821, 1), (1039, 1), (1123, 1), (1733, 1), (1901, 1), (2311, 1),
+    (2767, 1), (3701, 1), (4973, 1), (5347, 1) ]
+
+/-- Pure-`Bool` membership test on `List (ℕ × ℕ)` (avoids `Decidable` proof-term overhead). -/
+def memPE (l : List (ℕ × ℕ)) (pe : ℕ × ℕ) : Bool :=
+  l.any fun q ↦ q.1 == pe.1 && q.2 == pe.2
+
+private theorem memPE_iff (l : List (ℕ × ℕ)) (pe : ℕ × ℕ) :
+    memPE l pe = true ↔ pe ∈ l := by
+  simp only [memPE, List.any_eq_true, Bool.and_eq_true, beq_iff_eq]
+  constructor
+  · rintro ⟨q, hq, h1, h2⟩
+    have : q = pe := Prod.ext h1 h2
+    exact this ▸ hq
+  · intro h
+    exact ⟨pe, h, rfl, rfl⟩
+
+/-- Pure-`Bool` version of `peWeight` for rapid kernel `decide` on larger certificates. -/
+def peWeightB (cert : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ))) (useTgt : Bool) (p e : ℕ) : ℕ :=
+  (cert.map fun entry ↦
+    let l := if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1
+    if memPE l (p, e) then entry.1 else 0).sum
+
+private theorem peWeightB_eq_peWeight (cert : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)))
+    (useTgt : Bool) (p e : ℕ) :
+    peWeightB cert useTgt p e = peWeight cert useTgt p e := by
+  unfold peWeightB peWeight
+  refine congrArg List.sum (List.map_congr_left fun entry _ ↦ ?_)
+  dsimp only
+  by_cases h : (p, e) ∈ (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1)
+  · simp [h, (memPE_iff _ _).mpr h]
+  · have hf : memPE (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1) (p, e) = false := by
+      cases hc : memPE (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1) (p, e)
+      · rfl
+      · exact absurd ((memPE_iff _ _).mp hc) h
+    simp [h, hf]
+
+/-- Pure-`Bool` strict lexicographic order on `ℕ × ℕ` for linear-time `Nodup` checking. -/
+def ltPE (a b : ℕ × ℕ) : Bool :=
+  a.1 < b.1 || (a.1 == b.1 && a.2 < b.2)
+
+/-- Linear-time check that a list of pairs is strictly increasing in `ltPE`. -/
+def isSortedPE : List (ℕ × ℕ) → Bool
+  | [] => true
+  | [_] => true
+  | a :: b :: rest => ltPE a b && isSortedPE (b :: rest)
+
+private theorem ltPE_trans {a b c : ℕ × ℕ} (h1 : ltPE a b = true) (h2 : ltPE b c = true) :
+    ltPE a c = true := by
+  simp only [ltPE, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h1 h2 ⊢
+  omega
+
+private theorem ltPE_ne {a b : ℕ × ℕ} (h : ltPE a b = true) : a ≠ b := by
+  intro heq; subst heq
+  simp only [ltPE, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  omega
+
+private theorem nodup_of_isSortedPE : ∀ l : List (ℕ × ℕ), isSortedPE l = true → l.Nodup
+  | [], _ => List.nodup_nil
+  | [_], _ => List.nodup_singleton _
+  | a :: b :: rest, h => by
+    simp only [isSortedPE, Bool.and_eq_true] at h
+    have hrest := nodup_of_isSortedPE (b :: rest) h.2
+    rw [List.nodup_cons]
+    refine ⟨?_, hrest⟩
+    have hgt : ∀ c ∈ b :: rest, ltPE a c = true := by
+      have hchain : ∀ (x : ℕ × ℕ) (xs : List (ℕ × ℕ)),
+          isSortedPE (x :: xs) = true → ∀ y ∈ x :: xs, y = x ∨ ltPE x y = true := by
+        intro x xs
+        induction xs generalizing x with
+        | nil => intro _ y hy; left; simpa using hy
+        | cons z zs ih =>
+          intro hs y hy
+          simp only [isSortedPE, Bool.and_eq_true] at hs
+          rcases List.mem_cons.mp hy with rfl | hy'
+          · exact Or.inl rfl
+          · right
+            rcases ih z hs.2 y hy' with rfl | hzy
+            · exact hs.1
+            · exact ltPE_trans hs.1 hzy
+      intro c hc
+      rcases hchain b rest h.2 c hc with rfl | hbc
+      · exact h.1
+      · exact ltPE_trans h.1 hbc
+    intro ha
+    exact ltPE_ne (hgt a ha) rfl
+
+/-- Total weighted count of entries whose source/target has exactly `k` prime factors. -/
+def omegaWeight (cert : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ))) (useTgt : Bool) (k : ℕ) : ℕ :=
+  (cert.map fun entry ↦
+    let l := if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1
+    if l.length == k then entry.1 else 0).sum
+
+private theorem certBankOmega3_valid :
+    (certBankOmega3.all fun entry ↦
+      0 < entry.1 && fastValidEdge entry.2.1 entry.2.2 &&
+      entry.2.1.length ≤ 3 && (tgtPF entry.2.1 entry.2.2).length ≤ 3) = true := by
+  decide
+
+private theorem peListBankOmega3_sorted : isSortedPE peListBankOmega3 = true := by
+  decide
+
+private theorem peListBankOmega3_nodup : peListBankOmega3.Nodup :=
+  nodup_of_isSortedPE peListBankOmega3 peListBankOmega3_sorted
+
+private theorem certBankOmega3_mem_pe :
+    (certBankOmega3.all fun entry ↦
+      (entry.2.1.all fun pe ↦ memPE peListBankOmega3 pe) &&
+      ((tgtPF entry.2.1 entry.2.2).all fun pe ↦ memPE peListBankOmega3 pe)) = true := by
+  decide
+
+private theorem certBankOmega3_pe_balanced :
+    (peListBankOmega3.all fun pe ↦
+      peWeightB certBankOmega3 false pe.1 pe.2 ==
+      peWeightB certBankOmega3 true pe.1 pe.2) = true := by
+  decide
+
+private theorem certBankOmega3_omega_balanced :
+    ([1, 2, 3].all fun k ↦
+      omegaWeight certBankOmega3 false k == omegaWeight certBankOmega3 true k) = true := by
+  decide
+
+private theorem sum_weighted_evalPF_eq_peWeight_over
+    (cert : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)))
+    (U : List (ℕ × ℕ)) (hUnd : U.Nodup)
+    (useTgt : Bool)
+    (hvalid : ∀ entry ∈ cert,
+      validPF (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1) = true)
+    (hmem : ∀ entry ∈ cert,
+      ∀ pe ∈ (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1), pe ∈ U)
+    (w : ℕ → ℕ → ℝ) :
+    (cert.map fun entry ↦
+      (entry.1 : ℝ) *
+        ((if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1).map
+          fun pe ↦ w pe.1 pe.2).sum).sum =
+    (U.map fun pe ↦ (peWeight cert useTgt pe.1 pe.2 : ℝ) * w pe.1 pe.2).sum := by
+  have hdelta : ∀ (a : ℕ × ℕ) (f : ℕ × ℕ → ℝ), a ∈ U →
+      (U.map fun x ↦ if x = a then f x else 0).sum = f a := by
+    intro a f ha
+    have h1 : (U.map fun x ↦ if x = a then f x else 0).sum =
+        ∑ x ∈ U.toFinset, if x = a then f x else 0 := by
+      rw [← List.sum_toFinset _ hUnd]
+    rw [h1, Finset.sum_ite_eq' U.toFinset a f]
+    simp [List.mem_toFinset.mpr ha]
+  have hsingle : ∀ l : List (ℕ × ℕ), validPF l = true → (∀ pe ∈ l, pe ∈ U) →
+      (l.map fun pe ↦ w pe.1 pe.2).sum =
+        (U.map fun pe ↦ if pe ∈ l then w pe.1 pe.2 else 0).sum := by
+    intro l hvl hml
+    have hnd : l.Nodup := List.Nodup.of_map Prod.fst (validPF_nodup hvl)
+    clear hvl
+    induction l with
+    | nil => simp
+    | cons a rest ih =>
+      rw [List.nodup_cons] at hnd
+      have ha : a ∈ U := hml a (by simp)
+      have hih := ih (fun pe h ↦ hml pe (by simp [h])) hnd.2
+      simp only [List.map_cons, List.sum_cons, hih]
+      have hsplit : ∀ pe,
+          (if pe ∈ a :: rest then w pe.1 pe.2 else 0) =
+            (if pe = a then w pe.1 pe.2 else 0) + (if pe ∈ rest then w pe.1 pe.2 else 0) := by
+        intro pe
+        by_cases heq : pe = a
+        · subst heq; simp [hnd.1]
+        · simp [heq]
+      simp_rw [hsplit]
+      rw [list_map_sum_add, hdelta a (fun pe ↦ w pe.1 pe.2) ha]
+  induction cert with
+  | nil => simp [peWeight]
+  | cons entry rest ih =>
+    have hv0 := hvalid entry (by simp)
+    have hm0 := hmem entry (by simp)
+    have hih := ih (fun x hx ↦ hvalid x (by simp [hx])) (fun x hx ↦ hmem x (by simp [hx]))
+    simp only [List.map_cons, List.sum_cons, hih, hsingle _ hv0 hm0]
+    rw [list_mul_map_sum, ← list_map_sum_add]
+    refine congrArg List.sum (List.map_congr_left fun pe _ ↦ ?_)
+    simp only [peWeight, List.map_cons, List.sum_cons, Nat.cast_add]
+    split_ifs <;> ring
+
+private theorem sum_weighted_omega_eq_omegaWeight
+    (cert : List (ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)))
+    (useTgt : Bool)
+    (hbnd : ∀ entry ∈ cert,
+      let l := if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1
+      1 ≤ l.length ∧ l.length ≤ 3)
+    (α : ℕ → ℝ) :
+    (cert.map fun entry ↦
+      (entry.1 : ℝ) *
+        α (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1).length).sum =
+    (([1, 2, 3] : List ℕ).map fun k ↦ (omegaWeight cert useTgt k : ℝ) * α k).sum := by
+  induction cert with
+  | nil => simp [omegaWeight]
+  | cons entry rest ih =>
+    have hb0 := hbnd entry (by simp)
+    have hih := ih (fun x hx ↦ hbnd x (by simp [hx]))
+    simp only [List.map_cons, List.sum_cons, hih]
+    have hlen_cases :
+        (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1).length = 1 ∨
+        (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1).length = 2 ∨
+        (if useTgt then tgtPF entry.2.1 entry.2.2 else entry.2.1).length = 3 := by
+      dsimp only at hb0
+      omega
+    rcases hlen_cases with h | h | h <;>
+      simp only [omegaWeight, List.map_cons, List.sum_cons, h, beq_iff_eq,
+        List.map_nil, List.sum_nil, Nat.cast_add] <;>
+      norm_num <;> ring
+
 end NoGo
 
 /-- **Road C No-Go Theorem C.3:** There is **no** function `w : ℕ → ℕ → ℝ` such that
@@ -619,5 +1065,247 @@ theorem no_completely_additive_lyapunov (Φ : ℕ → ℝ)
   have hdn0 : arithDeriv n ≠ 0 := by have := hbdn.1; omega
   rw [← hrep (arithDeriv n) hdn0, ← hrep n hn0]
   exact hdec n hbn hbdn
+
+/-- **Road C No-Go Theorem C.4 (`ω ≤ 3` Linear Obstruction):** Even restricted to reduced
+transitions `n ↦ arithDeriv n` with `ω(n) ≤ 3` and `ω(arithDeriv n) ≤ 3`, there is **no**
+completely additive function `Φ : ℕ → ℝ` (`Φ (a * b) = Φ a + Φ b` for `a, b ≠ 0`) that strictly
+decreases at every step. Witnessed by 7 exact edges (`certLinearOmega3`, primes `≤ 13`). -/
+theorem no_completely_additive_lyapunov_omega_le_three (Φ : ℕ → ℝ)
+    (hadd : ∀ a b, a ≠ 0 → b ≠ 0 → Φ (a * b) = Φ a + Φ b) :
+    ¬ ∀ n, inBox n → inBox (arithDeriv n) →
+      n.primeFactors.card ≤ 3 → (arithDeriv n).primeFactors.card ≤ 3 →
+      Φ (arithDeriv n) < Φ n := by
+  intro hdec
+  have hrep : ∀ n : ℕ, n ≠ 0 →
+      Φ n = ∑ p ∈ n.primeFactors, (n.factorization p : ℝ) * Φ p := by
+    intro n hn
+    have hpow : ∀ (p k : ℕ), p ≠ 0 → Φ (p ^ k) = (k : ℝ) * Φ p := by
+      intro p k hp
+      induction k with
+      | zero =>
+        have h1 : Φ 1 = Φ 1 + Φ 1 := by simpa using hadd 1 1 one_ne_zero one_ne_zero
+        simp; linarith
+      | succ k ih =>
+        rw [pow_succ, hadd (p ^ k) p (pow_ne_zero k hp) hp, ih]
+        push_cast; ring
+    have hprod_add : ∀ (s : Finset ℕ) (g : ℕ → ℕ),
+        (∀ x ∈ s, g x ≠ 0) → Φ (∏ x ∈ s, g x) = ∑ x ∈ s, Φ (g x) := by
+      intro s g hg
+      classical
+      induction s using Finset.induction_on with
+      | empty =>
+        have h1 : Φ 1 = Φ 1 + Φ 1 := by simpa using hadd 1 1 one_ne_zero one_ne_zero
+        simp; linarith
+      | insert a s ha ih =>
+        rw [Finset.prod_insert ha, Finset.sum_insert ha,
+          hadd _ _ (hg a (by simp)) (Finset.prod_ne_zero_iff.mpr fun x hx ↦ hg x (by simp [hx])),
+          ih (fun x hx ↦ hg x (by simp [hx]))]
+    have hfac : ∏ p ∈ n.primeFactors, p ^ n.factorization p = n := by
+      simpa [Finsupp.prod, Nat.support_factorization] using Nat.prod_factorization_pow_eq_self hn
+    have hrew : Φ n = Φ (∏ p ∈ n.primeFactors, p ^ n.factorization p) := congrArg Φ hfac.symm
+    rw [hrew, hprod_add n.primeFactors (fun p ↦ p ^ n.factorization p)
+      (fun p hp ↦ pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero)]
+    refine Finset.sum_congr rfl fun p hp ↦
+      hpow p (n.factorization p) (Nat.prime_of_mem_primeFactors hp).ne_zero
+  have hall_valid : ∀ entry ∈ NoGo.certLinearOmega3,
+      0 < entry.1 ∧ NoGo.validEdge entry.2.1 entry.2.2 = true ∧
+      entry.2.1.length ≤ 3 ∧ (NoGo.tgtPF entry.2.1 entry.2.2).length ≤ 3 := by
+    intro entry hentry
+    have hv := List.all_eq_true.mp NoGo.certLinearOmega3_valid entry hentry
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hv
+    exact ⟨hv.1.1.1, hv.1.1.2, hv.1.2, hv.2⟩
+  have hall_mem : ∀ entry ∈ NoGo.certLinearOmega3,
+      (∀ pe ∈ entry.2.1, pe.1 ∈ [2, 3, 5, 7, 11, 13]) ∧
+      (∀ pe ∈ NoGo.tgtPF entry.2.1 entry.2.2, pe.1 ∈ [2, 3, 5, 7, 11, 13]) := by
+    intro entry hentry
+    have hm := List.all_eq_true.mp NoGo.certLinearOmega3_primes_mem entry hentry
+    simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hm
+    exact hm
+  have hlt :
+      (NoGo.certLinearOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          ((NoGo.tgtPF entry.2.1 entry.2.2).map fun pe ↦ (pe.2 : ℝ) * Φ pe.1).sum).sum <
+      (NoGo.certLinearOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          (entry.2.1.map fun pe ↦ (pe.2 : ℝ) * Φ pe.1).sum).sum := by
+    refine NoGo.list_map_sum_lt NoGo.certLinearOmega3 _ _ (by decide) fun entry hentry ↦ ?_
+    obtain ⟨hm_pos, hedge, hlen_s, hlen_t⟩ := hall_valid entry hentry
+    have hsrc_v : NoGo.validPF entry.2.1 = true := by
+      simp only [NoGo.validEdge, Bool.and_eq_true] at hedge
+      exact hedge.1.1.1
+    obtain ⟨hderiv, htgt_v⟩ := NoGo.arithDeriv_evalPF_eq hedge
+    have hbox_s : inBox (NoGo.evalPF entry.2.1) := NoGo.inBox_evalPF hsrc_v
+    have hbox_t : inBox (arithDeriv (NoGo.evalPF entry.2.1)) :=
+      hderiv ▸ NoGo.inBox_evalPF htgt_v
+    have hcard_s : (NoGo.evalPF entry.2.1).primeFactors.card ≤ 3 := by
+      rw [NoGo.primeFactors_card_evalPF hsrc_v]; exact hlen_s
+    have hcard_t : (arithDeriv (NoGo.evalPF entry.2.1)).primeFactors.card ≤ 3 := by
+      rw [hderiv, NoGo.primeFactors_card_evalPF htgt_v]; exact hlen_t
+    have hlt_n := hdec (NoGo.evalPF entry.2.1) hbox_s hbox_t hcard_s hcard_t
+    have hs0 : NoGo.evalPF entry.2.1 ≠ 0 := by have := hbox_s.1; omega
+    have ht0 : arithDeriv (NoGo.evalPF entry.2.1) ≠ 0 := by have := hbox_t.1; omega
+    rw [hrep (arithDeriv (NoGo.evalPF entry.2.1)) ht0, hrep (NoGo.evalPF entry.2.1) hs0,
+      hderiv,
+      NoGo.sum_primeFactors_evalPF htgt_v (fun p e ↦ (e : ℝ) * Φ p),
+      NoGo.sum_primeFactors_evalPF hsrc_v (fun p e ↦ (e : ℝ) * Φ p)] at hlt_n
+    exact mul_lt_mul_of_pos_left hlt_n (Nat.cast_pos.mpr hm_pos)
+  have heq :
+      (NoGo.certLinearOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          ((NoGo.tgtPF entry.2.1 entry.2.2).map fun pe ↦ (pe.2 : ℝ) * Φ pe.1).sum).sum =
+      (NoGo.certLinearOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          (entry.2.1.map fun pe ↦ (pe.2 : ℝ) * Φ pe.1).sum).sum := by
+    have hPnd : ([2, 3, 5, 7, 11, 13] : List ℕ).Nodup := by decide
+    have htrue := NoGo.sum_weighted_linear_eq_pExpWeight NoGo.certLinearOmega3
+      [2, 3, 5, 7, 11, 13] hPnd true
+      (fun entry h ↦ (NoGo.arithDeriv_evalPF_eq (hall_valid entry h).2.1).2)
+      (fun entry h ↦ (hall_mem entry h).2) Φ
+    have hfalse := NoGo.sum_weighted_linear_eq_pExpWeight NoGo.certLinearOmega3
+      [2, 3, 5, 7, 11, 13] hPnd false
+      (fun entry h ↦ by
+        have := (hall_valid entry h).2.1
+        simp only [NoGo.validEdge, Bool.and_eq_true] at this
+        exact this.1.1.1)
+      (fun entry h ↦ (hall_mem entry h).1) Φ
+    simp only [↓reduceIte, Bool.false_eq_true] at htrue hfalse
+    rw [htrue, hfalse]
+    refine congrArg List.sum (List.map_congr_left fun p hp ↦ ?_)
+    have hbal := List.all_eq_true.mp NoGo.certLinearOmega3_balanced p hp
+    simp only [beq_iff_eq] at hbal
+    rw [hbal]
+  linarith
+
+/-- **Road C No-Go Theorem C.5 (`ω ≤ 3` Prime-Additive Bank + `ω`-Correction Obstruction):**
+Even restricted to reduced transitions `n ↦ arithDeriv n` with `ω(n) ≤ 3` and
+`ω(arithDeriv n) ≤ 3`, there are **no** functions `w : ℕ → ℕ → ℝ` and `α : ℕ → ℝ` such that
+`Φ(n) = α (ω(n)) + ∑ p ∈ n.primeFactors, w p (n.factorization p)` strictly decreases at every
+step. Witnessed by 62 exact edges (`certBankOmega3`, primes `≤ 5347`). -/
+theorem no_bank_omega_lyapunov_omega_le_three (w : ℕ → ℕ → ℝ) (α : ℕ → ℝ) :
+    ¬ ∀ n, inBox n → inBox (arithDeriv n) →
+      n.primeFactors.card ≤ 3 → (arithDeriv n).primeFactors.card ≤ 3 →
+      (α (arithDeriv n).primeFactors.card +
+        ∑ p ∈ (arithDeriv n).primeFactors, w p ((arithDeriv n).factorization p)) <
+      (α n.primeFactors.card +
+        ∑ p ∈ n.primeFactors, w p (n.factorization p)) := by
+  intro hdec
+  have hall_valid : ∀ entry ∈ NoGo.certBankOmega3,
+      0 < entry.1 ∧ NoGo.validEdge entry.2.1 entry.2.2 = true ∧
+      entry.2.1.length ≤ 3 ∧ (NoGo.tgtPF entry.2.1 entry.2.2).length ≤ 3 := by
+    intro entry hentry
+    have hv := List.all_eq_true.mp NoGo.certBankOmega3_valid entry hentry
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hv
+    exact ⟨hv.1.1.1, NoGo.validEdge_of_fastValidEdge hv.1.1.2, hv.1.2, hv.2⟩
+  have hall_mem : ∀ entry ∈ NoGo.certBankOmega3,
+      (∀ pe ∈ entry.2.1, pe ∈ NoGo.peListBankOmega3) ∧
+      (∀ pe ∈ NoGo.tgtPF entry.2.1 entry.2.2, pe ∈ NoGo.peListBankOmega3) := by
+    intro entry hentry
+    have hm := List.all_eq_true.mp NoGo.certBankOmega3_mem_pe entry hentry
+    simp only [Bool.and_eq_true, List.all_eq_true] at hm
+    exact ⟨fun pe h ↦ (NoGo.memPE_iff _ _).mp (hm.1 pe h),
+      fun pe h ↦ (NoGo.memPE_iff _ _).mp (hm.2 pe h)⟩
+  have hlt :
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          (α (NoGo.tgtPF entry.2.1 entry.2.2).length +
+            ((NoGo.tgtPF entry.2.1 entry.2.2).map fun pe ↦ w pe.1 pe.2).sum)).sum <
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          (α entry.2.1.length + (entry.2.1.map fun pe ↦ w pe.1 pe.2).sum)).sum := by
+    refine NoGo.list_map_sum_lt NoGo.certBankOmega3 _ _ (by decide) fun entry hentry ↦ ?_
+    obtain ⟨hm_pos, hedge, hlen_s, hlen_t⟩ := hall_valid entry hentry
+    have hsrc_v : NoGo.validPF entry.2.1 = true := by
+      simp only [NoGo.validEdge, Bool.and_eq_true] at hedge
+      exact hedge.1.1.1
+    obtain ⟨hderiv, htgt_v⟩ := NoGo.arithDeriv_evalPF_eq hedge
+    have hbox_s : inBox (NoGo.evalPF entry.2.1) := NoGo.inBox_evalPF hsrc_v
+    have hbox_t : inBox (arithDeriv (NoGo.evalPF entry.2.1)) :=
+      hderiv ▸ NoGo.inBox_evalPF htgt_v
+    have hcard_s : (NoGo.evalPF entry.2.1).primeFactors.card ≤ 3 := by
+      rw [NoGo.primeFactors_card_evalPF hsrc_v]; exact hlen_s
+    have hcard_t : (arithDeriv (NoGo.evalPF entry.2.1)).primeFactors.card ≤ 3 := by
+      rw [hderiv, NoGo.primeFactors_card_evalPF htgt_v]; exact hlen_t
+    have hlt_n := hdec (NoGo.evalPF entry.2.1) hbox_s hbox_t hcard_s hcard_t
+    rw [hderiv, NoGo.primeFactors_card_evalPF htgt_v, NoGo.primeFactors_card_evalPF hsrc_v,
+      NoGo.sum_primeFactors_evalPF htgt_v, NoGo.sum_primeFactors_evalPF hsrc_v] at hlt_n
+    exact mul_lt_mul_of_pos_left hlt_n (Nat.cast_pos.mpr hm_pos)
+  have hsplit_tgt :
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          (α (NoGo.tgtPF entry.2.1 entry.2.2).length +
+            ((NoGo.tgtPF entry.2.1 entry.2.2).map fun pe ↦ w pe.1 pe.2).sum)).sum =
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) * α (NoGo.tgtPF entry.2.1 entry.2.2).length).sum +
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) * ((NoGo.tgtPF entry.2.1 entry.2.2).map fun pe ↦ w pe.1 pe.2).sum).sum := by
+    simp_rw [mul_add]
+    exact NoGo.list_map_sum_add NoGo.certBankOmega3 _ _
+  have hsplit_src :
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) *
+          (α entry.2.1.length + (entry.2.1.map fun pe ↦ w pe.1 pe.2).sum)).sum =
+      (NoGo.certBankOmega3.map fun entry ↦ (entry.1 : ℝ) * α entry.2.1.length).sum +
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) * (entry.2.1.map fun pe ↦ w pe.1 pe.2).sum).sum := by
+    simp_rw [mul_add]
+    exact NoGo.list_map_sum_add NoGo.certBankOmega3 _ _
+  have hpe_eq :
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) * ((NoGo.tgtPF entry.2.1 entry.2.2).map fun pe ↦ w pe.1 pe.2).sum).sum =
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) * (entry.2.1.map fun pe ↦ w pe.1 pe.2).sum).sum := by
+    have htrue := NoGo.sum_weighted_evalPF_eq_peWeight_over NoGo.certBankOmega3
+      NoGo.peListBankOmega3 NoGo.peListBankOmega3_nodup true
+      (fun entry h ↦ (NoGo.arithDeriv_evalPF_eq (hall_valid entry h).2.1).2)
+      (fun entry h ↦ (hall_mem entry h).2) w
+    have hfalse := NoGo.sum_weighted_evalPF_eq_peWeight_over NoGo.certBankOmega3
+      NoGo.peListBankOmega3 NoGo.peListBankOmega3_nodup false
+      (fun entry h ↦ by
+        have := (hall_valid entry h).2.1
+        simp only [NoGo.validEdge, Bool.and_eq_true] at this
+        exact this.1.1.1)
+      (fun entry h ↦ (hall_mem entry h).1) w
+    simp only [↓reduceIte, Bool.false_eq_true] at htrue hfalse
+    rw [htrue, hfalse]
+    refine congrArg List.sum (List.map_congr_left fun pe hpe ↦ ?_)
+    have hbal := List.all_eq_true.mp NoGo.certBankOmega3_pe_balanced pe hpe
+    simp only [beq_iff_eq, NoGo.peWeightB_eq_peWeight] at hbal
+    rw [hbal]
+  have hom_eq :
+      (NoGo.certBankOmega3.map fun entry ↦
+        (entry.1 : ℝ) * α (NoGo.tgtPF entry.2.1 entry.2.2).length).sum =
+      (NoGo.certBankOmega3.map fun entry ↦ (entry.1 : ℝ) * α entry.2.1.length).sum := by
+    have htrue := NoGo.sum_weighted_omega_eq_omegaWeight NoGo.certBankOmega3 true
+      (fun entry h ↦ by
+        have hv := (NoGo.arithDeriv_evalPF_eq (hall_valid entry h).2.1).2
+        have hne := NoGo.validPF_ne_nil hv
+        exact ⟨Nat.pos_of_ne_zero (List.length_pos_iff.mpr hne).ne', (hall_valid entry h).2.2.2⟩) α
+    have hfalse := NoGo.sum_weighted_omega_eq_omegaWeight NoGo.certBankOmega3 false
+      (fun entry h ↦ by
+        have hv : NoGo.validPF entry.2.1 = true := by
+          have := (hall_valid entry h).2.1
+          simp only [NoGo.validEdge, Bool.and_eq_true] at this
+          exact this.1.1.1
+        have hne := NoGo.validPF_ne_nil hv
+        exact ⟨Nat.pos_of_ne_zero (List.length_pos_iff.mpr hne).ne', (hall_valid entry h).2.2.1⟩) α
+    simp only [↓reduceIte, Bool.false_eq_true] at htrue hfalse
+    rw [htrue, hfalse]
+    refine congrArg List.sum (List.map_congr_left fun k hk ↦ ?_)
+    have hbal := List.all_eq_true.mp NoGo.certBankOmega3_omega_balanced k hk
+    simp only [beq_iff_eq] at hbal
+    rw [hbal]
+  linarith
+
+/-- Corollary of Theorem C.5: setting `α = 0`, no pure prime-additive bank potential
+`∑ p ∈ n.primeFactors, w p (n.factorization p)` strictly decreases on reduced `ω ≤ 3` steps. -/
+theorem no_prime_additive_lyapunov_omega_le_three (w : ℕ → ℕ → ℝ) :
+    ¬ ∀ n, inBox n → inBox (arithDeriv n) →
+      n.primeFactors.card ≤ 3 → (arithDeriv n).primeFactors.card ≤ 3 →
+      (∑ p ∈ (arithDeriv n).primeFactors, w p ((arithDeriv n).factorization p)) <
+        (∑ p ∈ n.primeFactors, w p (n.factorization p)) := by
+  intro hdec
+  apply no_bank_omega_lyapunov_omega_le_three w (fun _ ↦ 0)
+  intro n hbn hbdn hcn hcdn
+  simpa using hdec n hbn hbdn hcn hcdn
 
 end LeanLab.A003415

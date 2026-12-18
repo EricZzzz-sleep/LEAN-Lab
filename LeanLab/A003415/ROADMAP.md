@@ -114,9 +114,9 @@ flowchart LR
 
 | 主路线（= 闭环桥） | 完证所需全部条件（逻辑闭环） | 已经走到哪 | 当前卡点 / 下一具体目标 | 完整证明可行性 |
 | --- | --- | --- | --- | --- |
-| **主路线 A：按周期拆解** | **A1**（ $k = 2$ ，即 Conjecture 4） $\land$ **A2**（ $k \ge 3$ 无平方因子） $\land$ **A3**（ $k \ge 3$ 含 $v_p \ge 2$ ） | **A1**： $\lvert S \rvert \ge 59$ 、 $\min > 2.16 \times 10^{56}$ 、奇偶约束、 $m = 2 q_2 \Rightarrow n > 10^{4586}$ 。<br>**A2**： $\lvert S \rvert \ge 59$ （ $k = 3$ 需 $361{,}139$ 素数）。<br>**A3**：游程自动机、L0.12、3-循环精确商关系。 | **A1** 难度同级 Giuga 猜想（纯不等式封不了顶）；**A3** 缺对无界 $k$ 的高阶进位 $p^e \mid B_i$ 障碍。近期可推进：固定 $\omega(m) = s$ 的 Giuga 式分支定界、3-循环的 $S_1 \sqcup S_2$ 分析。 | **低**（但子结论最扎实，适合做强下界） |
-| **主路线 B：按 $\lvert S \rvert$ 或 $\omega$ 归纳** | **B1**（基底） $\land$ **B2**（归纳步： $\lvert S \rvert \ge 5$ 可缩减或所有 $\mathcal{B}(S)$ 无环） | **B1 已推到 $\omega \le 2$ 与全部 $\lvert S \rvert \le 4$**（定理 7.2、7.3 及**新定理 7.7 纯笔算完证**！）。 | **新前沿转向 $\lvert S \rvert = 5$ 与无固定 $S$ 的 $\omega \le 3$ 类**： $\lvert S \rvert = 5$ 时前三素数即可使 $\sum_{i=1}^3 c_i / p_i > 2$ ，收紧 AM-GM 不再独自锁死 $p_4, p_5$ ，必须结合主路线 C 的凸势能银行或新不变量。 | **近期中**（冲 $\omega \le 3$ ）；**长期中偏低** |
-| **主路线 C：全局不变量 / 块下降** | **C1a**（广义局部块/摊还下降覆盖所有上升步） $\lor$ **C1b**（势函数 $\Phi$ 或群不变量打破伸缩和 / 守恒式 C4） | **重大边界已查明**（[`potential_lp.py`](scripts/potential_lp.py)）：用精确整数 Farkas 证书严格证伪“全域单步可加势函数 $\sum w(p, v_p)$ ”（25 条边， $X = 23$ ）；同时发现**两个存活区**：`indeg >= 1` 核心区（`bank` 至 $X = 41$ 仍可行）与 **$\omega \le 3$ 类**（`bank` 至 $X = 43$ 的 2,383 条边仍可行且权函数呈凸增长）。 | 排除无条件全域单步可加势后，路线 C 精准聚焦到两条活路：(1) 仅在**像集** $D(\mathcal{R})$ 或 **$\omega \le 3$ 类**上构造凸势能银行；(2) 引入**跨素数耦合势**或多步块下降。 | **中（针对 $\omega \le 3$ ）；低（针对全猜想）** |
+| **主路线 A：按周期拆解** | **A1**（ $k = 2$ ，即 Conjecture 4） $\land$ **A2**（ $k \ge 3$ 无平方因子） $\land$ **A3**（ $k \ge 3$ 含 $v_p \ge 2$ ） | **A1**： $\lvert S \rvert \ge 59$ 、 $\min > 2.16 \times 10^{56}$ 、**精确模 4 / 模 3 定律**（定理 5.6–5.7）、半素数 $\omega(m) = 2$ 的 Giuga 同余与**统一巨下界 $\omega(n) \ge 1412, \thinspace n > 10^{5040}$**（定理 5.8、5.10）、三素数 $\omega(m) = 3$ 统一界 $\omega(n) \ge 67, \thinspace n > 10^{137}$ （奇三素数达 $\omega(n) \ge 535, \thinspace n > 10^{1647}$ ，定理 5.9），**全部 Lean 零 `sorry` 证完**。<br>**A2**： $\lvert S \rvert \ge 59$ （ $k = 3$ 需 $361{,}139$ 素数）。<br>**A3**：游程自动机、L0.12、3-循环精确商关系。 | **A1** 难度同级 Giuga 猜想（纯不等式封不了顶）；**A3** 缺对无界 $k$ 的高阶进位 $p^e \mid B_i$ 障碍。近期可推进：把 A1 的 Giuga 分支定界与模 8 / 模 $p$ 同余推向 $\omega(m) = 4$ 与 3-循环 $S_1 \sqcup S_2$ 。 | **低**（但子结论最扎实，适合做强下界） |
+| **主路线 B：按 $\lvert S \rvert$ 或 $\omega$ 归纳** | **B1**（基底） $\land$ **B2**（归纳步： $\lvert S \rvert \ge 5$ 可缩减或所有 $\mathcal{B}(S)$ 无环） | **B1 已推到 $\omega \le 2$ 与全部 $\lvert S \rvert \le 4$**（定理 7.2、7.3、7.7 全部 Lean 零 `sorry` 证完）。同时 **No-Go 定理 C.4 & C.5** 严格证明：即使限定到 $\omega \le 3$ ，任意单步逐素数可加银行势能（含 $\alpha(\omega)$ 修正）也不存在。 | **新前沿聚焦 $\lvert S \rvert = 5$ 与 $\omega \le 3$ 的多步块 / 跨素数耦合不变量**：单纯 1 步可加势已被 62 边中继素数证书证伪，必须转向多步轨迹摊还（延续定理 7.2 / 7.7）或素数对耦合势。 | **近期中**（冲 $\lvert S \rvert = 5$ / 多步 $\omega \le 3$ ）；**长期中偏低** |
+| **主路线 C：全局不变量 / 块下降** | **C1a**（广义局部块/摊还下降覆盖所有上升步） $\lor$ **C1b**（势函数 $\Phi$ 或群不变量打破伸缩和 / 守恒式 C4） | **四条精确整数 Farkas No-Go 定理全部 Lean 零 `sorry` 证完**（[`NoGoPotentials.lean`](NoGoPotentials.lean)）：C.1（全域完全加性，9 边）、C.3（全域任意 $\sum w(p, v_p)$ ，25 边）、**C.4（ $\omega \le 3$ 完全加性，7 边，素数 $\le 13$ ）**、**C.5（ $\omega \le 3$ 任意 $\alpha(\omega(n)) + \sum w(p, v_p)$ ，62 边，素数 $\le 5347$ ）**！ | 单步逐素数可加势能（即便加上任意 $\alpha(\omega(n))$ 并限制在 $\omega \le 3$ 内）已被**彻底封死**。路线 C 现仅剩两条真正活路：(1) 限制到 `indeg >= 1` 像集核心的多步块摊还；(2) 引入**跨素数耦合项** $w(p^a, q^b)$ 或群不变量。 | **低**（已彻底排除全部单步可加势） |
 | **主路线 D：上下界夹逼** | **D1**（规模或 $\lvert S \rvert$ 下界） $\land$ **D2**（匹配上界，或统一上界 $\lvert S \rvert \le M_0$ 化为有限验证） | **D1 很强**： $k = 2$ 下界 $10^{56}$ 、无平方因子 $k = 3$ 达 $10^{750{,}000}$ 、一般循环 $\min > 10^9$ 且 $\max S \ge 53$ 。 | **D2 目前为零**：没有任何无条件上界。唯一可能入口是 $S$-unit 方程 / 量化子空间定理对周期 $k(\lvert S \rvert)$ 或 $\max n_i$ 的界。 | **极低**（除非在 D2 上有理论突破） |
 
 ---
@@ -127,9 +127,13 @@ flowchart LR
 
 1. **子目标 A1（ $k = 2$ ，即不交素数集版 Conjecture 4）**：
    - 由 L0.8 严格等价于证明 $\left(\sum_{p \in P} \frac{1}{p}\right)\left(\sum_{q \in Q} \frac{1}{q}\right) \ne 1$ （ $P \cap Q = \emptyset$ ）。
-   - **已证进展**： $\omega(nm) \ge 59$ 、 $\min(n, m) > 2.1601 \times 10^{56}$ （L0.9）；奇偶约束（ [`proofs.md`](notes/proofs.md) 命题 5.4： $2 \mid n \implies 2 \mid \lvert Q \rvert$ ； $2 \nmid n \implies \lvert P \rvert \ge 9$ ； $2 \mid m \implies \lvert P \rvert \ge 10$ ）。
-   - **与 Giuga / Primary Pseudoperfect 数同构**：当 $m = q_1 q_2$ （ $\lvert Q \rvert = 2$ ）时， $n' = q_1 n - q_1^2$ 逐素数满足 $n / p \equiv -q_1^2 \pmod{p}$ （对比 Primary Pseudoperfect 的 $-1$ 与 Giuga 的 $+1$ ）。其中 $q_1 = 2$ 迫使 $n > 10^{4586}$ （至少 $1{,}300$ 个奇素数至 $10{,}663$ ）； $q_1 \ge 3$ 迫使 $n > \exp(10^9)$ 。
-   - **推进抓手**：(i) 借鉴 Borwein 等人（1996）的递归同余分支定界系统排除小 $\lvert Q \rvert = s$ ；(ii) 检验互反同余组 $m \equiv n / p \pmod{p}$ 与 $n \equiv m / q \pmod{q}$ 能否借二次互反律或乘法阶在模 $4, 8$ 上产生符号矛盾。
+   - **已证进展（✅ 全部 Lean 零 `sorry` 证完：[`TwoCycles.lean`](TwoCycles.lean)、[`SquarefreeCycles.lean`](SquarefreeCycles.lean)、[`TwoCycleObstructions.lean`](TwoCycleObstructions.lean)）**：
+     - 一般下界： $\omega(nm) \ge 59$ 、 $\min(n, m) > 2.1601 \times 10^{56}$ （L0.9）；奇偶约束（命题 5.4： $2 \mid n \implies 2 \mid \lvert Q \rvert$ ； $2 \nmid n \implies \lvert P \rvert \ge 9$ ； $2 \mid m \implies \lvert P \rvert \ge 10$ ）。
+     - **精确模 4 定律（定理 5.6 `two_cycle_mod_four`）**：奇无平方因子数在 $\omega$ 为奇时满足 $n' \equiv \omega(n) \pmod{4}$ （与素因子无关！），故奇-奇 2-循环必有 $m \equiv \omega(n) \pmod{4}$ 且 $n \equiv \omega(m) \pmod{4}$ ；若 $2 \mid m$ 则 $\omega(n) + 2 b_3(n) \equiv 2 \pmod{4}$ 且 $n \equiv m/2 + 2(\omega(m) - 1) \pmod{4}$ 。
+     - **精确模 3 定律（定理 5.7 `two_cycle_mod_three`）**：若 $3 \mid m$ ，则 $3 \nmid n$ ，且 $n$ 中模 3 余 1 与余 2 的素因子个数满足 $d_1(n) \equiv d_2(n) \pmod{3}$ 、 $n \equiv m/3 \pmod{3}$ 。
+     - **半素数 $m = q_1 q_2$ （ $\omega(m) = 2$ ）与 Giuga 同余（定理 5.8、5.10）**：对任意 $p \mid n$ 严格满足 $p \mid (n/p + q_1^2)$ ；无论 $q_1 = 2$ （ $L(n) > 2 - 10^{-55}$ ）或 $q_1 \ge 3$ （ $2 \mid n$ 且 $L(n) > 5/2$ ），统一推出奇素因子倒数和 $> 1.99999$ ，经 Lean 内核 3 层分块筛 + 二进制快速幂严格证得 **$\omega(n) \ge 1412$ （奇半素数 $\ge 1413$ ）且 $n > 10^{5040}$**（刷新原 $q_1 = 2$ 的 $10^{4586}$ 下界！）。
+     - **三素数 $m = q_1 q_2 q_3$ （ $\omega(m) = 3$ ，定理 5.9）**：无条件推出 **$\omega(n) \ge 67$ 且 $n > 10^{137}$**；若 $m$ 为奇三素数，则必有 $n$ 为奇、 $n \equiv 3 \pmod{4}$ 、 **$\omega(n) \ge 535$ 且 $n > 10^{1647}$**。
+   - **推进抓手**：(i) 借鉴 Borwein 等人（1996）递归同余分支定界继续推进 $\omega(m) = 4$ ；(ii) 将模 4 / 模 3 定律推广到模 8 及互反同余组 $m \equiv n / p \pmod{p}$ 。
 2. **子目标 A2（ $k \ge 3$ 全无平方因子循环）**：
    - **已证进展**：由 L0.10， $\sum_{p \in S} \frac{1}{p} > \frac{k}{\lfloor k / 2 \rfloor} \ge 2$ ，故所有 $k \ge 2$ 至少涉及 59 个素数； $k = 3$ 时三项两两互素， $\sum_{p \in S} \frac{1}{p} > 3$ 迫使至少 $361{,}139$ 个素数、 $\max n_i > 10^{750{,}000}$ 。
    - **推进抓手**：把 A1 的同余/埃及分数障碍推广到 $k$ 项循环互素链 $B_i = n_{i+1}$ 。
@@ -152,7 +156,7 @@ flowchart LR
 2. **当前前沿与归纳步 B2（从 $\lvert S \rvert = 5$ 与一般 $\omega \le 3$ 类起步）**：
    - **为何 $\lvert S \rvert = 4$ 的方法不能直接照搬到 $\lvert S \rvert = 5$**：当 $\lvert S \rvert = 4$ 时，前两个素数贡献 $(1 - 1/p_1) + (1 - 1/p_2) < 2$ ，迫使 $\frac{c_3}{p_3} + \frac{c_4}{p_4} > \frac{1}{p_1} + \frac{1}{p_2}$ ，从而把 $p_3$ 锁死在 $4 p_2$ 内；到了 $\lvert S \rvert = 5$ ，前三个素数之和即可 $> 2$ ，因此 $\lvert S \rvert = 5$ 与无固定 $S$ 限制的 $\omega \le 3$ 类必须引入路线 C 的**凸势能银行**或新的全局障碍。
    - **如何打通 $\lvert S \rvert = 5$ / $\omega \le 3$ 与一般 B2**：
-     - 短期：把主路线 C 在 $\omega \le 3$ 上至 $X = 43$ 依然存活的**凸势能银行 $\sum_p w(p, v_p)$** 拟合出显式闭式公式，先尝试拿下一般 $\omega \le 3$ 无循环；
+     - 短期：由于 No-Go 定理 C.5 已证伪 $\omega \le 3$ 上的全部单步逐素数可加势能（含 $\alpha(\omega)$ 项），转向在 $\omega \le 3$ 与 $\lvert S \rvert = 5$ 上构造**两步/多步轨道摊还**或**跨素数对耦合势能 $w(p^a, q^b)$**；
      - 长期：寻找“支撑缩减引理”，或直接利用 $S$-unit 方程组 $\sum_{p \in T} v_p \frac{\prod_{q \in T} q}{p} \in \langle S \setminus T \rangle$ 证明对任意有限 $S$ 有限图 $G_S$ 无环。
 
 ---
@@ -170,19 +174,20 @@ flowchart LR
 | **全部盒内边**（ $n \in \mathcal{R} \cap D^{-1}(\mathcal{R})$ ） | ❌ 不可行（ $X = 19$ ，9 边） | ❌ 不可行（ $X = 19$ ，16 边） | ❌ **不可行（ $X = 23$ ，精确 25 边证书）** |
 | **入度 $\ge 1$ 核心边**（循环必经 $D(\mathcal{R})$ ） | ❌ **不可行（ $X = 19$ ，精确 9 边证书）** | ❌ 不可行（ $X = 37$ ，24 边） | ✅ **至 $X = 41$ 仍可行**（418 条边） |
 | **$\omega \le 2$ 类内边** | ❌ 不可行（ $X = 37$ ，10 边） | ✅ **至 $X = 97$ 仍可行**（1,087 条边） | ✅ 至 $X = 43$ 可行 |
-| **$\omega \le 3$ 类内边（ $\lvert S \rvert = 4$ 前沿）** | ❌ 不可行（ $X = 23$ ，10 边） | ❌ 不可行（ $X = 23$ ，18 边） | ✅ **至 $X = 43$ 仍可行**（2,383 条边，权函数呈凸增长） |
+| **$\omega \le 3$ 类内边** | ❌ **不可行（ $X = 13$ ，精确 7 边证书 C.4）** | ❌ 不可行（ $X = 13$ ） | ❌ **不可行（中继素数 $\le 5347$ ，精确 62 边证书 C.5，同时封杀 $\alpha(\omega(n)) + \sum w(p, v_p)$ ；纯光滑盒因缺少 $7^6$ 构造而在 $X \le 127$ 呈假性可行！）** |
 
 * **No-Go 定理 C.1（✅ Lean 已证：[`NoGoPotentials.lean`](NoGoPotentials.lean)）**：存在 9 个属于 19-光滑盒 `indeg >= 1` 核心的整数 $n_1, \dots, n_9$ 与正整数重数 $m = (48, 44, 31, 25, 22, 10, 9, 6, 5)$ （总和 200），满足精确乘积恒等式 $\prod_{j=1}^9 D(n_j)^{m_j} = \prod_{j=1}^9 n_j^{m_j}$ 。故**不存在**任何完全加性单步势函数（ `no_completely_additive_lyapunov` ）。
 * **No-Go 定理 C.3（✅ Lean 已证：[`NoGoPotentials.lean`](NoGoPotentials.lean)）**：存在 23-光滑盒内 25 条边及正整数重数 $m_1, \dots, m_{25}$ （总和 $255{,}276$ ），使得对**每一个**素数幂 $(p, e)$ （ $1 \le e < p \le 23$ ），左端与右端的加权重数完全相等。故**不存在任何形式的逐素数可加单步势函数** $\Phi(n) = \sum_{p \mid n} w(p, v_p(n))$ 能在整个 $\mathcal{R} \cap D^{-1}(\mathcal{R})$ 上严格下降（ `no_prime_additive_lyapunov` ）。
+* **No-Go 定理 C.4（✅ Lean 已证：[`NoGoPotentials.lean`](NoGoPotentials.lean)）**：存在仅含 7 条 $\omega \le 3$ 边（素数 $\le 13$ ，重数 $(10, 5, 4, 4, 3, 2, 1)$ ，总和 29）的精确证书，证明**即使限定在 $\omega(n), \omega(n') \le 3$ 上也不存在完全加性单步势函数**（ `no_completely_additive_lyapunov_omega_le_three` ）。
+* **No-Go 定理 C.5（✅ Lean 已证：[`NoGoPotentials.lean`](NoGoPotentials.lean)）**：借助大中继素数制造高次素数幂（核心催化边 $3^2 \cdot 5^4 \cdot 5347 \mapsto 3 \cdot 5^3 \cdot 7^6$ ），存在 62 条 $\omega \in \lbrace 2, 3 \rbrace$ 的精确约化边（涉及 61 个素数幂、47 个素数 $\le 5347$ ，总重数 $463{,}899$ ，零空间维数为 1），同时精确平衡每一个素数幂 $(p, e)$ 与每一个 $\omega$ 指示器 $\mathbf{1}(\omega = k)$ （ $k = 1, 2, 3$ ）。由此严格证伪：**即使限定在 $\omega \le 3$ 类上，也不存在任何形如 $\Phi(n) = \alpha(\omega(n)) + \sum_{p \mid n} w(p, v_p(n))$ 的单步势函数**（ `no_bank_omega_lyapunov_omega_le_three` ）。这揭示了一个深刻教训：在光滑盒 $\mathcal{B}(X)$ （即便 $X = 127$ 、31,823 条边）中 $\omega \le 3$ 的 `bank` 之所以呈现“假性可行”，纯粹是因为盒内素数太小无法在 $B(n)$ 中构造 $7^6 = 117{,}649$ ；一旦允许中继素数 $5347$ 进入，单步可加势立即崩溃。
 
 #### 基于相变图谱的两条存活子路径
 
-1. **子路径 C1a（在像集 $D(\mathcal{R})$ 或有界 $\omega$ 类上的凸势能银行 + 多步块下降）**：
-   - No-Go 定理 C.3 的 25 条边依赖了大量“无前驱伊甸园状态”（ `indeg = 0` ）及 $\omega \ge 4$ 的转移；一旦限定到 **`indeg >= 1` 核心**（至 $X = 41$ ）或 **$\omega \le 3$ 类**（至 $X = 43$ 的 2,383 条边），非线性凸势能银行 $\Phi(n) = \sum_{p \mid n} w(p, v_p(n))$ **仍然全部可行**（例如 $X = 37$ 上 $\omega \le 3$ 的 LP 解自动呈现凸性： $w(3, 1..2) = [3.64, 8.64]$ ， $w(5, 1..4) = [4.86, 10.50, 18.07, 26.21]$ ， $w(7, 1..6) = [6.21, 12.50, 20.21, 33.50, 45.86, 55.21]$ ）。
-   - 同时实测显示，简单 2 步前驱配对在一般核心边上会被 $2 \cdot 5^4 \cdot 11 \cdot 13^6 \cdot 29 \cdot 31^{29} \to 5^3 \cdot 13^5 \cdot 19^3 \cdot 23^2 \cdot 31^{28}$ 击穿（ $L_{\text{pred}} L_u = 6.02$ ），但在 $\omega \le 2$ / $\omega \le 3$ 上**高次幂生成代价**（跳跃 $0 \to e$ 须满足 $p^e \mid B$ ）仍可被凸势能银行精确吸收。
-   - **近期最实打实的攻关目标**：先在 $\omega \le 3$ 类上检验 `bank` 是否在更大素数（ $X = 47$ 及直接枚举）下保持可行并拟合闭式 $w(p, e)$ ，力争直接给出 **$\omega \le 3$ 与 $\lvert S \rvert = 4$ 的无循环证明**；同时验证 `indeg >= 1` 核心上的 `bank` 在 $X = 43, 47$ 是否继续存活。
+1. **子路径 C1a（像集 $D(\mathcal{R})$ 核心区 + 多步轨迹块摊还）**：
+   - 四个 No-Go 定理（C.1、C.3、C.4、C.5）共同指出：**任何单步逐素数可加势函数（无论全域还是 $\omega \le 3$ ）都会在允许伊甸园/大中继素数状态时崩溃**；唯一仍存活的 1 步可加区域是 `indeg >= 1` 像集核心（至 $X = 41$ 仍可行），而对一般 $\omega \le 3$ 必须改为**2 步以上连续轨道摊还**（因为 No-Go 定理 C.5 把 $5347$ 拆开配对到不同边上，真实轨道无法同时重组）。
+   - **近期攻关目标**：检验 `indeg >= 1` 核心区在中继素数存在下是否也崩溃；同时将定理 7.2 / 7.7 的多步前驱/创造摊还推广到 $\omega \le 3$ 的连续 2–3 步块。
 2. **子路径 C1b（突破逐素数可加性：跨素数耦合势 / 群不变量）**：
-   - 对全猜测而言，No-Go 定理 C.3 严格证明了任何“全局单步势函数”**必须包含跨素数耦合项**（不能写成 $\sum_p w(p, v_p(n))$ ），例如显式依赖 $L(n)$ 、 $\omega(n)$ 的非线性函数或素数对交互项，或者转而寻找模同余 / 特征群不变量 $\chi : \mathcal{R} \to G$ 。
+   - No-Go 定理 C.3 与 C.5 共同严格证明了：任何单步势函数（即便仅面向 $\omega \le 3$ ）**必须包含跨素数耦合项**（如素数对项 $w(p^a, q^b)$ 或显式依赖 $L(n)$ 的非线性项），或者转而寻找模同余 / 特征群不变量 $\chi : \mathcal{R} \to G$ 。
 
 ---
 
@@ -228,9 +233,10 @@ LeanLab/A003415/
 ├── ROADMAP.md                # 本文件（合并版总路线图与进度批注）
 ├── ArithmeticDerivative.lean # 阶段 1：定义、#guard、基础法则、不动点与主猜想（✅ 基础已证）
 ├── Valuations.lean           # 阶段 2（✅ 0 sorry）：U-A 定理 4 & 5、logAd : ℕ → ℚ、ReducedCycle (C0-C4)、L0.11 & L0.12
-├── NoGoPotentials.lean       # 主路线 C（✅ 0 sorry）：精确整数 Farkas No-Go 定理 C.1 & C.3
+├── NoGoPotentials.lean       # 主路线 C（✅ 0 sorry）：精确整数 Farkas No-Go 定理 C.1、C.3、C.4 & C.5（含 ω ≤ 3）
 ├── TwoCycles.lean            # 主路线 A1（✅ 0 sorry）：2-循环 ⇔ Conjecture 4、ω(nm) ≥ 59、277# ≤ nm、min > 2.16e56
 ├── SquarefreeCycles.lean     # 主路线 A1/A2（✅ 0 sorry）：L0.10 无平方因子 k-循环下界、2-循环奇偶性与半素数归约
+├── TwoCycleObstructions.lean # 主路线 A1（✅ 0 sorry）：精确模 4/模 3 定律、半素数 Giuga 同余与 10^5040 界、三素数 10^137/10^1647 界
 ├── Subderivative.lean        # 主路线 B1/S1（✅ 0 sorry）：D_S、Emmons-Xiao (|S|=1) 与 |S|=2 完整三分律及无循环
 ├── SmallSupport.lean         # 主路线 B1（✅ 0 sorry）：定理 7.2（无 ω ≤ 2 循环）、推论 7.3（|S| ≥ 4）、定理 7.7（|S| ≥ 5）
 ├── notes/                    # 纸面证明、计算记录与文献笔记
@@ -241,7 +247,8 @@ LeanLab/A003415/
 1. **Sprint 1（✅ 已完成）**：[`ArithmeticDerivative.lean`](ArithmeticDerivative.lean) 基础法则与不动点定理（L0.1–L0.2）。
 2. **Sprint 2（✅ 已完成，全部 0 `sorry`）**：[`Valuations.lean`](Valuations.lean)（L0.3–L0.7、L0.11–L0.12 与阶段 2 `ReducedCycle`）、[`NoGoPotentials.lean`](NoGoPotentials.lean)（路线 C 精确 No-Go 定理 C.1 & C.3）、[`TwoCycles.lean`](TwoCycles.lean)（L0.8–L0.9）、[`SmallSupport.lean`](SmallSupport.lean)（L0.13–L0.14：无 $\omega \le 2$ 循环与纯笔算 $\lvert S \rvert \ge 5$ ）。
 3. **Sprint 3（✅ 已完成，全部 0 `sorry`）**：[`SquarefreeCycles.lean`](SquarefreeCycles.lean)（L0.10 无平方因子 $k$-循环下界 + 2-循环奇偶约束与半素数归约）与 [`Subderivative.lean`](Subderivative.lean)（算术子导数 $D_S$ 及 $\lvert S \rvert = 1, 2$ 完整三分律）。至此 **Layer 0（L0.1–L0.14）与阶段 2 全部完成 Lean 4 形式化**！
-4. **Sprint 4（下一步：主路线 B2 + C 联合攻关）**：推进一般 $\omega \le 3$ 类的凸势能银行显式构造与 $\lvert S \rvert = 5$ 结构分析。
+4. **Sprint 4（✅ 已完成，全部 0 `sorry`）**：主路线 C + A1 联合突破——[`NoGoPotentials.lean`](NoGoPotentials.lean) 新增 $\omega \le 3$ 精确 Farkas No-Go 定理 **C.4**（7 边线性）与 **C.5**（62 边任意 $\alpha(\omega) + \sum w(p, v_p)$ ）；新增 [`TwoCycleObstructions.lean`](TwoCycleObstructions.lean) 形式化 2-循环精确模 4 / 模 3 定律、半素数 Giuga 同余与统一巨下界（ $\omega(n) \ge 1412, \thinspace n > 10^{5040}$ ）及三素数统一界（ $\omega(n) \ge 67, \thinspace n > 10^{137}$ ；奇三素数 $\omega(n) \ge 535, \thinspace n > 10^{1647}$ ）。
+5. **Sprint 5（下一步）**：面向 $\omega \le 3$ / $\lvert S \rvert = 5$ 的跨素数耦合势与多步轨道块摊还（路线 B2 + C1b），以及 3-循环 $S_1 \sqcup S_2$ 与 2-循环 $\omega(m) = 4$ / 模 8 深入分析（路线 A）。
 
 ---
 
@@ -284,3 +291,6 @@ LeanLab/A003415/
 * **2026-12-18（Lean 4 Sprint 3 完成：Layer 0 L0.1–L0.14 全部零 `sorry` 收官）**：
   - [`SquarefreeCycles.lean`](SquarefreeCycles.lean)：形式化 **L0.10**（无平方因子 $k$-循环满足 $\sum_{p \in S} 1/p > k / \lfloor k/2 \rfloor \ge 2$ 、 $\lvert S \rvert \ge 59$ 、 $\prod_{p \in S} p \ge \prod_{p \le 277} p$ ； $k = 3$ 时 $\sum 1/p > 3$ 且 $\lvert S \rvert \ge 336$ ）以及 2-循环奇偶约束（命题 5.4 `two_cycle_parity_bounds` ）与半素数归约（命题 5.5 `two_cycle_semiprime_iff` ）。
   - [`Subderivative.lean`](Subderivative.lean)：定义算术子导数 `subDeriv S` ，证明 Leibniz 法则与互素分解（引理 6.1），并零 `sorry` 证完 **Emmons–Xiao（2022） $\lvert S \rvert = 1$ 完整三分律**与 **$\lvert S \rvert = 2$ 完整三分律**（`subDeriv_singleton_trichotomy` 、 `subDeriv_pair_trichotomy` 、精确不动点刻画及无非平凡循环定理）。
+* **2026-12-18（Sprint 4： $\omega \le 3$ 精确 Farkas No-Go 定理 C.4 / C.5 + 主路线 A1 模 4/模 3 定律与半素数/三素数巨下界，全部 Lean 4 零 `sorry` 证完）**：
+  - **主路线 C / B（[`NoGoPotentials.lean`](NoGoPotentials.lean) 新增定理 C.4 & C.5）**：发现光滑盒 $\mathcal{B}(X)$ （即使推至 $X = 127$ 、31,823 边）中 $\omega \le 3$ 的 `bank` 仅因缺大素数构造 $7^6$ 呈假性可行；引入中继素数后提取出 **7 边线性证书 C.4**（素数 $\le 13$ ）与 **62 边极小 Farkas 电路 C.5**（核心边 $3^2 \cdot 5^4 \cdot 5347 \mapsto 3 \cdot 5^3 \cdot 7^6$ ，素数 $\le 5347$ ，零空间维数 1），经纯 `Bool` 内核 `decide` 零 `sorry` 证伪 $\omega \le 3$ 上任意 $\alpha(\omega(n)) + \sum w(p, v_p(n))$ 型单步势函数，明确 $\omega \le 3$ 必须转向多步轨迹摊还或跨素数耦合势。
+  - **主路线 A1（新增 [`TwoCycleObstructions.lean`](TwoCycleObstructions.lean)）**：零 `sorry` 证完 **定理 5.6**（奇无平方因子 $\omega$ 为奇时 $n' \equiv \omega(n) \pmod{4}$ ；奇-奇 2-循环满足 $m \equiv \omega(n) \pmod{4}, \thinspace n \equiv \omega(m) \pmod{4}$ ；偶 2-循环满足 $\omega + 2 b_3 \equiv 2 \pmod{4}$ ）、**定理 5.7**（ $3 \mid m \implies d_1(n) \equiv d_2(n) \pmod{3}$ 且 $n \equiv m/3 \pmod{3}$ ）、**定理 5.8 & 5.10**（任意半素数 $m = q_1 q_2$ 满足 Giuga 同余 $p \mid (n/p + q_1^2)$ ，统一推出 $\omega(n) \ge 1412$ 、奇半素数 $\ge 1413$ 及 $n > 10^{5040}$ ）、**定理 5.9**（任意三素数 $\omega(m) = 3$ 推出 $\omega(n) \ge 67, \thinspace n > 10^{137}$ ；奇三素数推出 $n \equiv 3 \pmod{4}$ 、 $\omega(n) \ge 535, \thinspace n > 10^{1647}$ ）。

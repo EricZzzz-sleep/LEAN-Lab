@@ -42,9 +42,10 @@ Pen-and-paper proofs and computational evidence are in
 | `0' = 0`, `1' = 0`, `p' = 1`, `(mn)' = m'n + mn'`, `(p^p)' = p^p` | `arithDeriv_mul`, `arithDeriv_prime_pow_self` | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | ✅ |
 | Fixed points are `0` and `p^p` | `arithDeriv_eq_self_iff` | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | ✅ |
 | U–Å Thms 4–5, `rad`/`excess`/`Bfactor`, `logAd`, `ReducedCycle` (C0–C4), `∑ c_max(p)/p > 2` | `exists_reducedCycle_of_not_fixed`, `two_lt_sum_maxVal_div_prime` | [`Valuations.lean`](LeanLab/A003415/Valuations.lean) | ✅ |
-| Road C No-Go Thms C.1 & C.3 (no stepwise prime-additive Lyapunov potential on `ℛ ∩ D⁻¹(ℛ)`) | `no_prime_additive_lyapunov`, `no_completely_additive_lyapunov` | [`NoGoPotentials.lean`](LeanLab/A003415/NoGoPotentials.lean) | ✅ |
+| Road C No-Go Thms C.1, C.3, C.4 & C.5 (no stepwise prime-additive / `α(ω) + ∑ w(p, v_p)` potential on `ℛ` or even `ω ≤ 3`) | `no_prime_additive_lyapunov`, `no_bank_omega_lyapunov_omega_le_three` | [`NoGoPotentials.lean`](LeanLab/A003415/NoGoPotentials.lean) | ✅ |
 | 2-cycles ⇔ Conjecture 4, `ω(nm) ≥ 59`, `277# ≤ nm`, `min(n,m) > 2.16×10^56` | `two_cycle_iff_conj4`, `two_cycle_omega_ge_59`, `two_cycle_min_gt` | [`TwoCycles.lean`](LeanLab/A003415/TwoCycles.lean) | ✅ |
 | Squarefree `k`-cycles (`∑ 1/p > k/⌊k/2⌋`, `|S| ≥ 59`, `k=3 ⇒ |S| ≥ 336`), 2-cycle parity & semiprimes | `squarefree_support_card_ge_59`, `two_cycle_parity_bounds`, `two_cycle_semiprime_iff` | [`SquarefreeCycles.lean`](LeanLab/A003415/SquarefreeCycles.lean) | ✅ |
+| 2-cycle mod-4 & mod-3 laws, semiprime Giuga congruence (`ω(n) ≥ 1412`, `n > 10^5040`), triprime bounds (`ω(n) ≥ 67`, odd `≥ 535`, `n > 10^1647`) | `two_cycle_mod_four`, `two_cycle_mod_three`, `two_cycle_semiprime_omega_and_size`, `two_cycle_triprime_bounds` | [`TwoCycleObstructions.lean`](LeanLab/A003415/TwoCycleObstructions.lean) | ✅ |
 | Subderivatives `D_S`: complete trichotomy & no nontrivial cycles for `|S| = 1` (Emmons–Xiao) and `|S| = 2` | `subDeriv_singleton_trichotomy`, `subDeriv_pair_trichotomy`, `subDeriv_pair_no_nontrivial_cycles` | [`Subderivative.lean`](LeanLab/A003415/Subderivative.lean) | ✅ |
 | Bridge B: no `ω ≤ 2` cycle (`max ω ≥ 3`) and no `|S| ≤ 4` cycle (`|S| ≥ 5`, pure pen-and-paper) | `exists_omega_ge_three`, `four_le_support_card`, `five_le_support_card` | [`SmallSupport.lean`](LeanLab/A003415/SmallSupport.lean) | ✅ |
 | **No nontrivial cycles** (open) | `no_nontrivial_cycles` | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | ⬜ |
@@ -83,11 +84,12 @@ LeanLab/
 ├── A003415/
 │   ├── ArithmeticDerivative.lean
 │   ├── Valuations.lean         Layer 0 + Stage 2 ReducedCycle (C0–C4)
-│   ├── NoGoPotentials.lean     Road C exact Farkas No-Go Theorems C.1 & C.3
-│   ├── TwoCycles.lean          2-cycles ⇔ Conjecture 4 & 10^56 lower bounds
-│   ├── SquarefreeCycles.lean   L0.10 squarefree k-cycles + 2-cycle parity & semiprimes
-│   ├── Subderivative.lean      D_S & complete |S| = 1, 2 trichotomy
-│   ├── SmallSupport.lean       Bridge B: no ω ≤ 2 cycle & no |S| ≤ 4 cycle (|S| ≥ 5)
+│   ├── NoGoPotentials.lean        Road C exact Farkas No-Go Thms C.1, C.3, C.4 & C.5
+│   ├── TwoCycles.lean             2-cycles ⇔ Conjecture 4 & 10^56 lower bounds
+│   ├── SquarefreeCycles.lean      L0.10 squarefree k-cycles + 2-cycle parity & semiprimes
+│   ├── TwoCycleObstructions.lean  2-cycle mod-4/mod-3 laws, semiprime 10^5040 & triprime bounds
+│   ├── Subderivative.lean         D_S & complete |S| = 1, 2 trichotomy
+│   ├── SmallSupport.lean          Bridge B: no ω ≤ 2 cycle & no |S| ≤ 4 cycle (|S| ≥ 5)
 │   ├── ROADMAP.md
 │   ├── notes/                  pen-and-paper proofs and computations
 │   └── scripts/                search and verification scripts
