@@ -115,20 +115,6 @@ theorem seelmann_pos (n : ℕ) : 0 < seelmann n := by
 private theorem halfCeil_pos {t : ℕ} (ht : 0 < t) : 0 < halfCeil t := by
   simp only [halfCeil]; omega
 
-private theorem halfCeil_iter_pos (k : ℕ) {t : ℕ} (ht : 0 < t) : 0 < halfCeil^[k] t := by
-  induction k generalizing t with
-  | zero => exact ht
-  | succ k ih =>
-    rw [Function.iterate_succ_apply]
-    exact ih (halfCeil_pos ht)
-
-private theorem halfCeil_iter_one (k : ℕ) : halfCeil^[k] 1 = 1 := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih]
-    rfl
-
 private theorem halfCeil_iter_iff (k : ℕ) {t y : ℕ} (ht : 0 < t) (hy : 0 < y) :
     halfCeil^[k] t = y ↔ (y - 1) * 2 ^ k < t ∧ t ≤ y * 2 ^ k := by
   induction k generalizing t with
@@ -371,7 +357,7 @@ private theorem tSeq_step_H_run (N₀ r : ℕ) :
 
 /-- Single-run multiplicative drift bound: if `v = H^h(x)` with `v ≥ M ≥ 2`, then
 `x ≤ 2^h * v < x * (M / (M - 1))`. -/
-private theorem halfCeil_run_bounds' {x h M : ℕ} (hx : 0 < x) (hM : 2 ≤ M)
+private theorem halfCeil_run_bounds {x h M : ℕ} (hx : 0 < x) (hM : 2 ≤ M)
     (hv : M ≤ halfCeil^[h] x) :
     (x : ℝ) ≤ (2 : ℝ) ^ h * (halfCeil^[h] x : ℝ) ∧
     (2 : ℝ) ^ h * (halfCeil^[h] x : ℝ) < (x : ℝ) * ((M : ℝ) / ((M : ℝ) - 1)) := by
@@ -423,7 +409,7 @@ private theorem tSeq_drift {N₀ M : ℕ} (hM : 2 ≤ M)
     have hv : M ≤ halfCeil^[h] (3 * seelmann (tSeq N₀ j)) := by
       rw [← hrun]
       exact hge _ (tSeq_ge N₀ (j + 1))
-    obtain ⟨hb1, hb2⟩ := halfCeil_run_bounds' (by have := seelmann_pos (tSeq N₀ j); omega) hM hv
+    obtain ⟨hb1, hb2⟩ := halfCeil_run_bounds (by have := seelmann_pos (tSeq N₀ j); omega) hM hv
     rw [← hrun] at hb1 hb2
     refine ⟨H_j + h, ?_, ?_⟩
     · have h2pow : (2 : ℝ) ^ (H_j + h) * (seelmann (tSeq N₀ (j + 1)) : ℝ) =
