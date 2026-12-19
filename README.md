@@ -22,11 +22,11 @@ the way to the conjecture.
 | :---: | --- | --- | --- | --- | --- |
 | ▶️ | [A003415](https://oeis.org/A003415) | The arithmetic derivative has no nontrivial cycles (Ufnarovski–Åhlander) | [`ArithmeticDerivative.lean`](LeanLab/A003415/ArithmeticDerivative.lean) | [`ROADMAP.md`](LeanLab/A003415/ROADMAP.md) | 🚧 In progress |
 | | [A088643](https://oeis.org/A088643) | Greedy prime-sum rows are permutations of `{1, …, n}` | [`PrimeSumRows.lean`](LeanLab/A088643/PrimeSumRows.lean) | [`ROADMAP.md`](LeanLab/A088643/ROADMAP.md) *(placeholder)* | Stated |
-| | [A268642](https://oeis.org/A268642) | Seelmann's sequence is a permutation of the positive integers | [`Seelmann.lean`](LeanLab/A268642/Seelmann.lean) | [`ROADMAP.md`](LeanLab/A268642/ROADMAP.md) *(placeholder)* | Stated |
+| | [A268642](https://oeis.org/A268642) | Seelmann's sequence is a permutation of the positive integers | [`Seelmann.lean`](LeanLab/A268642/Seelmann.lean) | [`ROADMAP.md`](LeanLab/A268642/ROADMAP.md) | ✅ **Proved** (0 `sorry`) |
 | | [A006093](https://oeis.org/A006093) | Sums of `1/(p - 1)` over runs of consecutive primes are distinct (Z.-W. Sun) | [`PrimeReciprocalSums.lean`](LeanLab/A006093/PrimeReciprocalSums.lean) | [`ROADMAP.md`](LeanLab/A006093/ROADMAP.md) *(placeholder)* | Stated |
 | | [A007504](https://oeis.org/A007504) | Every `n ≥ 5340` is `S(i) + S(j) + 2S(k)`, with `S(m)` the sum of the first `m` primes (Z.-W. Sun) | [`SumsOfPrimeSums.lean`](LeanLab/A007504/SumsOfPrimeSums.lean) | [`ROADMAP.md`](LeanLab/A007504/ROADMAP.md) *(placeholder)* | Stated |
 
-▶️ marks the problem currently being worked on. All five conjectures are open.
+▶️ marks the problem currently being worked on. **A268642 is completely proved (0 `sorry`);** the other four conjectures remain open.
 
 ### Current: A003415
 
