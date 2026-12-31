@@ -2520,7 +2520,6 @@ $|x_{n+1} - c| \le \frac{M}{2m} |x_n - c|^2$. -/
 theorem newton_convergence {f : ℝ → ℝ} {a b m M : ℝ} (hab : a < b)
     (hf_cont : ContinuousOn f (Icc a b))
     (hf_diff : DifferentiableOn ℝ f (Ioo a b))
-    (hf'_cont : ContinuousOn (deriv f) (Icc a b))
     (hf'_diff : DifferentiableOn ℝ (deriv f) (Ioo a b))
     (hsign : f a * f b < 0)
     (hm : 0 < m) (hM : 0 < M)
@@ -2533,7 +2532,6 @@ theorem newton_convergence {f : ℝ → ℝ} {a b m M : ℝ} (hab : a < b)
           Tendsto (newtonIter f x₀) atTop (𝓝 c) ∧
           ∀ n, |newtonIter f x₀ (n + 1) - c| ≤
             (M / (2 * m)) * |newtonIter f x₀ n - c| ^ 2 := by
-  have _ := hf'_cont
   have hL : (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a) := by
     rcases mul_neg_iff.mp hsign with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Or.inr ⟨h2, h1⟩
