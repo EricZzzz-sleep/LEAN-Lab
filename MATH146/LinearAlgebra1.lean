@@ -244,12 +244,13 @@ theorem finset_span_card_ge_finrank [FiniteDimensional F V] {S : Finset V}
     (S.card = Module.finrank F V → IsHamelBasis F (S : Set V)) := by
   sorry
 
-/-- **Size of linearly independent sets**: in a finite-dimensional space `V`, every finite linearly
-independent set has size at most `dim V`, and one of size `dim V` is a basis. -/
-theorem finset_linIndep_card_le_finrank [FiniteDimensional F V] {L : Finset V}
-    (hL : IsLinIndep F (L : Set V)) :
-    L.card ≤ Module.finrank F V ∧
-    (L.card = Module.finrank F V → IsHamelBasis F (L : Set V)) := by
+/-- **Size of linearly independent sets**: in a finite-dimensional space `V`, every linearly
+independent set is finite with at most `dim V` elements, and one with `dim V` elements is a
+basis. -/
+theorem linIndep_finite_and_ncard_le_finrank [FiniteDimensional F V] {L : Set V}
+    (hL : IsLinIndep F L) :
+    L.Finite ∧ L.ncard ≤ Module.finrank F V ∧
+    (L.ncard = Module.finrank F V → IsHamelBasis F L) := by
   sorry
 
 /-- **Extension to a basis**: in a finite-dimensional space `V`, every linearly independent subset
@@ -657,20 +658,21 @@ def IsRREF {m k : ℕ} (M : Matrix (Fin m) (Fin k) F) : Prop :=
 /-- **Row operations as left multiplication**: performing an elementary row operation on `A` equals
 left multiplication by the corresponding elementary matrix. -/
 theorem elemRowOp_eq_mul_elemMatrix {m n : ℕ} (A : Matrix (Fin m) (Fin n) F)
-    (p q : Fin m) (κ : F) (hpq : p ≠ q) :
-    rowSwap p q A = elemSwap p q * A ∧
+    (p q : Fin m) (κ : F) :
+    rowSwap p q A = elemSwap (F := F) p q * A ∧
     rowScale p κ A = elemScale p κ * A ∧
     rowAddMul p q κ A = elemAddMul p q κ * A := by
   sorry
 
 /-- **Inverses of elementary matrices**: every elementary matrix is invertible and its inverse is an
 elementary matrix of the same type. -/
-theorem elemMatrix_isUnit_and_inv {m : ℕ} (p q : Fin m) (κ : F)
-    (hpq : p ≠ q) (hκ : κ ≠ 0) :
+theorem elemMatrix_isUnit_and_inv {m : ℕ} (p q : Fin m) (κ : F) :
     (IsUnit (elemSwap (F := F) p q) ∧ (elemSwap (F := F) p q)⁻¹ = elemSwap p q) ∧
-    (IsUnit (elemScale (F := F) p κ) ∧ (elemScale (F := F) p κ)⁻¹ = elemScale p κ⁻¹) ∧
-    (IsUnit (elemAddMul (F := F) p q κ) ∧
-      (elemAddMul (F := F) p q κ)⁻¹ = elemAddMul p q (-κ)) ∧
+    (κ ≠ 0 →
+      IsUnit (elemScale (F := F) p κ) ∧ (elemScale (F := F) p κ)⁻¹ = elemScale p κ⁻¹) ∧
+    (p ≠ q →
+      IsUnit (elemAddMul (F := F) p q κ) ∧
+        (elemAddMul (F := F) p q κ)⁻¹ = elemAddMul p q (-κ)) ∧
     (∀ E : Matrix (Fin m) (Fin m) F, IsElemMatrix E → IsUnit E ∧ IsElemMatrix E⁻¹) := by
   sorry
 
@@ -899,12 +901,14 @@ theorem det_rowAddMul {n : ℕ} (A : Matrix (Fin n) (Fin n) F) (p q : Fin n) (κ
   sorry
 
 /-- **Determinants of elementary matrices**: determinants of elementary matrices and their left
-products. -/
+products. The scalar `κ` may be `0`. -/
 theorem det_elemMatrix_mul {n : ℕ} (A : Matrix (Fin n) (Fin n) F)
-    (p q : Fin n) (κ : F) (hpq : p ≠ q) (hκ : κ ≠ 0) :
+    (p q : Fin n) (κ : F) :
     ((elemScale p κ * A).det = κ * A.det ∧ (elemScale (F := F) p κ).det = κ) ∧
-    ((elemSwap p q * A).det = -A.det ∧ (elemSwap (F := F) p q).det = -1) ∧
-    ((elemAddMul p q κ * A).det = A.det ∧ (elemAddMul (F := F) p q κ).det = 1) := by
+    (p ≠ q →
+      (elemSwap p q * A).det = -A.det ∧ (elemSwap (F := F) p q).det = -1) ∧
+    (p ≠ q →
+      (elemAddMul p q κ * A).det = A.det ∧ (elemAddMul (F := F) p q κ).det = 1) := by
   sorry
 
 /-- **Multiplicativity of the determinant**: `det(A * B) = det(A) * det(B)`. -/
@@ -937,8 +941,8 @@ theorem det_transpose_matrix {n : ℕ} (A : Matrix (Fin n) (Fin n) F) :
 /-- **Column interchange and column linearity**: interchanging two distinct columns negates the
 determinant, and the determinant is linear in each column. -/
 theorem det_col_swap_and_linear {n : ℕ} (A : Matrix (Fin n) (Fin n) F)
-    (p q : Fin n) (κ : F) (hpq : p ≠ q) (v w : Fin n → F) :
-    (Matrix.of fun i j ↦ A i (Equiv.swap p q j)).det = -A.det ∧
+    (p q : Fin n) (κ : F) (v w : Fin n → F) :
+    (p ≠ q → (Matrix.of fun i j ↦ A i (Equiv.swap p q j)).det = -A.det) ∧
     (A.updateCol q (κ • v + w)).det =
       κ * (A.updateCol q v).det + (A.updateCol q w).det := by
   sorry
