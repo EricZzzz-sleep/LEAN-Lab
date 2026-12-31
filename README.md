@@ -7,7 +7,8 @@
 Lean 4 formalizations of the results from the **MATH 147** lecture notes (Calculus 1, advanced
 level), built on [Mathlib](https://github.com/leanprover-community/mathlib4).
 
-Every theorem is stated in Lean and tagged with its number from the notes (e.g. "Theorem 2.3").
+Every theorem is stated in Lean and named by a short form of its formal name (e.g. `heine_cantor`),
+not by its number in the notes.
 All **121 / 121** theorems across Chapters 1–7 are completely proved in
 [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) with **0 `sorry`**.
 
