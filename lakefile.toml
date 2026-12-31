@@ -1,7 +1,7 @@
 name = "LEAN-Lab"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["MATH147"]
+defaultTargets = ["MATH147", "MATH146"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -17,3 +17,7 @@ rev = "v4.34.0-rc2"
 [[lean_lib]]
 name = "MATH147"
 globs = ["MATH147.+"]
+
+[[lean_lib]]
+name = "MATH146"
+globs = ["MATH146.+"]
