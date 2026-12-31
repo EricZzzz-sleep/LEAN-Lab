@@ -12,6 +12,8 @@ Lean 4 formalizations of undergraduate mathematics lecture notes, built on
 * **MATH 146 — Linear Algebra 1** (Chapters 1–8 & Appendices, from Laurent W. Marcoux's
   *Math 146 Notes - Linear Algebra*): all **122 / 122** theorems completely proved in
   [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) with **0 `sorry`**.
+* **MATH 148 — Calculus 2** (Chapters 1–7): all **116** theorems formalized in
+  [`MATH148/Calculus2.lean`](MATH148/Calculus2.lean) (proofs currently left as `sorry`).
 
 Every theorem is stated in Lean and named by a short form of its formal name (e.g. `heine_cantor`),
 not by its number in the notes.
@@ -55,6 +57,21 @@ Counts are Lean theorems; a result with several parts in the notes may be severa
 All names live in the `MATH146` namespace inside
 [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean).
 
+### MATH 148 — Calculus 2
+
+| Chapter | Topic | Proved | Status |
+| :---: | --- | :---: | --- |
+| 1 | The Riemann Integral | 0 / 27 | ⏳ Formalized (`sorry`) |
+| 2 | Methods of Integration | 0 / 21 | ⏳ Formalized (`sorry`) |
+| 3 | Applications of the Definite Integral | 0 / 6 | ⏳ Formalized (`sorry`) |
+| 4 | Parametric and Polar Curves | 0 / 7 | ⏳ Formalized (`sorry`) |
+| 5 | Differential Equations | 0 / 4 | ⏳ Formalized (`sorry`) |
+| 6 | Sequences and Series of Real Numbers | 0 / 25 | ⏳ Formalized (`sorry`) |
+| 7 | Sequences and Series of Functions | 0 / 26 | ⏳ Formalized (`sorry`) |
+| | **Total** | **0 / 116** | ⏳ **Formalized (116 `sorry`)** |
+
+All names live in the `MATH148` namespace inside [`MATH148/Calculus2.lean`](MATH148/Calculus2.lean).
+
 ## Getting started
 
 Install [elan](https://github.com/leanprover/elan), which picks up the Lean version pinned in
@@ -73,6 +90,7 @@ lake build
 | --- | --- |
 | [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) | Chapters 1–7 (all 121 MATH 147 / Calculus 1 theorems, 0 `sorry`) |
 | [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) | Chapters 1–8 + Appendices (all 122 MATH 146 / Linear Algebra 1 theorems, 0 `sorry`) |
+| [`MATH148/Calculus2.lean`](MATH148/Calculus2.lean) | Chapters 1–7 (116 MATH 148 / Calculus 2 theorems formalized, proofs `sorry`) |
 | [`lakefile.toml`](lakefile.toml) | Build configuration and Mathlib version |
 | [`.github/workflows`](.github/workflows) | CI, releases and dependency updates |
 
