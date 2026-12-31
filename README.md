@@ -9,9 +9,9 @@ Lean 4 formalizations of undergraduate mathematics lecture notes, built on
 
 * **MATH 147 — Calculus 1** (Chapters 1–7): all **121 / 121** theorems completely proved in
   [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) with **0 `sorry`**.
-* **MATH 146 — Linear Algebra 1** (Chapters 1–8 & Appendices A1–A8, from Laurent W. Marcoux's
-  *Math 146 Notes - Linear Algebra*): all **122** theorem statements formalized in
-  [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) (proofs currently left as `sorry`).
+* **MATH 146 — Linear Algebra 1** (Chapters 1–8 & Appendices, from Laurent W. Marcoux's
+  *Math 146 Notes - Linear Algebra*): all **122 / 122** theorems completely proved in
+  [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) with **0 `sorry`**.
 
 Every theorem is stated in Lean and named by a short form of its formal name (e.g. `heine_cantor`),
 not by its number in the notes.
@@ -39,17 +39,17 @@ All names live in the `MATH147` namespace inside [`MATH147/Calculus1.lean`](MATH
 
 ### MATH 146 — Linear Algebra 1
 
-| Chapter | Topic | Stated (`sorry`) | Status |
+| Chapter | Topic | Proved | Status |
 | :---: | --- | :---: | --- |
-| 1 | The Axiom of Choice, posets and Zorn's Lemma (+ A1) | 0 / 2 | 📝 Statements only |
-| 2 | Vector spaces and subspaces | 0 / 13 | 📝 Statements only |
-| 3 | Linear spans and linear independence | 0 / 2 | 📝 Statements only |
-| 4 | Bases and dimension | 0 / 19 | 📝 Statements only |
-| 5 | Linear transformations and matrices (+ A5) | 0 / 31 | 📝 Statements only |
-| 6 | Matrix operations and systems of linear equations (+ A6) | 0 / 21 | 📝 Statements only |
-| 7 | Determinants (+ A7) | 0 / 23 | 📝 Statements only |
-| 8 | An introduction to eigenvalues and eigenvectors | 0 / 11 | 📝 Statements only |
-| | **Total** | **0 / 122** | 📝 **All 122 statements formalized** |
+| 1 | The Axiom of Choice, posets and Zorn's Lemma | 2 / 2 | ✅ Complete |
+| 2 | Vector spaces and subspaces | 13 / 13 | ✅ Complete |
+| 3 | Linear spans and linear independence | 2 / 2 | ✅ Complete |
+| 4 | Bases and dimension | 19 / 19 | ✅ Complete |
+| 5 | Linear transformations and matrices | 31 / 31 | ✅ Complete |
+| 6 | Matrix operations and systems of linear equations | 21 / 21 | ✅ Complete |
+| 7 | Determinants | 23 / 23 | ✅ Complete |
+| 8 | An introduction to eigenvalues and eigenvectors | 11 / 11 | ✅ Complete |
+| | **Total** | **122 / 122** | ✅ **Complete (0 `sorry`)** |
 
 Counts are Lean theorems; a result with several parts in the notes may be several theorems.
 All names live in the `MATH146` namespace inside
@@ -72,7 +72,7 @@ lake build
 | Path | Contents |
 | --- | --- |
 | [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) | Chapters 1–7 (all 121 MATH 147 / Calculus 1 theorems, 0 `sorry`) |
-| [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) | Chapters 1–8 + Appendices (all 122 MATH 146 / Linear Algebra 1 theorem statements) |
+| [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) | Chapters 1–8 + Appendices (all 122 MATH 146 / Linear Algebra 1 theorems, 0 `sorry`) |
 | [`lakefile.toml`](lakefile.toml) | Build configuration and Mathlib version |
 | [`.github/workflows`](.github/workflows) | CI, releases and dependency updates |
 
