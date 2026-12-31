@@ -4,18 +4,25 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.34.0--rc2-blue)](lean-toolchain)
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.34.0--rc2-blueviolet)](https://github.com/leanprover-community/mathlib4)
 
-Lean 4 formalizations of the results from the **MATH 147** lecture notes (Calculus 1, advanced
-level), built on [Mathlib](https://github.com/leanprover-community/mathlib4).
+Lean 4 formalizations of undergraduate mathematics lecture notes, built on
+[Mathlib](https://github.com/leanprover-community/mathlib4):
 
-Every theorem is stated in Lean and tagged with its number from the notes (e.g. "Theorem 2.3").
-All **121 / 121** theorems across Chapters 1–7 are completely proved in
-[`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) with **0 `sorry`**.
+* **MATH 147 — Calculus 1** (Chapters 1–7): all **121 / 121** theorems completely proved in
+  [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) with **0 `sorry`**.
+* **MATH 146 — Linear Algebra 1** (Chapters 1–8 & Appendices A1–A8, from Laurent W. Marcoux's
+  *Math 146 Notes - Linear Algebra*): all **122** theorem statements formalized in
+  [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) (proofs currently left as `sorry`).
+
+Every theorem is stated in Lean and tagged with its number from the notes (e.g. "Theorem 2.3" or
+"Theorem 4.1.10").
 
 **Contents:** [Progress](#progress) ·
 [Getting started](#getting-started) · [Project layout](#project-layout) ·
 [Maintenance](#maintenance)
 
 ## Progress
+
+### MATH 147 — Calculus 1
 
 | Chapter | Topic | Proved | Status |
 | :---: | --- | :---: | --- |
@@ -28,8 +35,25 @@ All **121 / 121** theorems across Chapters 1–7 are completely proved in
 | 7 | Taylor's theorem and Newton's method | 10 / 10 | ✅ Complete |
 | | **Total** | **121 / 121** | ✅ **Complete (0 `sorry`)** |
 
-Counts are Lean theorems; a result with several parts in the notes may be several theorems.
 All names live in the `MATH147` namespace inside [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean).
+
+### MATH 146 — Linear Algebra 1
+
+| Chapter | Topic | Stated (`sorry`) | Status |
+| :---: | --- | :---: | --- |
+| 1 | The Axiom of Choice, posets and Zorn's Lemma (+ A1) | 0 / 2 | 📝 Statements only |
+| 2 | Vector spaces and subspaces | 0 / 13 | 📝 Statements only |
+| 3 | Linear spans and linear independence | 0 / 2 | 📝 Statements only |
+| 4 | Bases and dimension | 0 / 19 | 📝 Statements only |
+| 5 | Linear transformations and matrices (+ A5) | 0 / 31 | 📝 Statements only |
+| 6 | Matrix operations and systems of linear equations (+ A6) | 0 / 21 | 📝 Statements only |
+| 7 | Determinants (+ A7) | 0 / 23 | 📝 Statements only |
+| 8 | An introduction to eigenvalues and eigenvectors | 0 / 11 | 📝 Statements only |
+| | **Total** | **0 / 122** | 📝 **All 122 statements formalized** |
+
+Counts are Lean theorems; a result with several parts in the notes may be several theorems.
+All names live in the `MATH146` namespace inside
+[`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean).
 
 ## Getting started
 
@@ -48,6 +72,7 @@ lake build
 | Path | Contents |
 | --- | --- |
 | [`MATH147/Calculus1.lean`](MATH147/Calculus1.lean) | Chapters 1–7 (all 121 MATH 147 / Calculus 1 theorems, 0 `sorry`) |
+| [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) | Chapters 1–8 + Appendices (all 122 MATH 146 / Linear Algebra 1 theorem statements) |
 | [`lakefile.toml`](lakefile.toml) | Build configuration and Mathlib version |
 | [`.github/workflows`](.github/workflows) | CI, releases and dependency updates |
 
