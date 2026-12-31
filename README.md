@@ -13,8 +13,8 @@ Lean 4 formalizations of undergraduate mathematics lecture notes, built on
   *Math 146 Notes - Linear Algebra*): all **122** theorem statements formalized in
   [`MATH146/LinearAlgebra1.lean`](MATH146/LinearAlgebra1.lean) (proofs currently left as `sorry`).
 
-Every theorem is stated in Lean and tagged with its number from the notes (e.g. "Theorem 2.3" or
-"Theorem 4.1.10").
+Every theorem is stated in Lean and named by a short form of its formal name (e.g. `heine_cantor`),
+not by its number in the notes.
 
 **Contents:** [Progress](#progress) ·
 [Getting started](#getting-started) · [Project layout](#project-layout) ·
